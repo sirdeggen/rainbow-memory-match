@@ -1,0 +1,1080 @@
+/* Memory, as a wooden table. Layout insets match CHROME in logic.js. */
+
+[data-game="rainbow-memory-match"].screen {
+  color: var(--walnut);
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(ellipse 70% 36% at 50% 112%, rgba(201, 167, 124, 0.45), transparent 62%),
+    radial-gradient(ellipse 28% 22% at 8% 0%, rgba(157, 176, 143, 0.28), transparent 70%),
+    radial-gradient(ellipse 24% 18% at 96% 8%, rgba(147, 170, 183, 0.22), transparent 70%),
+    repeating-linear-gradient(90deg, transparent 0 14px, rgba(94, 70, 50, 0.035) 14px 15px);
+}
+
+[data-game="rainbow-memory-match"].screen::after {
+  content: none;
+}
+
+[data-game="rainbow-memory-match"] .ground {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 20px;
+  z-index: 3;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent, rgba(94, 70, 50, 0.2));
+}
+
+[data-game="rainbow-memory-match"] .mem-play {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+}
+
+[data-game="rainbow-memory-match"] .mem-board-wrap {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + 120px);
+  right: calc(env(safe-area-inset-right) + 12px);
+  bottom: calc(env(safe-area-inset-bottom) + 12px);
+  left: calc(env(safe-area-inset-left) + 12px);
+  display: grid;
+  place-items: center;
+}
+
+[data-game="rainbow-memory-match"] .mem-play.is-two .mem-board-wrap {
+  right: calc(env(safe-area-inset-right) + 96px);
+  left: calc(env(safe-area-inset-left) + 96px);
+  padding: 8px;
+  border-radius: 28px;
+  background: rgba(230, 213, 184, 0.55);
+  box-shadow: inset 0 0 0 4px rgba(94, 70, 50, 0.22);
+}
+
+[data-game="rainbow-memory-match"] .mem-play.is-two[data-turn="pink"] .mem-board-wrap {
+  box-shadow: inset 0 0 0 5px var(--sage);
+}
+
+[data-game="rainbow-memory-match"] .mem-play.is-two[data-turn="purple"] .mem-board-wrap {
+  box-shadow: inset 0 0 0 5px var(--clay);
+}
+
+[data-game="rainbow-memory-match"] .mem-board {
+  display: grid;
+  justify-content: center;
+  align-content: center;
+}
+
+/* Tiles */
+
+[data-game="rainbow-memory-match"] .mem-card {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border-radius: 18px;
+  background: transparent;
+  touch-action: none;
+  perspective: 900px;
+}
+
+[data-game="rainbow-memory-match"] .mem-shadow {
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  bottom: 1%;
+  height: 14%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(94, 70, 50, 0.35), rgba(94, 70, 50, 0) 72%);
+  pointer-events: none;
+}
+
+[data-game="rainbow-memory-match"] .mem-tilt,
+[data-game="rainbow-memory-match"] .mem-inner {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  border-radius: inherit;
+}
+
+[data-game="rainbow-memory-match"] .mem-inner::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--walnut), var(--oak) 20%, var(--birch) 50%, var(--oak) 80%, var(--walnut));
+  transform: translateZ(-8px);
+}
+
+[data-game="rainbow-memory-match"] .mem-face {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    linear-gradient(165deg, rgba(255, 255, 255, 0.5), transparent 36%),
+    repeating-linear-gradient(92deg, transparent 0 8px, rgba(94, 70, 50, 0.05) 8px 9px),
+    linear-gradient(180deg, var(--paper), var(--birch) 62%, var(--oak));
+}
+
+[data-game="rainbow-memory-match"] .mem-edge {
+  position: absolute;
+  top: 7px;
+  bottom: 7px;
+  width: 16px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--walnut), var(--oak) 38%, var(--birch) 62%, var(--walnut));
+  pointer-events: none;
+  opacity: 0;
+}
+
+[data-game="rainbow-memory-match"] .mem-edge-left {
+  left: 0;
+  transform-origin: left center;
+  transform: rotateY(-90deg);
+}
+
+[data-game="rainbow-memory-match"] .mem-edge-right {
+  right: 0;
+  transform-origin: right center;
+  transform: rotateY(90deg);
+}
+
+[data-game="rainbow-memory-match"] .mem-card .mem-back,
+[data-game="rainbow-memory-match"] .mem-card .mem-front {
+  transform: translateZ(1px);
+}
+
+[data-game="rainbow-memory-match"] .mem-card .mem-back {
+  box-shadow:
+    inset 0 0 0 3px rgba(255, 255, 255, 0.55),
+    inset 0 0 0 8px var(--oak);
+}
+
+[data-game="rainbow-memory-match"] .mem-card .mem-front {
+  box-shadow:
+    inset 0 0 0 3px rgba(255, 255, 255, 0.6),
+    inset 0 0 0 8px var(--rim, var(--oak));
+}
+
+[data-game="rainbow-memory-match"] .mem-card.is-front .mem-back,
+[data-game="rainbow-memory-match"] .mem-card:not(.is-front) .mem-front {
+  visibility: hidden;
+}
+
+[data-game="rainbow-memory-match"] [data-back="meadow"] .mem-back {
+  background:
+    linear-gradient(165deg, rgba(255, 255, 255, 0.45), transparent 40%),
+    linear-gradient(180deg, rgba(157, 176, 143, 0.45), var(--birch) 70%);
+}
+
+[data-game="rainbow-memory-match"] [data-back="sweets"] .mem-back {
+  background:
+    linear-gradient(165deg, rgba(255, 255, 255, 0.45), transparent 40%),
+    linear-gradient(180deg, rgba(201, 138, 106, 0.4), var(--birch) 72%);
+}
+
+[data-game="rainbow-memory-match"] [data-back="night"] .mem-back {
+  background:
+    linear-gradient(165deg, rgba(255, 255, 255, 0.28), transparent 42%),
+    linear-gradient(180deg, var(--oak), var(--walnut));
+}
+
+[data-game="rainbow-memory-match"] [data-back="castle"] .mem-back {
+  background:
+    linear-gradient(165deg, rgba(255, 255, 255, 0.4), transparent 40%),
+    linear-gradient(180deg, rgba(147, 170, 183, 0.4), var(--birch) 70%);
+}
+
+[data-game="rainbow-memory-match"] .mem-back-svg {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+[data-game="rainbow-memory-match"] .mem-front svg {
+  position: absolute;
+  z-index: 1;
+  left: 12%;
+  top: 10%;
+  width: 76%;
+  height: 76%;
+}
+
+[data-game="rainbow-memory-match"] .mem-front[data-face="baby"] > svg:first-child {
+  left: 30%;
+  top: 30%;
+  width: 40%;
+  height: 40%;
+}
+
+[data-game="rainbow-memory-match"] .mem-front[data-face="baby"]::before {
+  content: "";
+  position: absolute;
+  left: 18%;
+  right: 18%;
+  bottom: 14%;
+  height: 18%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 35%, var(--paper), var(--birch) 70%);
+  box-shadow: 0 3px 0 rgba(94, 70, 50, 0.16);
+}
+
+[data-game="rainbow-memory-match"] .mem-front[data-face="shadow"] {
+  background: linear-gradient(180deg, var(--paper), var(--birch));
+}
+
+[data-game="rainbow-memory-match"] .mem-front[data-face="shadow"] > svg:first-child *:not([fill="none"]):not(.plinth):not(.gloss) {
+  fill: var(--walnut);
+}
+
+[data-game="rainbow-memory-match"] .mem-front[data-face="shadow"] > svg:first-child .plinth,
+[data-game="rainbow-memory-match"] .mem-front[data-face="shadow"] > svg:first-child .gloss {
+  opacity: 0;
+}
+
+[data-game="rainbow-memory-match"] .mem-front[data-face="shadow"] > svg:first-child [stroke]:not([stroke="none"]) {
+  stroke: var(--walnut);
+}
+
+[data-game="rainbow-memory-match"] .mem-card[data-special="golden"] .mem-front {
+  box-shadow:
+    inset 0 0 0 3px rgba(255, 255, 255, 0.7),
+    inset 0 0 0 9px var(--ochre);
+}
+
+[data-game="rainbow-memory-match"] .mem-front .mem-gold-star {
+  left: auto;
+  right: 6%;
+  top: 6%;
+  width: 22%;
+  height: 22%;
+}
+
+[data-game="rainbow-memory-match"] .mem-card.is-matched .mem-front {
+  box-shadow:
+    inset 0 0 0 3px rgba(255, 255, 255, 0.7),
+    inset 0 0 0 8px var(--ochre);
+}
+
+[data-game="rainbow-memory-match"] .mem-card.is-gone {
+  pointer-events: none;
+}
+
+[data-game="rainbow-memory-match"] .mem-card.is-gone .mem-tilt,
+[data-game="rainbow-memory-match"] .mem-card.is-gone .mem-shadow {
+  visibility: hidden;
+}
+
+[data-game="rainbow-memory-match"] .mem-card.is-hint::after,
+[data-game="rainbow-memory-match"] .mem-card.is-hint-soft::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border-radius: 22px;
+  border: 4px solid var(--ochre);
+  pointer-events: none;
+  animation: mem-glow 1.6s ease-in-out infinite;
+}
+
+[data-game="rainbow-memory-match"] .mem-card.is-hint-soft::after {
+  border-style: dashed;
+  border-color: var(--clay);
+}
+
+[data-game="rainbow-memory-match"] .mem-card.is-reveal .mem-front > svg:first-child {
+  animation: mem-reveal 0.4s ease;
+}
+
+/* Take-turns trays */
+
+[data-game="rainbow-memory-match"] .mem-tray {
+  position: absolute;
+  z-index: 4;
+  top: calc(env(safe-area-inset-top) + 120px);
+  bottom: calc(env(safe-area-inset-bottom) + 12px);
+  width: 76px;
+  border-radius: 26px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 4px 10px;
+  opacity: 0.78;
+  background: linear-gradient(180deg, var(--paper), var(--birch));
+  box-shadow:
+    inset 0 0 0 3px rgba(255, 255, 255, 0.65),
+    0 8px 0 var(--oak-shade);
+}
+
+[data-game="rainbow-memory-match"] .mem-tray-pink {
+  left: calc(env(safe-area-inset-left) + 10px);
+}
+
+[data-game="rainbow-memory-match"] .mem-tray-purple {
+  right: calc(env(safe-area-inset-right) + 10px);
+}
+
+[data-game="rainbow-memory-match"] .mem-tray.is-turn {
+  opacity: 1;
+}
+
+[data-game="rainbow-memory-match"] .mem-tray-pink.is-turn {
+  box-shadow:
+    inset 0 0 0 3px var(--paper),
+    0 0 0 4px var(--sage),
+    0 8px 0 var(--sage-shade);
+}
+
+[data-game="rainbow-memory-match"] .mem-tray-purple.is-turn {
+  box-shadow:
+    inset 0 0 0 3px var(--paper),
+    0 0 0 4px var(--clay),
+    0 8px 0 var(--clay-shade);
+}
+
+[data-game="rainbow-memory-match"] .mem-badge {
+  width: 68px;
+  height: 78px;
+  flex: none;
+}
+
+[data-game="rainbow-memory-match"] .mem-badge svg,
+[data-game="rainbow-memory-match"] .mem-token svg,
+[data-game="rainbow-memory-match"] .mem-bead svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+[data-game="rainbow-memory-match"] .mem-tokens {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  display: grid;
+  grid-auto-rows: minmax(30px, 58px);
+  align-content: start;
+  justify-items: center;
+  gap: 4px;
+}
+
+[data-game="rainbow-memory-match"] .mem-token {
+  height: 100%;
+  width: auto;
+  max-width: 100%;
+  aspect-ratio: 1;
+  visibility: hidden;
+}
+
+[data-game="rainbow-memory-match"] .mem-token.is-in {
+  visibility: visible;
+  animation: mem-settle 0.4s cubic-bezier(0.2, 0.85, 0.3, 1) both;
+}
+
+[data-game="rainbow-memory-match"] .mem-bead {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 7;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.7), transparent 36%),
+    radial-gradient(circle at 50% 55%, var(--birch), var(--oak));
+  box-shadow: 0 6px 0 rgba(94, 70, 50, 0.18);
+}
+
+[data-game="rainbow-memory-match"] .mem-bead svg {
+  width: 78%;
+  height: 78%;
+}
+
+[data-game="rainbow-memory-match"] .mem-turn {
+  position: absolute;
+  z-index: 8;
+  top: calc(env(safe-area-inset-top) + 22px);
+  left: 50%;
+  width: 72px;
+  height: 72px;
+  margin-left: -36px;
+  pointer-events: none;
+  transform: translateX(-16vw);
+  transition: transform 0.55s cubic-bezier(0.18, 1.2, 0.32, 1);
+}
+
+[data-game="rainbow-memory-match"] .mem-turn[data-turn="purple"] {
+  transform: translateX(16vw);
+}
+
+[data-game="rainbow-memory-match"] .mem-turn svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  filter: drop-shadow(0 6px 0 rgba(94, 70, 50, 0.18));
+}
+
+[data-game="rainbow-memory-match"] .mem-turn.is-hop svg {
+  animation: mem-hop 0.5s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+/* Top buttons. Home is the shared button; the rest match its 84px hand. */
+
+[data-game="rainbow-memory-match"] .home-btn,
+[data-game="rainbow-memory-match"] .mem-top-btn,
+[data-game="rainbow-memory-match"] .mem-act {
+  color: var(--walnut);
+  background: linear-gradient(180deg, var(--paper), var(--birch));
+  box-shadow:
+    0 7px 0 var(--oak-shade),
+    0 12px 16px var(--ink-shadow);
+}
+
+[data-game="rainbow-memory-match"] .home-btn:active,
+[data-game="rainbow-memory-match"] .mem-top-btn:active {
+  transform: translateY(4px);
+  box-shadow: 0 3px 0 var(--oak-shade);
+}
+
+[data-game="rainbow-memory-match"] .mem-top-btn {
+  position: absolute;
+  z-index: 8;
+  top: calc(env(safe-area-inset-top) + 28px);
+  width: 84px;
+  height: 84px;
+  border-radius: 26px;
+  display: grid;
+  place-items: center;
+}
+
+[data-game="rainbow-memory-match"] .mem-top-btn svg {
+  width: 48px;
+  height: 48px;
+  display: block;
+}
+
+[data-game="rainbow-memory-match"] .mem-menu-btn {
+  left: calc(env(safe-area-inset-left) + 128px);
+}
+
+[data-game="rainbow-memory-match"] .mem-hint {
+  right: calc(env(safe-area-inset-right) + 28px);
+}
+
+[data-game="rainbow-memory-match"] .mem-hint.is-resting {
+  opacity: 0.55;
+}
+
+[data-game="rainbow-memory-match"] .mem-top-btn.is-wiggle svg {
+  animation: mem-wiggle 0.4s ease;
+}
+
+[data-game="rainbow-memory-match"] button:focus-visible {
+  outline: 4px solid var(--walnut);
+  outline-offset: 3px;
+}
+
+/* Menu */
+
+[data-game="rainbow-memory-match"] .splash,
+[data-game="rainbow-memory-match"] .celebrate {
+  background: transparent;
+}
+
+[data-game="rainbow-memory-match"] .game-kicker {
+  color: var(--walnut);
+  text-shadow: none;
+}
+
+[data-game="rainbow-memory-match"] .mem-menu {
+  padding:
+    calc(env(safe-area-inset-top) + 16px)
+    calc(env(safe-area-inset-right) + 16px)
+    calc(env(safe-area-inset-bottom) + 16px)
+    calc(env(safe-area-inset-left) + 16px);
+}
+
+[data-game="rainbow-memory-match"] .mem-menu-card {
+  width: min(1000px, 100%);
+  gap: 16px;
+}
+
+[data-game="rainbow-memory-match"] .mem-cast {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 18px;
+  height: 86px;
+}
+
+[data-game="rainbow-memory-match"] .mem-cast svg {
+  height: 100%;
+  width: auto;
+}
+
+[data-game="rainbow-memory-match"] .mem-modes,
+[data-game="rainbow-memory-match"] .mem-worlds,
+[data-game="rainbow-memory-match"] .mem-strip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+}
+
+[data-game="rainbow-memory-match"] .mem-strip {
+  gap: 12px;
+  min-height: 118px;
+}
+
+[data-game="rainbow-memory-match"] .mem-mode,
+[data-game="rainbow-memory-match"] .mem-world,
+[data-game="rainbow-memory-match"] .mem-level {
+  position: relative;
+  border-radius: 28px;
+  background: linear-gradient(180deg, var(--paper), var(--birch));
+  color: var(--walnut);
+  touch-action: none;
+  box-shadow:
+    0 8px 0 var(--oak-shade),
+    0 14px 18px var(--ink-shadow);
+}
+
+[data-game="rainbow-memory-match"] .mem-mode {
+  width: min(250px, 38vw);
+  height: min(132px, 18vh);
+  min-width: 150px;
+  min-height: 100px;
+  padding: 4px 8px 0;
+  overflow: hidden;
+}
+
+[data-game="rainbow-memory-match"] .mem-mode.is-picked,
+[data-game="rainbow-memory-match"] .mem-world.is-picked {
+  box-shadow:
+    0 8px 0 var(--oak-shade),
+    0 0 0 4px var(--paper),
+    0 0 0 8px var(--ochre);
+}
+
+[data-game="rainbow-memory-match"] .mem-mode-cast {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: 100%;
+  gap: 0;
+}
+
+[data-game="rainbow-memory-match"] .mem-mode-cast svg {
+  height: 112%;
+  width: auto;
+}
+
+[data-game="rainbow-memory-match"] .mem-mode:active,
+[data-game="rainbow-memory-match"] .mem-world:active,
+[data-game="rainbow-memory-match"] .mem-level:active {
+  transform: translateY(5px);
+}
+
+[data-game="rainbow-memory-match"] .mem-world {
+  --tile: min(172px, calc((100vw - 32px - 56px) / 5));
+  width: var(--tile);
+  height: calc(var(--tile) * 0.86);
+  min-width: 112px;
+  min-height: 96px;
+  padding: 0;
+  overflow: visible;
+}
+
+[data-game="rainbow-memory-match"] .mem-tile-back {
+  position: absolute;
+  inset: 0;
+  border-radius: 28px;
+  overflow: hidden;
+}
+
+[data-game="rainbow-memory-match"] .mem-tile-back svg {
+  position: absolute;
+  left: 6%;
+  top: 2%;
+  width: 58%;
+  height: 70%;
+}
+
+[data-game="rainbow-memory-match"] .mem-tile-friend {
+  position: absolute;
+  right: 2%;
+  bottom: 14%;
+  width: 54%;
+  height: 62%;
+}
+
+[data-game="rainbow-memory-match"] .mem-tile-friend svg,
+[data-game="rainbow-memory-match"] .mem-tile-crown svg,
+[data-game="rainbow-memory-match"] .mem-world-free svg,
+[data-game="rainbow-memory-match"] .mem-level > svg:first-child,
+[data-game="rainbow-memory-match"] .mem-level-star svg,
+[data-game="rainbow-memory-match"] .mem-star svg,
+[data-game="rainbow-memory-match"] .mem-cele-crown svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+[data-game="rainbow-memory-match"] .mem-pips {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 7%;
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+}
+
+[data-game="rainbow-memory-match"] .mem-pips i {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.55);
+  box-shadow: inset 0 0 0 2px rgba(94, 70, 50, 0.25);
+}
+
+[data-game="rainbow-memory-match"] .mem-pips i.is-done {
+  background: var(--ochre);
+  box-shadow: 0 0 0 2px var(--paper);
+}
+
+[data-game="rainbow-memory-match"] .mem-tile-crown {
+  position: absolute;
+  left: 50%;
+  top: -14px;
+  width: 48px;
+  height: 38px;
+  margin-left: -24px;
+  pointer-events: none;
+}
+
+[data-game="rainbow-memory-match"] .mem-world.is-next::before {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border-radius: 32px;
+  border: 4px solid var(--ochre);
+  pointer-events: none;
+  animation: mem-glow 1.6s ease-in-out infinite;
+}
+
+[data-game="rainbow-memory-match"] .mem-world-free {
+  padding: 8px;
+}
+
+[data-game="rainbow-memory-match"] .mem-level {
+  --size: min(128px, calc((100vw - 32px - 60px) / 6));
+  width: var(--size);
+  height: var(--size);
+  min-width: 96px;
+  min-height: 96px;
+  padding: 10px;
+  animation: mem-settle 0.35s ease backwards;
+  animation-delay: calc(var(--i, 0) * 40ms);
+}
+
+[data-game="rainbow-memory-match"] .mem-level.mem-size {
+  --size: min(170px, calc((100vw - 32px - 24px) / 3));
+}
+
+[data-game="rainbow-memory-match"] .mem-level.is-done {
+  background: linear-gradient(180deg, var(--paper), var(--birch));
+}
+
+[data-game="rainbow-memory-match"] .mem-level.is-sleep {
+  background: linear-gradient(180deg, rgba(245, 239, 228, 0.7), rgba(230, 213, 184, 0.55));
+  box-shadow: 0 5px 0 rgba(182, 150, 111, 0.45);
+}
+
+[data-game="rainbow-memory-match"] .mem-level.is-sleep > svg:first-child {
+  opacity: 0.4;
+}
+
+[data-game="rainbow-memory-match"] .mem-level.is-sleep::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 28%;
+  height: 28%;
+  margin: -14% 0 0 -14%;
+  border-radius: 50%;
+  box-shadow: inset -8px -6px 0 0 var(--walnut);
+  opacity: 0.55;
+}
+
+[data-game="rainbow-memory-match"] .mem-level.is-next::after,
+[data-game="rainbow-memory-match"] .mem-level.is-call::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border-radius: 32px;
+  border: 4px solid var(--ochre);
+  pointer-events: none;
+  animation: mem-glow 1.6s ease-in-out infinite;
+}
+
+[data-game="rainbow-memory-match"] .mem-level.is-call::after {
+  border-color: var(--clay);
+  animation-duration: 0.7s;
+}
+
+[data-game="rainbow-memory-match"] .mem-level-star {
+  position: absolute;
+  top: -8px;
+  right: -6px;
+  width: 32px;
+  height: 32px;
+  color: var(--ochre);
+}
+
+[data-game="rainbow-memory-match"] .mem-rule {
+  position: absolute;
+  right: 4px;
+  bottom: 2px;
+  height: 28px;
+  width: auto;
+}
+
+[data-game="rainbow-memory-match"] .mem-level.is-wiggle > svg:first-child {
+  animation: mem-wiggle 0.4s ease;
+}
+
+/* Celebrate */
+
+[data-game="rainbow-memory-match"] .yay {
+  color: var(--walnut);
+  font-size: clamp(40px, 6vw, 64px);
+  text-shadow: none;
+}
+
+[data-game="rainbow-memory-match"] .mem-host {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  height: 96px;
+  margin-bottom: 4px;
+}
+
+[data-game="rainbow-memory-match"] .mem-host svg {
+  height: 100%;
+  width: auto;
+}
+
+[data-game="rainbow-memory-match"] .mem-parade {
+  position: absolute;
+  z-index: 5;
+  left: 0;
+  right: 0;
+  top: 32%;
+  height: min(180px, 28vh);
+  overflow: hidden;
+  pointer-events: auto;
+}
+
+[data-game="rainbow-memory-match"] .mem-parade-track {
+  display: flex;
+  width: max-content;
+  height: 100%;
+  animation: mem-march 36s linear infinite;
+}
+
+[data-game="rainbow-memory-match"] .mem-parade-set {
+  display: flex;
+  align-items: flex-end;
+  height: 100%;
+  gap: 18px;
+  padding-right: 18px;
+}
+
+[data-game="rainbow-memory-match"] .mem-pal {
+  position: relative;
+  width: min(104px, 14vh);
+  height: min(104px, 14vh);
+  flex: none;
+  animation: mem-bob 3.4s ease-in-out infinite;
+}
+
+[data-game="rainbow-memory-match"] .mem-pal > svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+[data-game="rainbow-memory-match"] .mem-pal.is-hop {
+  animation: mem-hop 0.45s ease;
+}
+
+[data-game="rainbow-memory-match"] .mem-pal-crown {
+  position: absolute;
+  left: 28%;
+  top: -18%;
+  width: 44%;
+  height: 36%;
+}
+
+[data-game="rainbow-memory-match"] .mem-pal-crown svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+[data-game="rainbow-memory-match"] .mem-parade.is-still {
+  top: max(30%, calc(env(safe-area-inset-top) + 220px));
+  height: auto;
+  overflow: visible;
+}
+
+[data-game="rainbow-memory-match"] .mem-parade.is-still .mem-parade-track {
+  width: 100%;
+  animation: none;
+}
+
+[data-game="rainbow-memory-match"] .mem-parade.is-still .mem-parade-set {
+  width: 100%;
+  flex-wrap: wrap;
+  justify-content: center;
+  padding: 0 16px;
+}
+
+[data-game="rainbow-memory-match"] .mem-parade.is-still .mem-pal {
+  animation: none;
+}
+
+[data-game="rainbow-memory-match"] .mem-cele-bottom {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  pointer-events: none;
+}
+
+[data-game="rainbow-memory-match"] .mem-cele-stars {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(245, 239, 228, 0.82);
+  box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.7);
+}
+
+[data-game="rainbow-memory-match"] .mem-star {
+  width: 40px;
+  height: 40px;
+  color: rgba(94, 70, 50, 0.25);
+}
+
+[data-game="rainbow-memory-match"] .mem-star.is-done {
+  color: var(--ochre);
+}
+
+[data-game="rainbow-memory-match"] .mem-star.is-new {
+  animation: mem-settle 0.45s cubic-bezier(0.2, 0.8, 0.3, 1.1) 0.2s both;
+}
+
+[data-game="rainbow-memory-match"] .mem-cele-crown {
+  width: 62px;
+  height: 48px;
+  margin-left: 4px;
+  animation: mem-drop 0.7s cubic-bezier(0.2, 0.8, 0.3, 1) 0.35s both;
+}
+
+[data-game="rainbow-memory-match"] .mem-acts {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+[data-game="rainbow-memory-match"] .mem-act {
+  pointer-events: auto;
+  width: 96px;
+  height: 96px;
+  border-radius: 30px;
+  display: grid;
+  place-items: center;
+  border: 0;
+}
+
+[data-game="rainbow-memory-match"] .mem-act svg {
+  width: 52px;
+  height: 52px;
+  display: block;
+}
+
+[data-game="rainbow-memory-match"] .mem-act-next {
+  width: 148px;
+  height: 96px;
+  border-radius: 999px;
+  color: var(--paper);
+  background: linear-gradient(180deg, var(--sage), var(--sage-shade));
+  box-shadow:
+    0 8px 0 var(--sage-shade),
+    0 14px 18px var(--ink-shadow);
+}
+
+[data-game="rainbow-memory-match"] .mem-act:active {
+  transform: translateY(5px);
+  box-shadow: 0 3px 0 var(--oak-shade);
+}
+
+[data-game="rainbow-memory-match"] .mem-act-next:active {
+  box-shadow: 0 3px 0 var(--sage-shade);
+}
+
+[data-game="rainbow-memory-match"] .mem-live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+@keyframes mem-glow {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 1; }
+}
+
+@keyframes mem-wiggle {
+  0%, 100% { rotate: 0deg; }
+  30% { rotate: -4deg; }
+  60% { rotate: 3deg; }
+}
+
+@keyframes mem-reveal {
+  0% { transform: scale(0.86); }
+  100% { transform: scale(1); }
+}
+
+@keyframes mem-hop {
+  0% { transform: translateY(0); }
+  40% { transform: translateY(-10px); }
+  100% { transform: translateY(0); }
+}
+
+@keyframes mem-settle {
+  0% { transform: translateY(8px) scale(0.96); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+@keyframes mem-drop {
+  0% { transform: translateY(-28px); opacity: 0; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes mem-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+
+@keyframes mem-march {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+@media (max-height: 800px) {
+  [data-game="rainbow-memory-match"] .mem-cast {
+    height: 64px;
+  }
+
+  [data-game="rainbow-memory-match"] .mem-menu-card {
+    gap: 10px;
+  }
+
+  [data-game="rainbow-memory-match"] .mem-mode {
+    height: min(112px, 16vh);
+  }
+
+  [data-game="rainbow-memory-match"] .mem-world {
+    --tile: min(150px, calc((100vw - 32px - 56px) / 5), 20vh);
+  }
+
+  [data-game="rainbow-memory-match"] .mem-level {
+    --size: min(112px, calc((100vw - 32px - 60px) / 6), 16vh);
+  }
+
+  [data-game="rainbow-memory-match"] .mem-level.mem-size {
+    --size: min(140px, 20vh);
+  }
+}
+
+@media (min-width: 1200px) and (min-height: 900px) {
+  [data-game="rainbow-memory-match"] .mem-menu-card {
+    width: min(1180px, 100%);
+    gap: 20px;
+  }
+
+  [data-game="rainbow-memory-match"] .mem-mode {
+    width: 280px;
+    height: 148px;
+  }
+
+  [data-game="rainbow-memory-match"] .mem-world {
+    --tile: 200px;
+  }
+
+  [data-game="rainbow-memory-match"] .mem-level {
+    --size: 146px;
+  }
+
+  [data-game="rainbow-memory-match"] .mem-level.mem-size {
+    --size: 186px;
+  }
+}
+
+@media (orientation: portrait) {
+  [data-game="rainbow-memory-match"] .mem-worlds {
+    max-width: 680px;
+  }
+
+  [data-game="rainbow-memory-match"] .mem-world {
+    --tile: min(196px, calc((100vw - 32px - 28px) / 3));
+  }
+
+  [data-game="rainbow-memory-match"] .mem-strip {
+    max-width: 560px;
+  }
+
+  [data-game="rainbow-memory-match"] .mem-level {
+    --size: min(148px, calc((100vw - 32px - 24px) / 3));
+  }
+
+  [data-game="rainbow-memory-match"] .mem-level.mem-size {
+    --size: min(170px, calc((100vw - 32px - 24px) / 3));
+  }
+
+  [data-game="rainbow-memory-match"] .mem-parade {
+    top: 34%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-game="rainbow-memory-match"] .mem-card.is-hint::after,
+  [data-game="rainbow-memory-match"] .mem-card.is-hint-soft::after,
+  [data-game="rainbow-memory-match"] .mem-card.is-reveal .mem-front > svg:first-child,
+  [data-game="rainbow-memory-match"] .mem-turn,
+  [data-game="rainbow-memory-match"] .mem-turn.is-hop svg,
+  [data-game="rainbow-memory-match"] .mem-top-btn.is-wiggle svg,
+  [data-game="rainbow-memory-match"] .mem-level,
+  [data-game="rainbow-memory-match"] .mem-level.is-wiggle > svg:first-child,
+  [data-game="rainbow-memory-match"] .mem-level.is-next::after,
+  [data-game="rainbow-memory-match"] .mem-level.is-call::after,
+  [data-game="rainbow-memory-match"] .mem-world.is-next::before,
+  [data-game="rainbow-memory-match"] .mem-parade-track,
+  [data-game="rainbow-memory-match"] .mem-pal,
+  [data-game="rainbow-memory-match"] .mem-pal.is-hop,
+  [data-game="rainbow-memory-match"] .mem-star.is-new,
+  [data-game="rainbow-memory-match"] .mem-cele-crown,
+  [data-game="rainbow-memory-match"] .mem-token.is-in {
+    animation: none;
+    transition: none;
+  }
+}
