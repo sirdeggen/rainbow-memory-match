@@ -67,7 +67,7 @@ export function mount(ctx) {
     const d = h('button', `dfront ${st}`, { type: 'button', 'data-btn': `drawer-${c.id}`, 'aria-label': c.id === 'table' ? 'Sorting Table' : `Drawer ${c.no}, ${c.name}` });
     placeBox(d, r.x, r.y, r.w, r.h);
     d.style.setProperty('--ribbon', RIBBON[c.ribbon]);
-    d.innerHTML = `<span class="tab-holder"><i class="enamel"></i></span><span class="dplate"><b>${c.no}</b> ${c.name.toUpperCase()}</span><span class="handle"></span>${c.id === 'table' ? '<span class="baize"></span>' : ''}`;
+    d.innerHTML = `<span class="tab-holder"><i class="enamel"></i></span><span class="dplate"><b>${c.no}</b> ${c.name.toUpperCase()}</span><span class="handle"></span>${c.id === 'table' && !phone ? '<span class="baize"></span>' : ''}`;
     bindPress(d, () => { ctx.sound.play('drawer'); if (c.id === 'table') ctx.go('table'); else ctx.go('drawer', { drawer: c.id }); });
     el.appendChild(d); fronts.push({ id: c.id, el: d, state: st });
   });
@@ -81,10 +81,10 @@ export function mount(ctx) {
   // the desk
   const desk = h('div', 'desk-front'); desk.style.top = `${L.deskY - 10}px`; el.appendChild(desk);
   const crop = true;
-  const ah = phone ? 190 : land ? 215 : 280;
+  const ah = phone ? 100 : land ? 215 : 215;
   const ax = land ? L.cab.x + L.cab.w + 40 : phone ? 8 : vp.w * 0.06;
   figure(el, 'audrey', { pose: 'idle', height: ah, crop, x: ax, y: L.deskY + 22 - ah * 0.95, z: 4 });
-  figure(el, 'mia', { pose: 'idle', height: ah * 0.95, crop, x: ax + ah * (land ? 0.7 : 0.8), y: L.deskY + 22 - ah * 0.9, z: 4 });
+  if (!phone) figure(el, 'mia', { pose: 'idle', height: ah * 0.95, crop, x: ax + ah * (land ? 0.7 : 0.8), y: L.deskY + 22 - ah * 0.9, z: 4 });
   const size = phone ? 64 : 72;
   const dy = L.deskY + (phone ? 24 : 34);
   const journal = h('button', 'journal-btn', { type: 'button', 'data-btn': 'journal', 'aria-label': 'Field journal' });

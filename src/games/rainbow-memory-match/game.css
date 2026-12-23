@@ -145,6 +145,7 @@ body.page-hidden *, body.page-hidden *::before, body.page-hidden *::after { anim
 /* ---- title -------------------------------------------------------------------------------- */
 .title-buttons { position: absolute; display: flex; gap: 16px; align-items: center; z-index: 10; left: 5%; bottom: calc(var(--safe-b) + 22px); }
 .title-buttons[data-mode="portrait"], .title-buttons[data-mode="phone"] { left: 0; right: 0; flex-direction: column; align-items: center; gap: 12px; }
+.title-buttons[data-mode="phone"] { gap: 8px; bottom: calc(var(--safe-b) + 12px); }
 .title-buttons[data-mode="portrait"] .plaque { }
 .title-note { position: absolute; left: 50%; top: 22%; transform: translateX(-50%); z-index: 10; padding: 8px 18px; border-radius: 8px; background: #6E1520; border: 3px solid #B8903A; font: 700 24px/1.2 Andika; }
 
@@ -221,9 +222,9 @@ body.page-hidden *, body.page-hidden *::before, body.page-hidden *::after { anim
 .view-empty { font: 700 26px/1.3 Andika; text-align: center; width: 100%; }
 .view-buttons { position: absolute; left: 0; right: 0; display: flex; justify-content: center; gap: 30px; z-index: 56; }
 .view-buttons .disc-btn { position: relative; }
-.confirm { position: absolute; left: 50%; top: 52%; transform: translate(-50%, -50%); display: flex; gap: 40px; z-index: 6; align-items: flex-end; flex-wrap: wrap; justify-content: center; width: min(760px, 94vw); }
+.confirm { position: absolute; left: 50%; top: 56%; transform: translate(-50%, -50%); display: flex; gap: 40px; z-index: 6; align-items: flex-end; flex-wrap: wrap; justify-content: center; width: min(760px, 94vw); }
 .choice { display: flex; flex-direction: column; align-items: center; gap: 14px; }
-.confirm-line { position: absolute; left: 50%; top: 20%; transform: translateX(-50%); z-index: 6; padding: 10px 20px; border-radius: 8px; background: #6E1520; border: 4px solid #B8903A; font: 700 26px/1.25 Andika; text-align: center; max-width: 92vw; }
+.confirm-line { position: absolute; left: 50%; top: 17%; width: min(92vw, 640px); transform: translateX(-50%); z-index: 6; padding: 10px 20px; border-radius: 8px; background: #6E1520; border: 4px solid #B8903A; font: 700 26px/1.25 Andika; text-align: center; max-width: 92vw; }
 .note { position: absolute; z-index: 6; overflow: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; padding: 22px 28px; border-radius: 6px; color: #3a2a1c; font: 400 22px/1.45 Andika, sans-serif;
   background: linear-gradient(#F4EAD0, #E8DAB6); box-shadow: 0 0 0 6px #24402E, 0 0 0 9px #B8903A, 0 18px 40px rgba(0,0,0,.65); }
 .note h2 { font: 400 34px/1.1 var(--font-display); margin: 0 0 8px; color: #4A0F14; } .note h3 { font: 400 22px/1.2 var(--font-display); margin: 16px 0 2px; color: #6E1520; letter-spacing: .04em; } .note p { margin: 0; }

@@ -127,8 +127,8 @@ export function mount(ctx, args = {}) {
   // ----------------------------------------------------------------- the shelf
   const shelfY = tableY + tableH + shelfGap;
   const shelf = h('div', 'shelf'); placeBox(shelf, C.side, shelfY, vp.w - 2 * C.side, shelfH); el.appendChild(shelf);
-  const per = phone ? 4 : land ? 6 : 6;
-  const scw = phone ? 54 : land ? 96 : 100; const sch = Math.round(scw * 1.25);
+  const scw = phone ? 54 : land ? 96 : 92;
+  const per = Math.max(3, Math.min(6, Math.floor(((vp.w - 2 * C.side - 180) + 10) / (scw + 10)))); const sch = Math.round(scw * 1.25);
   const tabsEl = h('div', 'shelf-tabs'); shelf.appendChild(tabsEl);
   CHAPTERS.forEach((c, i) => {
     const t = h('button', 'stab', { type: 'button', 'data-btn': `stab-${c.id}`, 'aria-label': `${c.name} specimens` });

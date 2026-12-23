@@ -37,7 +37,7 @@ async function textFace(card, w, dpr) {
     let size = 44 * s;
     const font = (n) => `700 ${n}px Andika, "Trebuchet MS", sans-serif`;
     x.font = font(size);
-    while (x.measureText(card.label).width > 78 * s && size > 20 * s) { size -= s; x.font = font(size); }
+    while (x.measureText(card.label).width > 78 * s && size > 13 * s) { size -= s; x.font = font(size); }
     x.fillText(card.label, 50 * s, 55 * s);
     x.strokeStyle = INK; x.globalAlpha = 0.6; x.lineWidth = 0.5 * s;
     for (const y of [36, 74]) { x.beginPath(); x.moveTo(20 * s, y * s); x.lineTo(80 * s, y * s); x.stroke(); }

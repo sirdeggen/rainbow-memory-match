@@ -25,8 +25,8 @@ export function mount(ctx) {
   const figs = [];
 
   // people and Wick
-  const audH = land ? Math.round(vp.h * 0.4) : phone ? 240 : Math.round(vp.h * 0.32);
-  const dy = (vp.w > vp.h ? 0.8 : 0.84) * vp.h;
+  const audH = land ? Math.round(vp.h * 0.4) : phone ? 200 : Math.round(vp.h * 0.32);
+  const dy = (vp.w > vp.h ? 0.8 : phone ? 0.66 : 0.84) * vp.h;
   const audX = land ? vp.w * 0.755 : vp.w * 0.5 - audH * 0.3;
   const aud = figure(el, 'audrey', { pose: 'looking', height: audH, x: audX, y: dy - audH + 22, z: 4 });
   const mia = figure(el, 'mia', { pose: 'idle', height: Math.round(audH * 0.9), x: land ? vp.w * 0.655 : vp.w * 0.5 - audH * 0.78, y: dy - audH * 0.9 + 22, z: 3 });
@@ -40,12 +40,12 @@ export function mount(ctx) {
   el.appendChild(row);
   const pad = Math.max(vp.h * 0.03, 14);
   if (save.hasSave) {
-    row.appendChild(plaque({ name: 'continue', glyph: 'look', label: 'CONTINUE', sub: placeName(save), w: phone ? 310 : 320, hgt: 96, onPress: () => { ctx.sound.play('tick'); continueGame(); } }));
-    row.appendChild(plaque({ name: 'newGame', glyph: 'clear', label: 'NEW GAME', w: phone ? 310 : 252, hgt: phone ? 76 : 84, tone: 'brass', onPress: () => { ctx.sound.play('tick'); ctx.go('confirm'); } }));
+    row.appendChild(plaque({ name: 'continue', glyph: 'look', label: 'CONTINUE', sub: placeName(save), w: phone ? 310 : 320, hgt: phone ? 84 : 96, onPress: () => { ctx.sound.play('tick'); continueGame(); } }));
+    row.appendChild(plaque({ name: 'newGame', glyph: 'clear', label: 'NEW GAME', w: phone ? 310 : 252, hgt: phone ? 64 : 84, tone: 'brass', onPress: () => { ctx.sound.play('tick'); ctx.go('confirm'); } }));
   } else {
-    row.appendChild(plaque({ name: 'begin', glyph: 'look', label: 'BEGIN', w: phone ? 310 : 300, hgt: 96, onPress: () => { ctx.sound.play('drawer'); ctx.go('opening'); } }));
+    row.appendChild(plaque({ name: 'begin', glyph: 'look', label: 'BEGIN', w: phone ? 310 : 300, hgt: phone ? 84 : 96, onPress: () => { ctx.sound.play('drawer'); ctx.go('opening'); } }));
   }
-  row.appendChild(plaque({ name: 'table', glyph: 'table', label: phone ? 'SORTING TABLE' : 'SORTING TABLE', w: phone ? 310 : 286, hgt: phone ? 76 : 84, tone: 'brass wide', onPress: () => { ctx.sound.play('tick'); ctx.go('table'); } }));
+  row.appendChild(plaque({ name: 'table', glyph: 'table', label: phone ? 'SORTING TABLE' : 'SORTING TABLE', w: phone ? 310 : 286, hgt: phone ? 64 : 84, tone: 'brass wide', onPress: () => { ctx.sound.play('tick'); ctx.go('table'); } }));
   row.dataset.mode = k;
   const rowH = land ? 96 : 0;
   void rowH; void pad;

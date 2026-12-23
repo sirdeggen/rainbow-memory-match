@@ -191,9 +191,12 @@ export function mount(ctx, args = {}) {
   }
 
   // ------------------------------------------------------------------ viewer (one sheet) or the whole drawer (STAY)
-  function openViewer(p) {
+  function openViewer(p, bi = 0) {
     closeViewer();
-    const list = p ? [p] : puzzles.filter((q) => ctx.save.puzzles[q.id]?.done);
+    const solvedList = puzzles.filter((q) => ctx.save.puzzles[q.id]?.done);
+    const browse = !p;
+    const shown = p || solvedList[Math.min(bi, solvedList.length - 1)];
+    const list = shown ? [shown] : [];
     viewer = h('div', 'viewer'); viewer.dataset.ui = '1';
     for (const c of el.querySelectorAll('.choices, .caption.slim')) c.style.visibility = 'hidden';
     const groups = [];
@@ -205,7 +208,7 @@ export function mount(ctx, args = {}) {
     const area = { x: 24, y: C.safeT + C.top + 6, w: vp.w - 48, h: vp.h - (C.safeT + C.top + 6) - safeB - 150 };
     const total = groups.reduce((n, g) => n + g.ids.length, 0);
     let best = 40;
-    for (let w = (p ? 200 : 150); w >= 44; w -= 2) {
+    for (let w = 210; w >= 44; w -= 2) {
       const per = Math.max(1, Math.floor((area.w + 12) / (w + 12)));
       let lines = 1; let used = 0;
       for (const g of groups) { const need = g.ids.length * (w + 12) + 24; if (used + need > area.w + 12 && used > 0) { lines += 1; used = 0; } used += need; }
@@ -233,9 +236,13 @@ export function mount(ctx, args = {}) {
     }
     viewer.appendChild(body);
     const vcap = makeCaption(ctx, viewer, { left: 12, right: 12, bottom: safeB + (phone ? 96 : 100), minH: 70 });
-    vcap.el.style.zIndex = '55';
+    vcap.el.style.zIndex = '55'; vcap.el.style.display = 'none'; const vsay = vcap.say; vcap.say = (l, o) => { vcap.el.style.display = ''; vsay(l, o); };
     const btns = h('div', 'view-buttons');
-    if (p) btns.appendChild(disc({ name: 'play', glyph: 'play', label: 'PLAY AGAIN', size: sbtn, onPress: () => { ctx.sound.play('tick'); ctx.play = null; ctx.speech.cancel(); ctx.go('puzzle', { puzzleId: p.id, replay: true, fresh: true }); } }));
+    if (shown) btns.appendChild(disc({ name: 'play', glyph: 'play', label: 'PLAY AGAIN', size: sbtn, onPress: () => { ctx.sound.play('tick'); ctx.play = null; ctx.speech.cancel(); ctx.go('puzzle', { puzzleId: shown.id, replay: true, fresh: true }); } }));
+    if (browse && solvedList.length > 1) {
+      btns.prepend(disc({ name: 'vprev', glyph: 'prev', label: 'PREV', size: phone ? 64 : 72, onPress: () => { ctx.sound.play('page'); openViewer(null, (bi + solvedList.length - 1) % solvedList.length); } }));
+      btns.appendChild(disc({ name: 'vnext', glyph: 'next', label: 'NEXT', size: phone ? 64 : 72, onPress: () => { ctx.sound.play('page'); openViewer(null, (bi + 1) % solvedList.length); } }));
+    }
     btns.appendChild(disc({ name: 'closeView', glyph: 'x', label: 'CLOSE', size: phone ? 64 : 72, onPress: () => { ctx.sound.play('tick'); closeViewer(); } }));
     btns.style.bottom = `${safeB + 6}px`;
     viewer.appendChild(btns);

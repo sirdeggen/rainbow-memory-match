@@ -123,6 +123,12 @@ const RIB = ['#B8323F', '#D9A92E', '#4F8A4A', '#3A68A8', '#7A4F9A', '#D9782B'];
 
 /** Where the title's cabinet and name plate are (shared by the picture and the lettering). */
 export function titleLayout(W, H, land) {
+  if (W < 500) {
+    const cab = { x: W * 0.05, y: H * 0.27, w: W * 0.9, h: H * 0.27 };
+    const plate = { x: W * 0.06, y: H * 0.165, w: W * 0.88, h: H * 0.1 };
+    const gap = 8; const dw = (cab.w - 28 - gap * 2) / 3; const dh = (cab.h - 28 - gap) / 2;
+    return { cab, plate, drawers: Array.from({ length: 6 }, (_, i) => ({ x: cab.x + 14 + (i % 3) * (dw + gap), y: cab.y + 14 + Math.floor(i / 3) * (dh + gap), w: dw, h: dh })) };
+  }
   const cab = land ? { x: W * 0.05, y: H * 0.32, w: W * 0.57, h: H * 0.4 } : { x: W * 0.07, y: H * 0.3, w: W * 0.86, h: H * 0.32 };
   const plate = land ? { x: cab.x + cab.w * 0.08, y: H * 0.17, w: cab.w * 0.84, h: H * 0.13 } : { x: W * 0.1, y: H * 0.115, w: W * 0.8, h: H * 0.16 };
   const cols = 3; const rows = 2;
@@ -133,7 +139,7 @@ export function titleLayout(W, H, land) {
 }
 
 function title(W, H, land) {
-  const wb = land ? H * 0.72 : H * 0.66;
+  const wb = land ? H * 0.72 : W < 500 ? H * 0.6 : H * 0.66;
   const L = titleLayout(W, H, land);
   let s = wall(W, H, 0, wb, { id: 'tt' });
   s += dado(W, wb - Math.max(70, H * 0.09), wb) + floor(W, H, wb, { cx: land ? 0.4 : 0.5 });
@@ -164,7 +170,7 @@ function title(W, H, land) {
   // enamel ribbon tabs under the plate
   RIB.forEach((c, i) => { s += `<rect x="${r2(plate.x + plate.w * 0.2 + i * plate.w * 0.1)}" y="${r2(plate.y + plate.h + 2)}" width="${r2(plate.w * 0.07)}" height="9" fill="${c}" stroke="#4A3210" stroke-width="1.500"/>`; });
   // desk edge
-  const dy = land ? H * 0.8 : H * 0.84;
+  const dy = land ? H * 0.8 : W < 500 ? H * 0.66 : H * 0.84;
   s += `<defs><linearGradient id="dk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2E5A40"/><stop offset="1" stop-color="#162A1E"/></linearGradient></defs>`;
   s += `<rect x="0" y="${r2(dy)}" width="${W}" height="${r2(H - dy)}" fill="url(#dk)"/><rect x="0" y="${r2(dy - 10)}" width="${W}" height="12" fill="#7B3A1F" stroke="#1d0c07" stroke-width="2"/><rect x="0" y="${r2(dy - 10)}" width="${W}" height="4" fill="#B8903A"/>`;
   // an open drawer with cards and the key on the desk
@@ -183,9 +189,9 @@ export function cabinetLayout(W, H, K) {
   const dw = phone ? 168 : land ? 200 : 220; const dh = phone ? 100 : land ? 124 : 128; const gap = 14;
   const cols = phone ? 2 : 3; const rows = phone ? 3 : 2;
   const cabW = cols * dw + (cols - 1) * gap + 28; const cabH = rows * dh + (rows - 1) * gap + 28;
-  const cab = land ? { x: 34, y: top + 44, w: cabW, h: cabH } : { x: (W - cabW) / 2, y: phone ? top + 150 : top + 290, w: cabW, h: cabH };
+  const cab = land ? { x: 34, y: top + 44, w: cabW, h: cabH } : { x: (W - cabW) / 2, y: phone ? top + 150 : top + 226, w: cabW, h: cabH };
   const win = land ? { x: cab.x + cab.w + 40, y: top + 26, w: W - (cab.x + cab.w + 40) - 34, h: Math.min(cab.h - 20, 250) }
-    : phone ? { x: 14, y: top - 6, w: W - 28, h: 140 } : { x: (W - 640) / 2, y: top - 4, w: 640, h: 270 };
+    : phone ? { x: 14, y: top - 6, w: W - 28, h: 140 } : { x: (W - 640) / 2, y: top - 4, w: 640, h: 200 };
   const drawers = [];
   for (let i = 0; i < 6; i += 1) drawers.push({ x: cab.x + 14 + (i % cols) * (dw + gap), y: cab.y + 14 + Math.floor(i / cols) * (dh + gap), w: dw, h: dh });
   const deskY = Math.max(cab.y + cab.h + 34, H * (land ? 0.7 : 0.74));
