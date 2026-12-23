@@ -42,11 +42,11 @@ export function mount(ctx, args = {}) {
 
   // Audrey kneels at the left with the leaf; the leaf and visitor sit in front of her
   // the same figure size as in the puzzle and the drawer: full length in portrait, a bust beside the caption on the phone
-  const ah = land ? 280 : phone ? 140 : 250;
-  const aud = figure(el, 'audrey', { pose: 'kneeling', height: ah, x: phone ? -18 : land ? 14 : 8, bottom: C.safeB + 6, z: 4, crop: phone });
+  const ah = land ? 280 : phone ? 104 : 250;
+  const aud = figure(el, 'audrey', { pose: 'kneeling', height: ah, x: phone ? -8 : land ? 14 : 8, bottom: phone ? C.safeB + 6 + 106 - 26 : C.safeB + 6, z: 4, crop: phone });
   if (land) figure(el, 'mia', { pose: 'idle', height: ah * 0.9, x: 150, bottom: C.safeB + 6, z: 3 });
   const wk = figure(el, 'wick', { pose: 'idle', height: phone ? 80 : 120, x: vp.w - (phone ? 90 : 150), bottom: C.safeB + 10, z: 4 });
-  const cap = makeCaption(ctx, el, { left: phone ? 94 : land ? 330 : 170, right: phone ? 6 : land ? 170 : 150, bottom: C.safeB + 6, minH: phone ? 110 : 96 });
+  const cap = makeCaption(ctx, el, { left: phone ? 8 : land ? 330 : 170, right: phone ? 8 : land ? 170 : 150, bottom: C.safeB + 6, minH: phone ? 106 : 96 });
   cap.el.style.zIndex = '8';
 
   const size = VISITOR_SIZE[vis.id];

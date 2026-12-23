@@ -74,7 +74,7 @@ export function mount(ctx, args = {}) {
   function layoutInterior() {
     const top = C.safeT + C.top - 4;
     // portrait and phone: the interior ends above Audrey's head and the caption, so nothing is covered
-    const bottom = phone ? 262 : land ? safeB + 84 + 40 + 20 + 84 : safeB + 4 + 230 + 8;
+    const bottom = phone ? 298 : land ? safeB + 84 + 40 + 20 + 84 : safeB + 4 + 230 + 8;
     const x = C.side + (land ? 20 : 0); const w = vp.w - 2 * x;
     return { x, y: top, w, h: vp.h - top - bottom - (phone ? 0 : 0) };
   }
@@ -156,7 +156,7 @@ export function mount(ctx, args = {}) {
     const waiting = ready2 && !returned;
 
     // figures and Wick
-    const ah = land ? 290 : phone ? 140 : 230;
+    const ah = land ? 290 : phone ? 112 : 230;
     figure(el, 'audrey', { pose: done.length === puzzles.length ? (returned ? 'glad' : 'pointing') : done.length ? 'thinking' : 'looking', height: ah, crop: phone, x: land ? 8 : phone ? -20 : 6, bottom: safeB + 4, z: 4 });
     if (ctx.save.together) figure(el, 'mia', { pose: 'idle', height: ah * 0.95, crop: phone, x: land ? vp.w - ah * 0.6 : phone ? vp.w - ah * 0.8 : vp.w - ah * 0.65, bottom: safeB + 4, z: 4 });
     const wh = phone ? 70 : 100;
@@ -177,7 +177,7 @@ export function mount(ctx, args = {}) {
     if (phone) { row.style.left = '124px'; row.style.right = '4px'; row.style.gap = '10px'; }
     else if (!land) { row.style.left = '150px'; row.style.right = ctx.save.together ? '150px' : '12px'; row.style.gap = '22px'; }
     // caption
-    caption = makeCaption(ctx, el, { left: land ? 250 : phone ? 94 : 150, right: land ? 250 : phone ? 6 : ctx.save.together ? 150 : 12, bottom: phone ? 142 : safeB + 6 + 84 + 34 + 10, minH: phone ? 78 : 70 });
+    caption = makeCaption(ctx, el, { left: land ? 250 : phone ? 8 : 150, right: land ? 250 : phone ? 8 : ctx.save.together ? 150 : 12, bottom: phone ? 156 : safeB + 6 + 84 + 34 + 10, minH: phone ? 78 : 70 });
     caption.el.classList.add('slim'); caption.el.style.zIndex = '6';
     caption.el.style.display = 'none';
 

@@ -94,10 +94,10 @@ export function mount(ctx, args = {}) {
       wick = figure(el, 'wick', { pose: 'watching', height: 80, x: vp.w - 150 + 78, y: vp.h - figBottom - 236 + 60, z: 5 });
     } else wick = figure(el, 'wick', { pose: 'idle', height: 120, x: vp.w - 130, bottom: figBottom + 40, z: 4 });
   } else {
-    // phone: her bust beside the caption plate (the plate takes the width that is left)
-    audrey = figure(el, 'audrey', { pose: 'idle', height: 150, crop: true, x: -14, bottom: figBottom, z: 4 });
-    if (together0) mia = figure(el, 'mia', { pose: 'idle', height: 120, crop: true, x: vp.w - 120, bottom: figBottom + 138, z: 4 });
-    wick = figure(el, 'wick', { pose: 'idle', height: 84, x: together0 ? vp.w / 2 - 34 : vp.w - 86, bottom: figBottom + 132, z: 4 });
+    // phone: her head and shoulders peek over the top-left corner of the full-width caption plate
+    audrey = figure(el, 'audrey', { pose: 'idle', height: 104, crop: true, x: -8, bottom: figBottom + 106 - 26, z: 4 });
+    if (together0) mia = figure(el, 'mia', { pose: 'idle', height: 96, crop: true, x: vp.w - 110, bottom: figBottom + 106 - 26, z: 4 });
+    wick = figure(el, 'wick', { pose: 'idle', height: 84, x: together0 ? vp.w / 2 - 34 : vp.w - 86, bottom: figBottom + 106 - 8, z: 4 });
   }
 
   // ---------------------------------------------------------------------------- drawer and slots
@@ -182,7 +182,7 @@ export function mount(ctx, args = {}) {
   let capLeft = C.side; let capRight = C.side; let capBottom = C.safeB + 6; let capMin = 96;
   if (land) { capLeft = C.side + C.left; capRight = C.side + C.right; }
   else if (!phone) { capLeft = 172; capRight = 140; capBottom = C.safeB + 10; capMin = 110; }
-  else { capLeft = 104; capRight = 6; capBottom = C.safeB + 6; capMin = 118; }
+  else { capLeft = 8; capRight = 8; capBottom = C.safeB + 6; capMin = 106; }
   const caption = makeCaption(ctx, el, { left: capLeft, right: capRight, bottom: capBottom, minH: capMin });
   caption.el.style.zIndex = '6';
 
@@ -232,6 +232,10 @@ export function mount(ctx, args = {}) {
     for (const th of threads.values()) {
       if (th.fading) { th.life -= dt / 400; if (th.life <= 0) { threads.delete(th.key); continue; } }
       if (stepThread(th, dt, t) || th.fading) tm = true;
+      // a thread that has just tightened stays in sight for a moment after its spring settles, then goes behind the cards
+      if (th.taut && !th.beads && !th.fading) {
+        if (Math.abs(th.target - th.sag) < 0.8 && Math.abs(th.v) < 2) { th.restAt = th.restAt || t; if (t - th.restAt < 1100) tm = true; else th.retired = true; } else { th.restAt = 0; th.retired = false; }
+      } else { th.restAt = 0; th.retired = false; }
     }
     drawThreads();
     if (ghost.on) {
@@ -266,10 +270,10 @@ export function mount(ctx, args = {}) {
       const pp = pinPoints(th.ids[0], th.ids[1]);
       [th.a, th.b] = pp.pts; th.side = pp.side || 'y'; th.dir = pp.dir || 1;
       // a finished pair on a diagonal would only draw a tiny cross where four cards meet: its seals say it all
-      if (th.taut && !th.beads && pp.diag) continue;
+      if (th.taut && !th.beads && pp.diag && th.retired) continue;
       const op = th.fading ? Math.max(0, th.life).toFixed(2) : 1;
       // a finished pair of two lies behind the cards; the silk of a loose pair or a growing group stays in sight
-      if (th.taut && !th.beads) { under += `<g opacity="${op}">${threadLine(th)}</g>`; top += `<g opacity="${op}">${threadPins(th)}</g>`; } else top += `<g opacity="${op}">${threadLine(th)}${threadPins(th)}</g>`;
+      if (th.taut && !th.beads && th.retired) { under += `<g opacity="${op}">${threadLine(th)}</g>`; top += `<g opacity="${op}">${threadPins(th)}</g>`; } else top += `<g opacity="${op}">${threadLine(th)}${threadPins(th)}</g>`;
     }
     threadsEl.innerHTML = top; threadsUnder.innerHTML = under;
   }
@@ -341,6 +345,8 @@ export function mount(ctx, args = {}) {
     setDisabled(undoBtn, !st.history.length || st.phase === 'solved');
     pips.querySelectorAll('i').forEach((p, i) => p.classList.toggle('on', i < st.hint));
     bar.back.classList.toggle('glow', st.phase === 'solved');
+    // the button belongs to a pair that is still mounted; once the pair is gone so is the button
+    if (unpinBtn && play.unpinFor != null && !S().groups[play.unpinFor]?.done) hideUnpin();
     syncThreads();
     kick();
   }
@@ -599,7 +605,7 @@ export function mount(ctx, args = {}) {
       bands.innerHTML = '';
       caption.say(SYSTEM.hint3[0]);
       busyUntil = performance.now() + 4000;
-      if (target.kind === 'unpin') { await sleep(900); play.state = M.unpin(S(), puzzle, target.group).state; apply([{ type: 'unpin' }]); hintEl.hidden = true; render(); persist(); busyUntil = 0; return; }
+      if (target.kind === 'unpin') { await sleep(900); play.state = M.unpin(S(), puzzle, target.group).state; apply([{ type: 'unpin' }]); hideUnpin(); hintEl.hidden = true; render(); persist(); busyUntil = 0; return; }
       placeHintLens(target.first);
       await sleep(700);
       if (destroyed) return;
@@ -727,7 +733,7 @@ export function mount(ctx, args = {}) {
     idleTimer = setTimeout(() => {
       if (destroyed || document.hidden || idleDone || S().phase === 'solved') return;
       idleDone = true;
-      if (firstEver && !S().hint && !busyNow()) hint();
+      if (firstEver && !S().hint && !S().groups.length && !busyNow()) hint();
       wick.setPose('thinking'); hintBtn.classList.add('glint'); later(() => { hintBtn.classList.remove('glint'); wick.setPose('idle'); }, 2600);
     }, 25000);
   }

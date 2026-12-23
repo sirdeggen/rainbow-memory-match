@@ -33,6 +33,36 @@ const DEFS = (p) => `<defs>
  <linearGradient id="${p}hg2" x1="0.1" y1="0.02" x2="0.92" y2="1"><stop offset="0.6" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient>
 </defs>`;
 
+
+/** The box of an SVG path's data (absolute and relative commands; curves are sampled, arcs use their end points). */
+export function pathBox(d) {
+  const toks = d.match(/[MmLlHhVvCcSsQqTtAaZz]|-?\d*\.?\d+(?:e-?\d+)?/g) || [];
+  const N = { M: 2, L: 2, H: 1, V: 1, C: 6, S: 4, Q: 4, T: 2, A: 7, Z: 0 };
+  let x = 0; let y = 0; let sx = 0; let sy = 0; let cmd = ''; let i = 0;
+  const box = [1e9, 1e9, -1e9, -1e9];
+  const add = (px, py) => { if (px < box[0]) box[0] = px; if (py < box[1]) box[1] = py; if (px > box[2]) box[2] = px; if (py > box[3]) box[3] = py; };
+  while (i < toks.length) {
+    if (/[A-Za-z]/.test(toks[i])) { cmd = toks[i]; i += 1; if (/[Zz]/.test(cmd)) { x = sx; y = sy; continue; } }
+    const up = cmd.toUpperCase(); const rel = cmd !== up; const n = N[up];
+    if (!n || i + n > toks.length) break;
+    const a = toks.slice(i, i + n).map(Number); i += n;
+    const ox = rel ? x : 0; const oy = rel ? y : 0;
+    if (up === 'M' || up === 'L' || up === 'T') { x = ox + a[0]; y = oy + a[1]; add(x, y); if (up === 'M') { sx = x; sy = y; cmd = rel ? 'l' : 'L'; } }
+    else if (up === 'H') { x = ox + a[0]; add(x, y); } else if (up === 'V') { y = oy + a[0]; add(x, y); }
+    else if (up === 'A') { x = ox + a[5]; y = oy + a[6]; add(x, y); }
+    else if (up === 'C' || up === 'S') {
+      const p = up === 'C' ? [[x, y], [ox + a[0], oy + a[1]], [ox + a[2], oy + a[3]], [ox + a[4], oy + a[5]]] : [[x, y], [x, y], [ox + a[0], oy + a[1]], [ox + a[2], oy + a[3]]];
+      for (const t of [0.25, 0.5, 0.75]) { const u = 1 - t; add(u * u * u * p[0][0] + 3 * u * u * t * p[1][0] + 3 * u * t * t * p[2][0] + t * t * t * p[3][0], u * u * u * p[0][1] + 3 * u * u * t * p[1][1] + 3 * u * t * t * p[2][1] + t * t * t * p[3][1]); }
+      x = p[3][0]; y = p[3][1]; add(x, y);
+    } else if (up === 'Q') {
+      const p = [[x, y], [ox + a[0], oy + a[1]], [ox + a[2], oy + a[3]]];
+      for (const t of [0.25, 0.5, 0.75]) { const u = 1 - t; add(u * u * p[0][0] + 2 * u * t * p[1][0] + t * t * p[2][0], u * u * p[0][1] + 2 * u * t * p[1][1] + t * t * p[2][1]); }
+      x = p[2][0]; y = p[2][1]; add(x, y);
+    }
+  }
+  return box[2] >= box[0] ? box : null;
+}
+
 /** Collects the layers of one subject. */
 export class Plate {
   constructor() {
@@ -83,13 +113,19 @@ export class Plate {
     return this;
   }
 
-  /** Keeps the extent of the subject, for the ground shadow. */
-  grow(d) {
-    const nums = d.match(/-?\d+(?:\.\d+)?/g) || [];
-    for (let i = 0; i + 1 < nums.length; i += 2) {
-      const x = +nums[i]; const y = +nums[i + 1];
-      if (x < this.box[0]) this.box[0] = x; if (y < this.box[1]) this.box[1] = y; if (x > this.box[2]) this.box[2] = x; if (y > this.box[3]) this.box[3] = y;
-    }
+  /** Keeps the extent of the subject (for the ground shadow and for fitting the plate into its frame). */
+  grow(d) { this.take(pathBox(d)); }
+
+  take(b) {
+    if (!b) return;
+    if (b[0] < this.box[0]) this.box[0] = b[0]; if (b[1] < this.box[1]) this.box[1] = b[1];
+    if (b[2] > this.box[2]) this.box[2] = b[2]; if (b[3] > this.box[3]) this.box[3] = b[3];
+  }
+
+  /** Measures a piece of raw ink svg: its path data, circles and ellipses. */
+  growRaw(svg) {
+    for (const m of svg.matchAll(/\sd="([^"]+)"/g)) if (!/transform=/.test(svg)) this.take(pathBox(m[1]));
+    for (const m of svg.matchAll(/<circle[^>]*\scx="(-?[\d.]+)"[^>]*\scy="(-?[\d.]+)"[^>]*\sr="(-?[\d.]+)"/g)) if (!/transform=/.test(svg)) this.take([+m[1] - +m[3], +m[2] - +m[3], +m[1] + +m[3], +m[2] + +m[3]]);
   }
 
   /** A colour detail inside the wash (patches, spots), clipped to nothing: it bleeds like paint. */
@@ -97,12 +133,13 @@ export class Plate {
 
   /** Plain ink lines (fur, veins, whiskers). */
   line(d, w = 0.5, op = 0.9) {
+    this.grow(d);
     this.inks.push(`<path d="${d}" fill="none" stroke="${INK}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" opacity="${op}"/>`);
     return this;
   }
 
   /** Raw ink SVG (dots, filled marks). */
-  inkRaw(svg) { this.inks.push(svg); return this; }
+  inkRaw(svg) { this.growRaw(svg); this.inks.push(svg); return this; }
 
   /** Drawn on the paper before the wash (ground strokes, shadows). */
   ground(svg) { this.under.push(svg); return this; }

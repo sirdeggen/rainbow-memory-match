@@ -42,7 +42,7 @@ export function mount(ctx, args = {}) {
   figure(el, 'wick', { pose: 'glad', height: phone ? 76 : 110, x: land ? cabR.x + 200 : cabR.x + cabR.w - (phone ? 80 : 130), y: cabR.y - (phone ? 66 : 96), z: 5 });
   const note = h('div', 'keeper-note');
   note.innerHTML = '<p>Dear Audrey,</p><p>you looked closely and cared gently.</p><p>The Keeper</p>';
-  if (phone) { note.style.right = '14px'; note.style.bottom = `${C.safeB + 120 + 64 + 40}px`; note.style.width = '146px'; note.style.fontSize = '16px'; note.style.padding = '10px 12px'; } else { note.style.right = `${land ? vp.w * 0.05 : 120}px`; if (!land) note.style.width = '176px'; note.style.bottom = `${land ? gy + 28 : 300}px`; }
+  if (phone) { note.style.right = '14px'; note.style.bottom = `${C.safeB + 120 + 64 + 40}px`; note.style.width = '146px'; note.style.fontSize = '16px'; note.style.padding = '10px 12px'; } else { note.style.right = `${land ? vp.w * 0.05 : 120}px`; if (!land) note.style.width = '188px'; note.style.bottom = `${land ? gy + 28 : 226}px`; if (!land) note.style.fontSize = '18px'; }
   el.appendChild(note);
   const plate = h('div', 'name-plate cab-plate', {}, "<span>Audrey's Drawers</span>");
   plate.style.left = `${land ? cabR.x + cabR.w - 250 : cabR.x + cabR.w / 2 - 100}px`; plate.style.top = `${cabR.y + cabR.h - 14}px`; plate.style.zIndex = '7'; if (phone) plate.style.display = 'none';
