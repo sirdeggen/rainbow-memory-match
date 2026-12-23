@@ -118,7 +118,7 @@ Attention and care for living things. Never told in a lecture; always a choice, 
 - Every line is 12 words or fewer. The verifier (`scripts/verify-puzzles.mjs`) checks this for every line in the data blocks, and that every speaker id is a `SPEAKERS` id.
 - Praise names the effect, never the child: "Those two fit together", "The ladybird opens its wings". No "good job", no "smart".
 - A miss is never graded: "Those two do not fit together." / "Not a pair, but now you know them."
-- Facts: every claim in a `say`, `react`, `done` or `settled` line is a standard natural-history fact for the named species (section 4.3 lists species and Latin names). During the build each line was checked one by one against established knowledge (toe counts and webbing of the tracks, evergreen and deciduous trees including the larch, egg colours, the stages of change, who eats whom in the pond and hedge rings, where each visitor lives). Where a fact is only usually true the line says what is usual ("many moths spin a cocoon") and must not be strengthened.
+- Facts: every claim in a `say`, `react`, `done` or `settled` line is a standard natural-history fact for the named species (section 4.3 lists species and Latin names). In the build session every `say`, `react`, `done` and `settled` line was read once, line by line, against standard knowledge (toe counts and webbing of the tracks, evergreen and deciduous trees including the larch, egg colours, the stages of change, who eats whom in the pond and hedge rings, where each visitor lives) and none needed a change. That is one reader, not a reference check: a second person should still confirm them before release. Where a fact is only usually true the line says what is usual ("many moths spin a cocoon") and must not be strengthened.
 - Lines are shown on screen in the caption plate at 26 px (24 px minimum) and spoken through `createVoice`. Hard words use `respell` from the block below.
 
 ### 2.5 Script, in final wording
@@ -2419,7 +2419,7 @@ About 70 commits, each a finished step (Bible: commit regularly, never batch):
 
 ## 10. Build notes: what changed while building
 
-The data blocks in sections 2.5, 4.3 and 4.4 are unchanged (a test compares them with `src/games/rainbow-memory-match/data/*.json`). Section 9.6 was followed in order; the game was built as a thin slice first (title, opening, cabinet, drawer, puzzle, confirm, `play.mjs`) and the acceptance gate was run on it before the rest of the scenes were added.
+The data blocks in sections 2.5, 4.3 and 4.4 are unchanged (a test compares them with `src/games/rainbow-memory-match/data/*.json`). The order of section 9.6 was followed loosely: data and logic first, then the art kit and the scenes, but the game was built as a thin slice first (title, opening, cabinet, drawer, puzzle, confirm, `play.mjs`) and the acceptance gate was run on it before the rest of the scenes were added.
 
 Flaws in the spec that were found and fixed:
 

@@ -89,12 +89,14 @@ export function mount(ctx, args = {}) {
   }
   function visitorPage(sp) {
     const p = h('div', 'jpage right');
+    if (sp.id === 'last' && ctx.save.story.ending) { /* the Keeper's note is read from this spread */ }
     if (!sp.ch) { p.innerHTML = `<h3 class="jh">The Keeper's note</h3><p class="jline">${ctx.save.story.ending ? 'The Keeper left a note on the desk.' : text('journalEmpty')}</p>`; if (ctx.save.story.ending) { const b = disc({ name: 'note', glyph: 'journal', label: 'READ', size: 84, onPress: () => { ctx.sound.play('page'); ctx.go('ending', { replay: true }); } }); b.style.position = 'relative'; p.appendChild(b); } return p; }
     const ret = ctx.save.returns[sp.id]; const v = sp.ch.visitor;
     p.innerHTML = `<h3 class="jh">${ret ? `A ${v.id === 'stag' ? 'stag beetle' : v.id}` : 'A visitor'}</h3>`;
     if (ret) {
       const art = h('div', 'jvisitor', {}, visitorSvg(v.id, { pose: 'rest', width: phone ? 150 : 200 }));
       p.append(art, h('p', 'jline', {}, `Returned to ${HOME_NAME[ret.home] || ret.home}.`), h('p', 'jline sm', {}, v.settled[0].text));
+      if (sp.id === 'last' && ctx.save.story.ending) { const b = disc({ name: 'note', glyph: 'journal', label: phone ? 'NOTE' : 'KEEPER', size: 84, onPress: () => { ctx.sound.play('page'); ctx.go('ending', { replay: true }); } }); b.style.position = 'relative'; b.style.marginTop = '10px'; p.appendChild(b); }
     } else {
       p.append(h('div', 'jframe'), h('p', 'jline', {}, text('journalEmpty')));
     }

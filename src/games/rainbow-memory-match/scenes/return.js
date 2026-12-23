@@ -42,7 +42,7 @@ export function mount(ctx, args = {}) {
 
   // Audrey kneels at the left with the leaf; the leaf and visitor sit in front of her
   const ah = land ? 280 : phone ? 170 : 300;
-  const aud = figure(el, 'audrey', { pose: 'carrying', height: ah, x: phone ? -20 : land ? 14 : 8, bottom: C.safeB + 6, z: 4, crop: !land });
+  const aud = figure(el, 'audrey', { pose: 'kneeling', height: ah, x: phone ? -20 : land ? 14 : 8, bottom: C.safeB + 6, z: 4, crop: !land });
   const wk = figure(el, 'wick', { pose: 'idle', height: phone ? 80 : 120, x: vp.w - (phone ? 90 : 150), bottom: C.safeB + 10, z: 4 });
   const cap = makeCaption(ctx, el, { left: phone ? 8 : land ? 330 : 230, right: phone ? 8 : land ? 170 : 160, bottom: C.safeB + 6, minH: phone ? 100 : 96 });
   cap.el.style.zIndex = '8';

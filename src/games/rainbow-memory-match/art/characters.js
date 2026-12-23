@@ -31,6 +31,8 @@ const POSES = {
   carrying: { l: [24, -62], r: [24, -62], tilt: 0, eyes: 'down', mouth: 'smile' },
   looking: { l: [9, 6], r: [50, 148], tilt: 0, eyes: 'open', mouth: 'o', glass: true },
   pointing: { l: [9, 6], r: [82, -4], tilt: 5, eyes: 'open', mouth: 'open' },
+  kneeling: { l: [24, -62], r: [24, -62], tilt: 0, eyes: 'down', mouth: 'smile', kneel: true },
+  seated: { l: [9, 6], r: [9, 6], tilt: 0, eyes: 'open', mouth: 'smile', kneel: true },
 };
 
 function face(cx, cy, pose) {
@@ -62,19 +64,23 @@ function girl(spec, poseName) {
   const hairDark = mix(hair, '#3a2a10', 0.45);
   const cx = 60; const cy = 52;
   const parts = [];
+  const ky = pose.kneel ? 46 : 0;
   // back hair
+  parts.push(`<g transform="translate(0 ${ky})">`);
   if (spec.hairStyle === 'pony') {
     parts.push(`<g class="pony">${sh(spline([[84, 22], [101, 34], [108, 66], [101, 100], [92, 112], [90, 88], [88, 56], [82, 38]], true, 0.5), hair, { w: 1.3 })}<path d="M90 40q6 24 3 62M96 44q6 22 0 54M101 50q3 20-4 46" stroke="${hairDark}" stroke-width="1.100" fill="none" stroke-linecap="round" opacity=".8"/></g>`);
   } else {
     parts.push(sh(spline([[26, 40], [24, 90], [30, 128], [48, 132], [60, 118], [72, 132], [90, 128], [96, 90], [94, 40]], true, 0.5), hair, { w: 1.3 }));
   }
-  // legs and boots
-  const legL = strip([[50, 150], [49, 200], [49, 252]], [20, 17, 15], { round: false });
-  const legR = strip([[70, 150], [71, 200], [71, 252]], [20, 17, 15], { round: false });
+  parts.push('</g>');
+  // legs and boots (they stay on the floor)
+  const legL = strip([[50, 150 + ky], [49, 200 + ky * 0.6], [49, 252]], [20, 17, 15], { round: false });
+  const legR = strip([[70, 150 + ky], [71, 200 + ky * 0.6], [71, 252]], [20, 17, 15], { round: false });
   parts.push(sh(legL.d, bottoms), sh(legR.d, bottoms));
   parts.push(sh(spline([[36, 248], [60, 246], [62, 262], [64, 274], [34, 274], [34, 260]], true, 0.3), boots, { w: 1.3 }));
   parts.push(sh(spline([[58, 248], [84, 246], [86, 260], [86, 274], [56, 274], [56, 262]], true, 0.3), boots, { w: 1.3 }));
-  // torso
+  // torso (everything above the legs sits lower when she kneels)
+  parts.push(`<g transform="translate(0 ${ky})">`);
   parts.push(sh(spline([[36, 92], [60, 86], [84, 92], [86, 126], [82, 154], [60, 158], [38, 154], [34, 126]], true, 0.4), top));
   if (spec.dungarees) {
     parts.push(sh(spline([[44, 120], [76, 120], [80, 156], [60, 160], [40, 156]], true, 0.2), bottoms, { w: 1.3 }));
@@ -115,6 +121,7 @@ function girl(spec, poseName) {
     head.push(`<circle cx="${lx}" cy="${ly}" r="15" fill="#F2D0B1"/><ellipse cx="${lx}" cy="${ly}" rx="9" ry="9.600" fill="#fff" stroke="${INK}" stroke-width="1"/>${dot(lx, ly, 6.200)}${dot(lx + 2, ly - 2.200, 1.900, '#fff')}<circle cx="${lx}" cy="${ly}" r="15" fill="#FFF1B4" fill-opacity=".18" stroke="#B8903A" stroke-width="3.400"/><path d="M${lx - 9} ${ly - 8}a12 12 0 0 1 8 -5" stroke="#fff" stroke-width="1.600" fill="none" stroke-linecap="round" opacity=".85"/>`);
   }
   parts.push(`<g class="head" style="transform-origin:60px 86px;transform:rotate(${pose.tilt}deg)">${head.join('')}</g>`);
+  parts.push('</g>');
   return parts.join('');
 }
 
