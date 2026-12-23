@@ -897,7 +897,7 @@ This block is the source of truth. Copy it verbatim to `src/games/rainbow-memory
    "d": 1,
    "mode": "open",
    "idea": "Cards that belong together can be clipped together.",
-   "instr": "Lift a card. Find the one that belongs with it.",
+   "instr": "Tap two cards that belong together.",
    "cards": [
     {"id":"hen","art":"hen","face":"picture","label":"Hen"},
     {"id":"chick","art":"chick","face":"picture","label":"Chick"},

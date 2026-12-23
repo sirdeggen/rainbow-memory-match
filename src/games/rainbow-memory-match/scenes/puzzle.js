@@ -11,7 +11,7 @@ import { currentFrom, puzzleOfCurrent } from '../logic/save.js';
 import { makeBoard } from '../logic/pairs.js';
 import { createTile, flick, stepTile, isSettled, snapTile } from '../flip.js';
 import { cardFace, cardBack } from '../art/cards.js';
-import { createThread, stepThread, threadSvg, SAG_SLACK } from '../art/thread.js';
+import { createThread, stepThread, threadLine, threadPins, SAG_SLACK } from '../art/thread.js';
 
 import { bindCards } from '../input/cards.js';
 import { bindPress } from '../../../press.js';
@@ -119,7 +119,11 @@ export function mount(ctx, args = {}) {
   pool.dataset.room = chapter; el.appendChild(pool);
 
   // ---------------------------------------------------------------------------- cards
-  const cardsEl = h('div', 'cards'); cardsEl.style.setProperty('--ribbon', ribbon); el.appendChild(cardsEl);
+  const cardsEl = h('div', 'cards'); cardsEl.style.setProperty('--ribbon', ribbon); cardsEl.style.setProperty('--sf', `${Math.max(11, Math.round(R.w * 0.105))}px`); el.appendChild(cardsEl);
+  // taut silk runs behind the cards (it shows only in the gutters, never across a picture); pins and loose silk sit on top
+  const threadsUnder = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  threadsUnder.setAttribute('class', 'threads under'); threadsUnder.setAttribute('width', vp.w); threadsUnder.setAttribute('height', vp.h);
+  el.insertBefore(threadsUnder, cardsEl);
   const threadsEl = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   threadsEl.setAttribute('class', 'threads'); threadsEl.setAttribute('width', vp.w); threadsEl.setAttribute('height', vp.h);
   el.appendChild(threadsEl);
@@ -134,7 +138,7 @@ export function mount(ctx, args = {}) {
     const face = h('canvas', 'face'); const back = h('canvas', 'back');
     face.width = backCanvas.width; face.height = backCanvas.height; back.width = backCanvas.width; back.height = backCanvas.height;
     back.getContext('2d').drawImage(backCanvas, 0, 0);
-    inner.append(back, face, h('i', 'corner c1'), h('i', 'corner c2'), h('i', 'corner c3'), h('i', 'corner c4'), h('b', 'tab'), h('u', 'glint'));
+    inner.append(back, face, h('i', 'corner c1'), h('i', 'corner c2'), h('i', 'corner c3'), h('i', 'corner c4'), h('b', 'tab'), h('s', 'seal'), h('u', 'glint'));
     if (puzzle.ring) {
       // one brass pin for every card this one fits: a ring card shows its two ways, a bridge card three
       const deg = expandSets(puzzle).filter((x) => x.cards.length === 2 && x.cards.includes(c.id)).length;
@@ -244,20 +248,26 @@ export function mount(ctx, args = {}) {
     const inset = Math.max(9, a.w * 0.12);
     const dx = (b.x + b.w / 2) - (a.x + a.w / 2); const dy = (b.y + b.h / 2) - (a.y + a.h / 2);
     const horiz = Math.abs(dx) > 4; const vert = Math.abs(dy) > 4;
+    const near = Math.abs(dx) < a.w * 1.5 && Math.abs(dy) < a.h * 1.25;
     const pin = (c, toRight, toBelow) => ({ x: toRight ? c.x + c.w - inset : c.x + inset, y: toBelow ? c.y + c.h - 9 : c.y + 9 });
-    if (horiz && !vert) return [pin(a, dx > 0, false), pin(b, dx < 0, false)];
-    if (!horiz) return [pin(a, true, dy > 0), pin(b, true, dy < 0)];
-    return [pin(a, dx > 0, dy > 0), pin(b, dx < 0, dy < 0)];
+    // neighbours in a row or a column: pin the facing edges at their middles, so the silk lies in the gutter between exactly those two
+    if (horiz && !vert && near) return { pts: [{ x: dx > 0 ? a.x + a.w - 7 : a.x + 7, y: a.y + a.h / 2 }, { x: dx > 0 ? b.x + 7 : b.x + b.w - 7, y: b.y + b.h / 2 }] };
+    if (!horiz && vert && near) return { pts: [{ x: a.x + a.w / 2, y: dy > 0 ? a.y + a.h - 7 : a.y + 7 }, { x: b.x + b.w / 2, y: dy > 0 ? b.y + 7 : b.y + b.h - 7 }], side: 'x', dir: 1 };
+    if (horiz && !vert) return { pts: [pin(a, dx > 0, false), pin(b, dx < 0, false)] };
+    if (!horiz) return { pts: [pin(a, true, dy > 0), pin(b, true, dy < 0)], side: 'x', dir: 1 };
+    return { pts: [pin(a, dx > 0, dy > 0), pin(b, dx < 0, dy < 0)] };
   }
 
   function drawThreads() {
-    let s = '';
+    let top = ''; let under = '';
     for (const th of threads.values()) {
-      const [pa, pb] = pinPoints(th.ids[0], th.ids[1]);
-      th.a = pa; th.b = pb;
-      s += `<g opacity="${th.fading ? Math.max(0, th.life).toFixed(2) : 1}">${threadSvg(th)}</g>`;
+      const pp = pinPoints(th.ids[0], th.ids[1]);
+      [th.a, th.b] = pp.pts; th.side = pp.side || 'y'; th.dir = pp.dir || 1;
+      const op = th.fading ? Math.max(0, th.life).toFixed(2) : 1;
+      // a finished pair of two lies behind the cards; the silk of a loose pair or a growing group stays in sight
+      if (th.taut && !th.beads) { under += `<g opacity="${op}">${threadLine(th)}</g>`; top += `<g opacity="${op}">${threadPins(th)}</g>`; } else top += `<g opacity="${op}">${threadLine(th)}${threadPins(th)}</g>`;
     }
-    threadsEl.innerHTML = s;
+    threadsEl.innerHTML = top; threadsUnder.innerHTML = under;
   }
 
   /** Make the threads match the model: taut for groups, beads for partial groups, slack for a loose pair. */
@@ -304,6 +314,12 @@ export function mount(ctx, args = {}) {
       e.d.classList.toggle('lifted', state === 'up' && st.phase !== 'survey');
       e.d.classList.toggle('inbench', !!st.bench && st.bench.cards.includes(id));
       e.d.dataset.state = state; e.d.dataset.group = grp;
+      if (state === 'mounted' && grp >= 0) {
+        // the same colour and number on both partners: a finished pair can be found at a glance
+        const gc = THREAD_COLORS[grp % THREAD_COLORS.length](ribbon);
+        const seal = e.d.querySelector('.seal'); seal.textContent = String(grp + 1);
+        e.d.style.setProperty('--gc', gc); e.d.style.setProperty('--gt', gc === '#F1E6C6' ? '#3a2a1c' : '#fff');
+      }
       if (puzzle.ring) { const used = st.groups.some((g) => g.cards.includes(id) && g.cards.length > 1); e.d.querySelectorAll('.pins i').forEach((p, pi) => p.classList.toggle('lit', used && pi === 0)); }
       const label = (up && (st.phase === 'survey' || state !== 'down' || puzzle.mode === 'open')) ? `${cardById[id].label}, face up` : 'face down';
       e.d.setAttribute('aria-label', `Card ${R.slots.findIndex((s) => s.id === id) + 1}, ${label}`);
@@ -335,6 +351,7 @@ export function mount(ctx, args = {}) {
 
   // ---------------------------------------------------------------------------- events
   function apply(events, { quiet = false } = {}) {
+    const missed = events.some((e) => e.type === 'miss');
     for (const ev of events) {
       if (ev.type === 'lift') {
         ctx.sound.play('lift'); later(() => ctx.sound.play('land'), 220);
@@ -356,9 +373,12 @@ export function mount(ctx, args = {}) {
         caption.say(puzzle.ring ? { who: 'narrator', text: text('notLink') } : missLines());
         wick.setPose('thinking'); audrey.setPose('thinking'); later(() => { wick.setPose('idle'); audrey.setPose('idle'); }, 1800);
       } else if (ev.type === 'stuck') {
-        ctx.sound.play('slack');
-        caption.say(SYSTEM.stuck[0]);
-        later(() => { if (S().stuck) caption.say(SYSTEM.stuck[1]); }, 3200);
+        // a pair that is not a link keeps its own line; the 'left alone' line belongs to the pair that has just been mounted
+        if (!missed) {
+          ctx.sound.play('slack');
+          caption.say(SYSTEM.stuck[0]);
+          later(() => { if (S().stuck) caption.say(SYSTEM.stuck[1]); }, 3200);
+        }
         wick.setPose('thinking');
         el.classList.add('trembles'); later(() => el.classList.remove('trembles'), 700);
         showUnpinGlow(true);
@@ -455,8 +475,9 @@ export function mount(ctx, args = {}) {
     unpinBtn = disc({ name: 'unpin', glyph: 'unpin', label: 'UNPIN', size: phone ? 64 : 72, onPress: () => { run(M.unpin(S(), puzzle, gi)); } });
     unpinBtn.dataset.ui = '1';
     unpinBtn.classList.add('floating');
-    const bx = Math.min(vp.w - 90, Math.max(8, s.x + s.w / 2 - 36));
-    const by = Math.min(vp.h - 130, Math.max(C.safeT + C.top, s.y + s.h * 0.3));
+    // on the card's top corner, mostly outside it, so the picture stays in view while she decides
+    const bx = Math.min(vp.w - 90, Math.max(8, s.x + s.w - 40));
+    const by = Math.min(vp.h - 130, Math.max(C.safeT + C.top - 6, s.y - 58));
     placeBox(unpinBtn, bx, by);
     unpinHost.appendChild(unpinBtn);
     play.unpinFor = gi;
@@ -567,6 +588,7 @@ export function mount(ctx, args = {}) {
       bands.innerHTML = '';
       for (const y of rows) { const b = h('div', 'band'); b.style.top = `${y - 8}px`; b.style.height = `${R.h + 16}px`; b.style.left = `${R.x - 8}px`; b.style.width = `${R.bw + 16}px`; bands.appendChild(b); }
       caption.say(target.kind === 'unpin' ? SYSTEM.stuck[1] : SYSTEM.hint2[0]);
+      if (target.kind === 'unpin') showUnpin(target.first); // the button itself, not just a glow
     } else {
       st.hint = 0;
       pips.querySelectorAll('i').forEach((p) => p.classList.remove('on'));
@@ -696,9 +718,12 @@ export function mount(ctx, args = {}) {
   }
   function idleReset() {
     clearTimeout(idleTimer); idleDone = false;
+    // the very first puzzle has no demonstration, so Wick shows the lens early, once
+    const firstEver = puzzle.id === 'little-1' && !ctx.save.puzzles['little-1']?.done;
     idleTimer = setTimeout(() => {
       if (destroyed || document.hidden || idleDone || S().phase === 'solved') return;
       idleDone = true;
+      if (firstEver && !S().hint && !busyNow()) hint();
       wick.setPose('thinking'); hintBtn.classList.add('glint'); later(() => { hintBtn.classList.remove('glint'); wick.setPose('idle'); }, 2600);
     }, 25000);
   }
