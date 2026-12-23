@@ -20,7 +20,7 @@ function arm(sx, sy, side, a1, a2, sleeve, cuff, { l1 = 30, l2 = 27 } = {}) {
   const ang = Math.atan2(hy - ey, hx - ex);
   const cx = hx - Math.cos(ang) * 1.5; const cy = hy - Math.sin(ang) * 1.5;
   out += `<ellipse cx="${r2(cx)}" cy="${r2(cy)}" rx="6.6" ry="2.6" transform="rotate(${r2((ang * 180) / Math.PI + 90)} ${r2(cx)} ${r2(cy)})" fill="${cuff}" stroke="${INK}" stroke-width="1"/>`;
-  const hand = `<g><circle cx="${r2(hx + Math.cos(ang) * 5.2)}" cy="${r2(hy + Math.sin(ang) * 5.2)}" r="5.6" fill="${SKIN}" stroke="${INK}" stroke-width="1.1"/><path d="M${r2(hx + Math.cos(ang) * 6.5 - Math.sin(ang) * 3)} ${r2(hy + Math.sin(ang) * 6.5 + Math.cos(ang) * 3)}l${r2(Math.cos(ang) * 3)} ${r2(Math.sin(ang) * 3)}M${r2(hx + Math.cos(ang) * 7)} ${r2(hy + Math.sin(ang) * 7)}l${r2(Math.cos(ang) * 3)} ${r2(Math.sin(ang) * 3)}" stroke="${INK}" stroke-width=".7" fill="none" stroke-linecap="round"/></g>`;
+  const hand = `<g><circle cx="${r2(hx + Math.cos(ang) * 5.2)}" cy="${r2(hy + Math.sin(ang) * 5.2)}" r="6.4" fill="${SKIN}" stroke="${INK}" stroke-width="1.1"/><path d="M${r2(hx + Math.cos(ang) * 6.5 - Math.sin(ang) * 3)} ${r2(hy + Math.sin(ang) * 6.5 + Math.cos(ang) * 3)}l${r2(Math.cos(ang) * 3)} ${r2(Math.sin(ang) * 3)}M${r2(hx + Math.cos(ang) * 7)} ${r2(hy + Math.sin(ang) * 7)}l${r2(Math.cos(ang) * 3)} ${r2(Math.sin(ang) * 3)}" stroke="${INK}" stroke-width=".7" fill="none" stroke-linecap="round"/></g>`;
   return { svg: out + hand, hand: [hx + Math.cos(ang) * 5.2, hy + Math.sin(ang) * 5.2] };
 }
 
@@ -120,7 +120,7 @@ function girl(spec, poseName) {
     head.push(`<path d="M${lx + 8} ${ly + 11}L${r2(gx)} ${r2(gy - 2)}" stroke="#4A3210" stroke-width="5.200" stroke-linecap="round"/><path d="M${lx + 8} ${ly + 11}L${r2(gx)} ${r2(gy - 2)}" stroke="#B8903A" stroke-width="3" stroke-linecap="round"/>`);
     head.push(`<circle cx="${lx}" cy="${ly}" r="15" fill="#F2D0B1"/><ellipse cx="${lx}" cy="${ly}" rx="9" ry="9.600" fill="#fff" stroke="${INK}" stroke-width="1"/>${dot(lx, ly, 6.200)}${dot(lx + 2, ly - 2.200, 1.900, '#fff')}<circle cx="${lx}" cy="${ly}" r="15" fill="#FFF1B4" fill-opacity=".18" stroke="#B8903A" stroke-width="3.400"/><path d="M${lx - 9} ${ly - 8}a12 12 0 0 1 8 -5" stroke="#fff" stroke-width="1.600" fill="none" stroke-linecap="round" opacity=".85"/>`);
   }
-  parts.push(`<g class="head" style="transform-origin:60px 86px;transform:rotate(${pose.tilt}deg)">${head.join('')}</g>`);
+  parts.push(`<g class="head" style="transform-origin:60px 86px;transform:rotate(${pose.tilt}deg) scale(1.16)">${head.join('')}</g>`);
   parts.push('</g>');
   return parts.join('');
 }

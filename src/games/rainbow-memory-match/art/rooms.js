@@ -192,10 +192,10 @@ export function cabinetLayout(W, H, K) {
   const cabW = cols * dw + (cols - 1) * gap + 28; const cabH = rows * dh + (rows - 1) * gap + 28;
   const cab = land ? { x: 34, y: top + 44, w: cabW, h: cabH } : { x: (W - cabW) / 2, y: phone ? top + 150 : top + 226, w: cabW, h: cabH };
   const win = land ? { x: cab.x + cab.w + 40, y: top + 26, w: W - (cab.x + cab.w + 40) - 34, h: Math.min(cab.h - 20, 250) }
-    : phone ? { x: 14, y: top - 6, w: W - 28, h: 140 } : { x: (W - 640) / 2, y: top - 4, w: 640, h: 200 };
+    : phone ? { x: 14, y: top + 24, w: W - 28, h: 112 } : { x: (W - 640) / 2, y: top - 4, w: 640, h: 200 };
   const drawers = [];
   for (let i = 0; i < 6; i += 1) drawers.push({ x: cab.x + 14 + (i % cols) * (dw + gap), y: cab.y + 14 + Math.floor(i / cols) * (dh + gap), w: dw, h: dh });
-  const deskY = Math.max(cab.y + cab.h + 34, H * (land ? 0.7 : 0.74));
+  const deskY = land ? Math.max(cab.y + cab.h + 34, H * 0.7) : cab.y + cab.h + (phone ? 34 : 30);
   return { cab, win, drawers, deskY, dw, dh };
 }
 

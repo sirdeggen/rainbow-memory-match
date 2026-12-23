@@ -331,3 +331,7 @@ body.page-hidden *, body.page-hidden *::before, body.page-hidden *::after { anim
 
 .leaf.pulse { animation: leafpulse 1.2s ease-in-out 2; }
 @keyframes leafpulse { 0%, 100% { filter: none; } 50% { filter: drop-shadow(0 0 16px #FFF1B4) drop-shadow(0 0 6px #FFF1B4); } }
+
+.stage.k-phone .dfront .dplate { top: 34px; left: 12px; right: 12px; }
+.stage.k-phone .dfront .handle { bottom: 8px; height: 12px; width: 52px; margin-left: -26px; border-width: 5px; }
+.domes { position: absolute; z-index: 6; display: flex; gap: 6px; pointer-events: none; filter: drop-shadow(0 4px 3px rgba(0,0,0,.5)); }
