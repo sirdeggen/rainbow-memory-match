@@ -472,7 +472,7 @@ Everything spoken outside the puzzle data is in this block. Puzzle instructions 
 
 ### 2.6 The ending
 
-After the last visitor is home the Great Hall dissolves to night. Windows are open to the garden; the five visitors are small living shapes in it (the ladybird still on the roses, the hedgehog's snout in the leaves, the beetle on the logs, ripples on the pond, the moth in the honeysuckle). Wick is glad on his perch with feathers fluffed. Audrey and Mia sit on the desk steps. The `ending` lines play one by one (tap to advance). The Keeper's note is lettered on a card on the desk; a new brass plate on the cabinet reads "Audrey's Drawer" (the Sorting Table). The scene then rests: three buttons (Stay, Journal, Sorting Table) and Home. The game does not end; the museum is hers to visit.
+After the last visitor is home the Great Hall dissolves to night. The picture is what she made: the whole cabinet with its six drawers lit and ajar, a few cards showing above each, under a brass plate "Audrey's Drawers"; beside it the garden window with all five visitors alive (the ladybird on the roses, the hedgehog in the leaves, the beetle on the logs, the frog at the pond, the moth in the honeysuckle). Audrey and Mia stand full length in front, Wick sits on the cabinet, and the Keeper's note lies on the floor in the lamplight. The `ending` lines play one by one (tap to advance). The scene then rests: three buttons (Stay, Journal, Sorting Table) and Home. `story.ending` is saved the moment the scene opens, so the Keeper's note can always be read again from the journal. The game does not end; the museum is hers to visit.
 
 ### 2.7 What the grown-up is told (the note behind the corner button)
 
@@ -522,7 +522,7 @@ tablet landscape 1024x768                  tablet portrait 768x1024            p
 - **Caption plate**: an oxblood panel with a brass edge, cream text Andika Bold **26 px** (24 px on the phone), padding 12 by 16. The longest line in the game ("Ginkgo and Sycamore are deciduous. They drop their leaves in autumn.", 68 characters) measured with the real fonts: 2 lines in 560 px at 26 px (89 px high, inside the 96 px plate), 4 lines in 358 px at 24 px (106 px). Never an ellipsis: the plate grows to the stated heights. Tap the plate or the 64 px speaker disc at its left to hear the line again.
 - In take-turns mode Audrey and Mia are the two figures, with a brass lamp in front of whoever's turn it is; Wick moves to the drawer's top corner.
 
-Card: 4 wide to 5 high, `cardW = min( (boardW - (cols - 1) * gap) / cols, 0.8 * (boardH - (rows - 1) * gap) / rows, 200 )` with `boardW = W - 2*side - left - right - 2*pad` and `boardH = H - safeTop - top - bottom - safeBottom - 16 - 2*pad` (12 instead of 16 on the phone). Verifier output (section 4.5) lists the card widths. The smallest of the sixteen puzzles are close-2 and last-2 (ten and fifteen cards): 106 px at 1024x768, 151 at 1366x1024, 127 at 768x1024, 122 at 744x1133, 72 at 390x844. Minimums enforced: 100, 100, 110, 110 and 64 px.
+Card: 4 wide to 5 high, `cardW = min( (boardW - (cols - 1) * gap) / cols, 0.8 * (boardH - (rows - 1) * gap) / rows, 200 )` with `boardW = W - 2*side - left - right - 2*pad` and `boardH = H - safeTop - top - bottom - safeBottom - 16 - 2*pad` (12 instead of 16 on the phone). Verifier output (section 4.5) lists the card widths. The smallest of the sixteen puzzles are close-2 and last-2 (ten and fifteen cards): 115 px at 1024x768 (the figure columns were narrowed in round 1 so a 4 by 2 board shows 157 px cards), 127 at 768x1024, 72 at 390x844 (`node scripts/verify-puzzles.mjs` prints every width). Minimums enforced: 100, 100, 110, 110 and 64 px.
 
 ### 3.2 States of a card
 
@@ -1702,7 +1702,7 @@ Opens when a drawer is tapped. First time only: the chapter intro (its `intro` l
 
 A bound book with a brown cloth cover, brass corners and a ribbon bookmark. It is a scene, not a menu.
 
-- Landscape: a double-page spread. Portrait and phone: one page with a ribbon tab at the top edge; arrows below.
+- Landscape: a double-page spread. Portrait and phone: one page with a ribbon tab at the top edge; arrows below. A page only ever holds the plates that fit it at a readable size (about six on a landscape page and the phone, up to twelve in portrait); a drawer with more has a second run of plates, marked "1 of 2", and PREV and NEXT turn through the runs. Nothing on a page is cut off (`scripts/play.mjs` checks this).
 - Six spreads: one per drawer, then **Audrey's Drawer**. Each drawer spread: left page, **Specimens**: the species she has mounted in that drawer, each a small engraved, tinted drawing (at least 96 px wide, up to 12), common name in Andika Bold 18 px and Latin name in Andika 16 px beneath. Tapping one speaks its common name and the fact line of the pair or group she mounted it in. Right page: the **visitor**: its portrait (the character art, 200 px), "Returned to the <home>" in a pencil hand (Goudy), and the chapter's `settled` line. If the visitor is not yet returned: the page holds the pencil frame and the system line `journalEmpty`.
 - A drawer with no puzzles done yet shows blank ruled pages with the drawer's name and ribbon, and the same line. Nothing is greyed or counted.
 - The spread for the last drawer has a **Read the Keeper's note** button (84) once the ending has played.
@@ -2420,6 +2420,18 @@ About 70 commits, each a finished step (Bible: commit regularly, never batch):
 
 ## 10. Build notes: what changed while building
 
+### Round 1 review (two critics) and what was done
+
+- The opening street never painted (`spline` was not imported in `art/rooms.js`, and the error was swallowed). Fixed; `makeStage` now logs a failed room, `test/rooms.test.js` draws every room at three sizes, and `play.mjs` asserts the opening canvas is painted.
+- The ending is saved when it opens; the hint rung 2 band sits above the cards; the garden visitors' hit-boxes stay inside their window (`play.mjs` checks that every drawer's centre hits its drawer).
+- Engravings: `art/plate.js` now hatches and cross-hatches each shape on its shadow side, draws a thin line with a heavier shadow edge, stipples a ground shadow, and ends the plate with a rule and a diamond. Hen (sickle tail), chick, duckling, cygnet, foal and joey (in its mother's pouch) were redrawn. Name labels were **not** printed on the cards: several puzzles match a picture to its word or its species name, and a printed name would give the answer away. The name is spoken and shown when a card is tapped in the journal and the viewer.
+- The Return homes are engraved plates with a shared finish (`finish()` in `art/homes.js`); pond, rose bush, stone path, lamp, sunny stone and honeysuckle were redrawn.
+- Drawer sheets show a fan of card backs in the drawer's ribbon colour with the card count; the jar side has a magnifier, tweezers and a tag; in portrait with an odd number of sheets the jar takes the empty cell.
+- Ring puzzles show brass pins on a lifted card (one for each card it fits; one lights when it is paired), their instructions say "fits two others", and each mounted pair has its own silk colour with a dark edge.
+- Cabinet: desk domes, portrait figures in front of the desk, phone handles clear of the labels. Ending, New game picture, journal, grown-ups note (two columns in landscape) and Sorting Table were recomposed. Take-turns captions name the child; the New game line says her own drawers stay.
+- Memory boards say how to remember on hint rung 1 (`hint1m`).
+- Known gaps, stated plainly: the other seventy-odd engravings only got the shared engine upgrade, so the zebra stripes and the monarch are still the weakest drawings; the phone cabinet has no children; the Sorting Table board in portrait is still airy.
+
 The data blocks in sections 2.5, 4.3 and 4.4 are unchanged (a test compares them with `src/games/rainbow-memory-match/data/*.json`). The order of section 9.6 was followed loosely: data and logic first, then the art kit and the scenes, but the game was built as a thin slice first (title, opening, cabinet, drawer, puzzle, confirm, `play.mjs`) and the acceptance gate was run on it before the rest of the scenes were added.
 
 Flaws in the spec that were found and fixed:
@@ -2428,7 +2440,7 @@ Flaws in the spec that were found and fixed:
 - **Pin points of the thread.** Pinning at the top corners makes threads between diagonal cards cross each other. The thread now runs between the nearest corners of the two cards (top corners when they share a row).
 - **STAY.** Showing every solved sheet of drawer 5 at once needs 45 cards on one screen, which is too small for a finger on a phone. STAY now opens the exhibit one sheet at a time with PREV and NEXT (the viewer of 5.3).
 - **Table controls.** Five discs and a row of drawers do not fit beside the table in landscape; UNDO, CLEAR, TOGETHER, SAVE and PLAY sit in the top bar there. On the phone UNDO joins the top bar and the other four sit in a row above the shelf. The row of Audrey's drawers scrolls sideways on the phone (the second scroll area in the game; it is a row of small fronts).
-- **Cabinet figures.** Audrey and Mia stand at the desk to the right of the cabinet (landscape) so that they never cover a drawer label; on the phone only Audrey is drawn, as a small bust.
+- **Cabinet figures.** Audrey and Mia stand at the desk to the right of the cabinet (landscape), or in front of the desk in portrait, so that they never cover a drawer label. On the phone the cabinet and its three rows of drawers leave no room for them, so they are not drawn there (the Journal button moves to the top right and Wick sleeps on the desk). A glass dome stands on the desk for every visitor she has taken home.
 - **Specimen word cards.** "crustacean" does not fit a card at 20 px; word faces shrink down to 13 units of the plate.
 - **Hold to look closer** also works on face-up cards of open puzzles, as written, and the lens is clamped inside the screen.
 - **The gate's `tap` is a mouse press**, so every control acts on `pointerdown` through `src/press.js` (also true on an iPad).
