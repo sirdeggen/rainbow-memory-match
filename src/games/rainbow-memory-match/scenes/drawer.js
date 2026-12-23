@@ -4,7 +4,7 @@ import { makeStage, figure, topBar, makeCaption, lineReader } from './common.js'
 import { CHAPTER, RIBBON, STORY, puzzlesOf, expandSets, setKey } from '../logic/data.js';
 import { kind, chrome } from '../logic/layout.js';
 import { text, nextChapter, SYSTEM } from '../logic/story.js';
-import { cardFace } from '../art/cards.js';
+import { cardFace, cardBack } from '../art/cards.js';
 import { visitorSvg } from '../art/visitors.js';
 import { bindPress } from '../../../press.js';
 import { createAtmosphere } from '../art/atmosphere.js';
@@ -69,7 +69,7 @@ export function mount(ctx, args = {}) {
   // ------------------------------------------------------------------ interior
   function layoutInterior() {
     const top = C.safeT + C.top - 4;
-    const bottom = safeB + (phone ? 96 + 30 : 84 + 40 + 20);
+    const bottom = safeB + (phone ? 96 + 30 : land ? 84 + 40 + 20 + 84 : 84 + 40 + 20);
     const x = C.side + (land ? 20 : 0); const w = vp.w - 2 * x;
     return { x, y: top, w, h: vp.h - top - bottom - (phone ? 0 : 0) };
   }
@@ -100,7 +100,8 @@ export function mount(ctx, args = {}) {
         b.innerHTML = `<span class="velvet"></span><span class="minis"></span><span class="stitle">${p.title}</span>`;
         fillMinis(b.querySelector('.minis'), p);
       } else {
-        b.innerHTML = `<span class="folder"><i class="back-card"></i></span><span class="clasp"></span><span class="stitle">${p.title}</span>`;
+        b.innerHTML = `<span class="folder"><span class="stack"></span><i class="count">${p.cards.length}</i></span><span class="stitle">${p.title}</span>`;
+        stackBacks(b.querySelector('.stack'), p);
       }
       bindPress(b, () => { ctx.sound.play('page'); if (solved) openViewer(p); else startPuzzle(p); });
       el.appendChild(b);
@@ -122,6 +123,16 @@ export function mount(ctx, args = {}) {
       ctx.sound.play('drawer'); ctx.go('return', { drawer: id });
     });
     el.appendChild(jarEl);
+    if (land) {
+      // the rest of the vignette on the felt: a brass magnifier, tweezers and a ribbon-tied tag
+      const vg = h('div', 'vignette', { 'aria-hidden': 'true' });
+      placeBox(vg, jx - 6, I.y + 14, jarS + 12, I.h - 28);
+      vg.innerHTML = `<svg viewBox="0 0 212 340" width="100%" height="100%" preserveAspectRatio="xMidYMid meet">
+        <g transform="translate(112 52) rotate(-24)"><circle r="34" fill="rgba(210,232,240,.16)" stroke="#B8903A" stroke-width="7"/><circle r="34" fill="none" stroke="#4A3210" stroke-width="1.5"/><path d="M-18 -14a22 22 0 0 1 16-12" stroke="#fff" stroke-opacity=".55" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="-5" y="38" width="10" height="64" rx="4" fill="#5E2A17" stroke="#2a1409" stroke-width="1.5"/><rect x="-6.5" y="36" width="13" height="8" rx="2" fill="#C79F45"/></g>
+        <g transform="translate(26 296) rotate(-8)"><path d="M0 0L150 -10M0 8L150 4" stroke="#C9CDD2" stroke-width="5" stroke-linecap="round"/><path d="M0 0L-4 8" stroke="#8e939a" stroke-width="5"/></g>
+        <g transform="translate(152 262) rotate(10)"><path d="M0 0h42v58H0z" fill="#F1E6C6" stroke="#4A3320" stroke-width="1.5"/><rect x="0" y="0" width="42" height="9" fill="${ribbon}"/><path d="M8 24h26M8 34h20M8 44h24" stroke="#4A3320" stroke-width="1.4" opacity=".6"/><circle cx="21" cy="-6" r="4" fill="none" stroke="#B8903A" stroke-width="2"/></g></svg>`;
+      el.appendChild(vg);
+    }
 
     // figures and Wick
     const ah = land ? 290 : phone ? 150 : 240;
@@ -173,6 +184,17 @@ export function mount(ctx, args = {}) {
     ctx.speech.cancel();
     ctx.play = null;
     ctx.go('puzzle', { puzzleId: p.id, fresh: true });
+  }
+
+  /** A fan of card backs in the drawer's ribbon colour: the sheet shows what lies inside it. */
+  function stackBacks(host, p) {
+    const w = Math.round(sheetW * 0.52); const dpr = Math.min(devicePixelRatio || 1, 2);
+    [-9, 3, 12].forEach((rot, i) => {
+      const cv = h('canvas', 'sb'); cv.width = Math.round(w * dpr); cv.height = Math.round(w * 1.25 * dpr);
+      cv.style.width = `${w}px`; cv.style.height = `${Math.round(w * 1.25)}px`; cv.style.setProperty('--rot', `${rot}deg`); cv.style.setProperty('--dx', `${(i - 1) * 9}px`);
+      try { cv.getContext('2d').drawImage(cardBack(w, ribbon, dpr), 0, 0); } catch { /* the sheet still opens */ }
+      host.appendChild(cv);
+    });
   }
 
   async function fillMinis(host, p) {

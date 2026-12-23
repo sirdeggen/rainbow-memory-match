@@ -193,6 +193,9 @@ body.page-hidden *, body.page-hidden *::before, body.page-hidden *::after { anim
 .sheet .stitle { position: absolute; left: 8px; right: 8px; bottom: 12px; padding: 3px 6px; background: linear-gradient(#e8cb7c, #c29a45 55%, #a37d2e); border-radius: 3px; box-shadow: 0 2px 0 #4a3210; font: 400 17px/1.15 var(--font-display); letter-spacing: .02em; color: #2b1608; min-height: 24px; display: grid; place-items: center; }
 .sheet .folder { position: absolute; inset: 0; border-radius: 6px 6px 4px 4px; background: var(--tex-velvet) center / 128px, #6E1520; box-shadow: 0 6px 8px rgba(0,0,0,.55), inset 0 0 0 3px #B8903A, inset 0 0 0 5px rgba(0,0,0,.4); overflow: hidden; }
 .sheet .folder::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 22px; background: linear-gradient(var(--ribbon), rgba(0,0,0,.2)); }
+.sheet .stack { position: absolute; left: 0; right: 0; top: 30px; bottom: 56px; }
+.sheet .sb { position: absolute; left: 50%; top: 50%; margin: calc(var(--h, 0px) * -.5) 0 0; transform: translate(calc(-50% + var(--dx)), -50%) rotate(var(--rot)); border-radius: 4px; box-shadow: 0 3px 5px rgba(0,0,0,.6); }
+.sheet .count { position: absolute; right: 10px; top: 28px; z-index: 2; font: 400 22px/1 var(--font-display); font-style: normal; color: #F3DC8E; text-shadow: 0 1px 2px #000; }
 .sheet .back-card { position: absolute; right: 14px; top: 34px; width: 44px; height: 56px; border-radius: 3px; background: #F1E6C6; box-shadow: 0 2px 3px rgba(0,0,0,.5); transform: rotate(8deg); }
 .sheet .clasp { position: absolute; left: 50%; top: 52%; width: 28px; height: 28px; margin-left: -14px; border-radius: 50%; background: radial-gradient(circle at 35% 28%, #fff1b4, #b8903a 55%, #5b3f12); box-shadow: 0 2px 0 #4a3210; }
 .sheet .velvet { position: absolute; inset: 0; border-radius: 4px; background: var(--tex-velvet) center / 128px, #6E1520; box-shadow: 0 6px 8px rgba(0,0,0,.55), inset 0 0 0 3px #B8903A; }
@@ -200,6 +203,7 @@ body.page-hidden *, body.page-hidden *::before, body.page-hidden *::after { anim
 .sheet.next { transform: translateY(-8px) rotate(-1deg); z-index: 5; filter: drop-shadow(0 0 16px rgba(255,226,150,.55)); }
 .sheet:active { transform: translateY(2px); }
 .sheet:focus-visible { outline: 3px dashed var(--card); outline-offset: 5px; }
+.vignette { position: absolute; z-index: 3; pointer-events: none; filter: drop-shadow(0 4px 4px rgba(0,0,0,.5)); }
 .jar { position: absolute; z-index: 4; }
 .jar .dish { position: absolute; left: 6%; right: 6%; bottom: 8%; height: 46%; border-radius: 50%; background: radial-gradient(ellipse at 50% 30%, rgba(220,240,255,.35), rgba(120,160,190,.18) 60%, rgba(40,70,90,.35)); border: 4px solid #B8903A; box-shadow: 0 8px 10px rgba(0,0,0,.5), inset 0 4px 10px rgba(255,255,255,.3); }
 .jar .creature { position: absolute; left: 50%; bottom: 20%; transform: translateX(-50%); }
