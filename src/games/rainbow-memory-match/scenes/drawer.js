@@ -84,8 +84,9 @@ export function mount(ctx, args = {}) {
     const pad = phone ? 30 : 26;
     // jar on the right (landscape) or below (portrait, phone)
     const jarS = phone ? 130 : land ? 200 : 150;
-    if (!phone) { const avail = land ? I.h - 2 * pad - 20 : (I.h - 2 * pad - jarS - 30) / 2; sheetH = Math.round(Math.min(land ? 320 : 300, avail)); sheetW = Math.round(sheetH * 0.79); const nn = puzzles.length; const colsN = land ? nn : 2; const fitW = Math.floor(((land ? I.w - 2 * pad - jarS - 20 : I.w - 2 * pad) - (colsN + 1) * 12) / colsN); if (sheetW > fitW) { sheetW = fitW; sheetH = Math.round(sheetW / 0.79); } }
-    const sheetsArea = land ? { x: I.x + pad, y: I.y + pad, w: I.w - 2 * pad - jarS - 20, h: I.h - 2 * pad } : { x: I.x + pad, y: I.y + pad, w: I.w - 2 * pad, h: I.h - 2 * pad - jarS - 10 };
+    const jarInGrid = !land && !phone && puzzles.length % 2 === 1;
+    if (!phone) { const avail = land ? I.h - 2 * pad - 20 : (I.h - 2 * pad - (jarInGrid ? 0 : jarS) - 30) / Math.ceil(puzzles.length / 2); sheetH = Math.round(Math.min(land ? 320 : 300, avail)); sheetW = Math.round(sheetH * 0.79); const nn = puzzles.length; const colsN = land ? nn : 2; const fitW = Math.floor(((land ? I.w - 2 * pad - jarS - 20 : I.w - 2 * pad) - (colsN + 1) * 12) / colsN); if (sheetW > fitW) { sheetW = fitW; sheetH = Math.round(sheetW / 0.79); } }
+    const sheetsArea = land ? { x: I.x + pad, y: I.y + pad, w: I.w - 2 * pad - jarS - 20, h: I.h - 2 * pad } : { x: I.x + pad, y: I.y + pad, w: I.w - 2 * pad, h: I.h - 2 * pad - (jarInGrid ? 0 : jarS + 10) };
     const n = puzzles.length;
     const cols = land ? n : 2; const rows = Math.ceil(n / cols);
     const gx = Math.max(10, (sheetsArea.w - cols * sheetW) / (cols + 1)); const gy = Math.max(10, (sheetsArea.h - rows * sheetH) / (rows + 1));
@@ -111,8 +112,9 @@ export function mount(ctx, args = {}) {
     const returned = save.returns[id];
     const ready2 = done.length === puzzles.length;
     jarEl = h('button', `jar${ready2 && !returned ? ' lit' : ''}${returned ? ' empty' : ''}`, { type: 'button', 'data-btn': 'jar', 'aria-label': returned ? `The ${ch.visitor.id} went home` : `A living visitor, a ${ch.visitor.id}` });
-    const jx = land ? I.x + I.w - pad - jarS : I.x + (I.w - jarS) / 2;
-    const jy = land ? I.y + (I.h - jarS) / 2 : I.y + I.h - pad - jarS;
+    const lastCell = jarInGrid ? { x: sheetsArea.x + gx + (sheetW + gx), y: sheetsArea.y + gy + Math.floor(n / cols) * (sheetH + gy) } : null;
+    const jx = land ? I.x + I.w - pad - jarS : lastCell ? lastCell.x + (sheetW - jarS) / 2 : I.x + (I.w - jarS) / 2;
+    const jy = land ? I.y + (I.h - jarS) / 2 : lastCell ? lastCell.y + (sheetH - jarS) / 2 : I.y + I.h - pad - jarS;
     placeBox(jarEl, jx, jy, jarS, jarS);
     jarEl.innerHTML = returned
       ? `<span class="dish"></span><span class="leaf-sm"></span><span class="pencil">returned to ${placeName(returned.home)}</span>`
@@ -135,8 +137,8 @@ export function mount(ctx, args = {}) {
     }
 
     // figures and Wick
-    const ah = land ? 290 : phone ? 150 : 240;
-    figure(el, 'audrey', { pose: done.length === puzzles.length ? 'glad' : 'idle', height: ah, crop: !land, x: land ? 8 : 6, bottom: safeB + 4, z: 4 });
+    const ah = land ? 290 : phone ? 150 : 196;
+    figure(el, 'audrey', { pose: done.length === puzzles.length ? (returned ? 'glad' : 'pointing') : done.length ? 'thinking' : 'looking', height: ah, crop: !land, x: land ? 8 : phone ? -6 : 6, bottom: safeB + 4, z: 4 });
     if (ctx.save.together) figure(el, 'mia', { pose: 'idle', height: ah * 0.95, crop: !land, x: vp.w - ah * (land ? 0.6 : 0.9), bottom: safeB + 4, z: 4 });
     const complete = done.length === puzzles.length && !!returned;
     const wh = phone ? 70 : 100;
@@ -154,6 +156,7 @@ export function mount(ctx, args = {}) {
       row.appendChild(rest);
     }
     row.style.bottom = `${safeB + 6}px`;
+    if (phone) { row.style.left = '124px'; row.style.right = '4px'; row.style.gap = '10px'; }
     // caption
     caption = makeCaption(ctx, el, { left: land ? 250 : 12, right: land ? 250 : 12, bottom: safeB + (phone ? 96 + 8 : 84 + 40 + 12), minH: 70 });
     caption.el.classList.add('slim'); caption.el.style.zIndex = '6';

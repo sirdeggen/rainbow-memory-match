@@ -338,7 +338,7 @@ export function mount(ctx, args = {}) {
     for (const ev of events) {
       if (ev.type === 'lift') {
         ctx.sound.play('lift'); later(() => ctx.sound.play('land'), 220);
-        if (!quiet) { ctx.speech.label(cardById[ev.id].label); }
+        if (!quiet) { ctx.speech.label(cardById[ev.id].label); audrey.setPose('looking'); later(() => { if (audrey.pose === 'looking') audrey.setPose('idle'); }, 2400); }
       } else if (ev.type === 'putback') {
         ctx.sound.play('whisk');
       } else if (ev.type === 'partial') {
@@ -559,7 +559,7 @@ export function mount(ctx, args = {}) {
     if (rung === 1) {
       placeHintLens(target.first);
       bands.innerHTML = '';
-      wick.setPose('pointing'); later(() => { if (S().hint === 1) wick.setPose('idle'); }, 2500);
+      wick.setPose('pointing'); audrey.setPose('pointing'); later(() => { if (S().hint === 1) { wick.setPose('idle'); audrey.setPose('idle'); } }, 2500);
       caption.say(puzzle.mode === 'memory' ? SYSTEM.hint1m[0] : SYSTEM.hint1[0]); // a memory board also gets a way to remember
     } else if (rung === 2) {
       placeHintLens(target.first);
