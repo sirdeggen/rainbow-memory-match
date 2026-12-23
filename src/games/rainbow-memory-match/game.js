@@ -89,6 +89,8 @@ export function mount(root, { audio, onHome }) {
       console.error(e);
     }
     if (mine !== token) return;
+    // let the new picture be painted (two frames, or 120 ms in a hidden tab) before the curtain lifts: no dark flash on a slow iPad
+    await Promise.race([new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))), wait(120)]);
     if (fade) { await wait(30); curtain.style.opacity = '0'; await wait(fade); }
     ctx.transitioning = false;
     ctx.ready = true;
