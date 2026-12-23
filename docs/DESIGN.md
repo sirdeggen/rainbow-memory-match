@@ -491,3 +491,126 @@ After the last visitor is home the Great Hall dissolves to night. Windows are op
 - **A question to talk about**: "Which two cards belong together, and how do you know?"
 - **Away from the screen**: "Go outside and find one footprint, leaf, feather or shell. Who or what does it belong to?"
 - **Credits**: engravings, paintings and sounds are made in code for this game; fonts Goudy Bookletter 1911 (Barry Schwartz) and Andika (SIL), both under the SIL Open Font License; the voice line `VOICE_CREDIT` from `src/sound.js`; the facts were checked against standard references.
+
+## 3. Core interaction
+
+One verb, two tools. She **lifts** a card (it turns over and stays up) and she **lays** one card on another (a silk thread tightens or hangs slack). Everything else (hold to look closer, take a pair apart, undo) is a way of looking or of mending.
+
+### 3.1 The puzzle screen, anatomy
+
+```
+landscape 1024x768                      portrait 768x1024                  phone 390x844
++--------------------------------+      +------------------------+        +----------------+
+| (H) [drawer plate]  (U)(L)(?)  | 96   | (H) [plate]  (U)(L)(?) | 96     | H plate  U L ? | 84
+|  +--------------------------+  |      |  +------------------+  |        | +------------+ |
+|  |   drawer: felt, slots    |  |      |  |  drawer: felt    |  |        | |  drawer    | |
+|  |   cards in a grid        |  |      |  |  cards in a grid |  |        | |            | |
+|  |                          |  |      |  |                  |  |        | |            | |
+|  +--------------------------+  |      |  |                  |  |        | +------------+ |
+| Audrey  [ caption plate ] Wick |170   |  +------------------+  |        | A [caption] W  | 150
++--------------------------------+      | Audrey [caption] Wick  | 220    +----------------+
+                                        +------------------------+
+```
+
+- **Top bar**: Home (72 px brass disc, always top-left, same place in every scene), the drawer name plate (engraved brass, 18 px Goudy, uppercase, letter-spacing 0.12em), then on the right: **Undo** (72), **Look again / Close the drawer** (84, the primary action in memory puzzles), **Hint** (84). Each control is a brass-ringed enamel disc with an engraved glyph and a **label plate** under it in Goudy 15 px uppercase: HOME, UNDO, LOOK AGAIN (CLOSE in survey), HINT. The label plate is 15 px or more and has 8 px of brass around the text; no two plates touch (min gap 12 px).
+- **Drawer**: an open mahogany drawer seen from slightly above. Felt lining is `#24402E` with grain. Inner padding 14 px (10 px on phone). Slots are shallow recesses in the felt in a grid. Brass slot numbers (1, 2, 3...) sit at the lower left of every slot (Goudy 14 px, brass `#D9B65A`; decorative, not a button, and hidden below 480 px wide). The grid for every puzzle is fixed in `layout` (landscape and portrait grids; the phone uses portrait).
+- **Bottom band**: the front of the drawer (mahogany panel with a brass pull) with, standing behind its edge, **Audrey** waist-up on the left (210 px tall landscape, 250 portrait, 170 phone; she overlaps the felt's bottom rim by about 40 px) and **Wick** on a perch on the right (130 px). Between them the **caption plate**: a brass-edged oxblood panel with cream text at 26 px Andika Bold (24 px minimum; the plate grows to two lines, never an ellipsis). Tap the plate or the small speaker disc (64 px) on its left to hear the line again.
+- In take-turns mode the band shows **Audrey** and **Mia** as the two figures (Wick moves to the drawer's top corner), with a brass lamp in front of whoever's turn it is.
+
+Card size: 4:5 portrait, `cardW = min(boardW - gaps)/cols, boardH-gaps)/rows * 0.8, 190)`. The numbers in section 4's verifier output are computed with exactly the chrome above (side 24, pad 14, gap 14; phone side 12, pad 10, gap 10). Minimum card width: 104 px at 1024x768 and 1366x1024, 84 px at 768x1024 and 744x1133, 64 px at 390x844. Every one of the 16 puzzles passes (verifier prints the figures).
+
+### 3.2 States of a card
+
+`down` (face down in its slot), `up` (face up, loose), `mounted` (face up, pinned in a group), `lens` (temporarily enlarged by hold).
+In **open** puzzles `down` is drawn face up and flat in its slot; "lifting" only raises and brightens it. The logic is the same.
+
+Memory puzzles have two phases:
+
+1. **Survey**: all cards face up. She may tap a card to hear its name (no lifting), hold one to look closer, and take as long as she wants. No timer. The primary button reads CLOSE and has a drawer-shut glyph. Pressing it turns all cards down with a 40 ms stagger, a soft slide sound and the line "The drawer is closed. Remember where each card is."
+2. **Play**: cards are down. The primary button now reads LOOK AGAIN (an eye glyph). Pressing it puts any loose cards down and turns every `down` card face up again (mounted ones stay); the button becomes CLOSE. This may be used as often as she likes. It is the memory exercise she chooses, not a penalty and not a cheat; the grown-ups note says so.
+
+### 3.3 Input
+
+- Pointer events only, `touch-action: none`. Card hit boxes use `nearestIndex(boxes, x, y, SLOP)` from `hit.js` with `SLOP` 18, so a near miss lands on the nearest card.
+- **Tap** a `down` card: it lifts. **Tap** two cards one after the other: that is "lay one on the other". Same result as a drag.
+- **Drag**: press a card and move more than 10 px. A `down` card first lifts (turns up); a ghost of the card follows the finger on a spring (stiffness 220, damping 22). Release over another card (nearest slot with slop) = lift that card as well. Release anywhere else = the card stays up where it lay. A drag can never lose a card.
+- **Hold to look closer**: press and hold a face-up card for 350 ms without moving more than 8 px. A lens appears: the card scales to 2.0x (up to 300 px wide, clamped fully inside the screen) with a brass rim and a shadow, above all other cards. Release shrinks it back. A hold does not lift or lay anything. Works in survey, on `up` and `mounted` cards, and on open cards.
+- Two fingers: the first finger acts, a second finger that lands within 350 ms is ignored (`press.js` already does this for buttons; cards use the same lock).
+- Tapping the felt (not a card) puts loose cards back down. Tapping a `mounted` card shows a brass **UNPIN** button (72 px with label plate) near it; tapping UNPIN takes the whole group apart. Tapping elsewhere hides UNPIN.
+- Keyboard and switch access: cards are buttons with `aria-label` "Card 3, fox track, face down" and arrow-key navigation; Enter lifts; Escape puts back. Hold-to-look is also on the L key.
+
+### 3.4 Rules (this is the whole puzzle model; implement as a pure reducer in `logic/model.js`)
+
+State: `{ phase, cards: {id: 'down'|'up'|'mounted'}, groups: [{cards:[ids], setKey, done}], loose: [ids], seen: [ids], turn, history: [snapshot] }`.
+`allowed` = every set from the puzzle: its `sets` plus every pair inside each `clique`. `fits(ids)` is true when some allowed set contains all of `ids`.
+
+**lift(X)** (X is `down`):
+1. If `loose` already holds two cards, put those two back (`down`) first.
+2. If a partial group G exists and `fits(G + X)`: add X to G. If `G + X` equals an allowed set exactly, the group is **complete** (go to *mount*).
+3. Else if `loose` holds exactly one card Y and `fits([Y, X])`: form a group `{Y, X}`. If that equals an allowed set it is complete (go to *mount*); else it is a **partial** group (a pair inside a bigger set).
+4. Else X joins `loose`. If `loose` now holds two cards, this is a **miss** (feedback 3.5). Both stay up until she puts them back.
+
+**mount(G)**: cards become `mounted`; the thread tightens; the set's `say` line is shown and spoken. If the set has an `order`, open the **stage bench** (3.6) before the line is read. After mounting, check `completable(remaining)`; if the rest cannot be covered by allowed sets this is a **stuck** state (3.7). If no cards remain the puzzle is **solved**.
+
+**put back**: loose cards go `down`. `seen` keeps every card that has ever been face up (used by hints).
+**unpin(G)**: group cards go `down` (memory) or plain (open) and the group is removed.
+**undo**: pop `history` (a snapshot is pushed before every lift, put back, mount, unpin). Undo is unlimited and works across reloads (history is saved, capped at 40 snapshots).
+**Many answers**: any exact cover of the cards by allowed sets is a win. The stored `solution` is only the hint's default; the hint recomputes from the current state (3.8). The solver is a 20-line exact-cover search (`logic/solver.js`); at most 15 cards and 17 sets, instant.
+
+A solved board records *the way she found* (`puzzles[id].ways`, a list of sorted group keys) so the drawer scene shows her own arrangement and the journal lists the true facts of her pairs.
+
+### 3.5 Feedback for every event
+
+| Event | Sight | Sound (section 7) | Speech |
+|---|---|---|---|
+| lift | card rises 14 px out of its slot with up to 3 degrees of tilt, turns on `flip.js`, lands 6 px above its slot with a larger soft shadow | `lift` whisk, then `land` pat | the card's `label`, quietly (voice on) |
+| hold to look | lens grows over 160 ms | `glass` tiny ring | none |
+| match (complete set) | thread tightens with a damped spring (overshoot 8 percent), a brass pin snaps in each card's top corner, a diagonal glint crosses the cards, the cards take a brass frame and a ribbon-colour tab, Wick fluffs | `tighten` pluck plus `pin` tinks plus the pair's chord | the set's `say` line, in the caption |
+| partial group (a pair inside a set of 3) | thread tightens; small beads on the thread show filled (present) and hollow (still to find) | `tighten` plus the first two notes of the set's chord | none |
+| miss | the thread between the two cards hangs slack (sag 34 px) and sways for about 1.2 s; both cards stay up; Wick tilts his head | `slack` (a soft muted pluck sliding down a semitone; never a buzzer) | the next line of `system.miss` (rotating, so lines do not repeat twice in a row) |
+| put back | both cards turn down together | `whisk` | none |
+| unpin | pins pop, thread falls slack then fades, cards turn down | `unpin` | none |
+| undo | the last move plays backwards at 1.5x | `whisk` | none |
+| stuck | the last mounted group's thread trembles once, Wick tilts, UNPIN glows on that group | `slack` | `system.stuck`, both lines |
+| solved | all threads shimmer, Wick hops and fluffs, a ribbon-coloured light spreads over the felt | `chime` rising arpeggio of the drawer's scale | the puzzle's `done` line |
+
+### 3.6 Stage bench (ordered sets, puzzle `change-2`)
+
+When an ordered set (a set with an `order`) is complete, its three cards slide to a **bench**: a brass-edged tray with three numbered nests (1, 2, 3) sliding down over the top of the drawer. The cards sit in the cards' lift order (shuffled). The line "Now put the stages in order." is spoken.
+She drags a card to a nest or taps a card then a nest (tap-tap); occupied nests swap. Between the nests are three small arrows: they are **dull brass** while the order is wrong and **glow gold** (and straighten) when the stage before and after are in right sequence. When all three are right a soft click, the arrows glow together, the bench slides back up and the cards go to their slots mounted in order with arrowheads on the thread. Then the set's `say` line plays. There is no wrong-order sound and no count of attempts. The Hint can place one card ("Show me").
+
+### 3.7 Control of error
+
+1. **The thread is the material's own answer.** Taut means they belong, slack means they do not. The silk is the chapter's ribbon colour when taut and dull umber when slack.
+2. **Partial groups show their gaps** with hollow beads.
+3. **Stuck is shown, not announced as failure.** In the puzzles where a plausible pair can leave one card with no partner (`last-3` and `last-4`, and the two-way rings), after each mount the solver checks whether the remaining cards can still be covered. If not, the board is *stuck*: the narrator says "These pairs fit, but one card is left alone." then "Take a pair apart and try again." The group whose removal restores solvability glows UNPIN. Both are kind, true, and tell her what to do.
+4. **Nothing is lost.** A pair that is wrong or stuck is always mendable by UNPIN or Undo; mending is a good act, and the lines never say wrong, fail or sorry.
+
+### 3.8 Hint ladder (no penalty, no count)
+
+The Hint button is a brass lens with three pips (0 to 3 filled). Each press moves one rung. Any real action of hers, or finishing rung 3, resets the pips.
+
+1. **Look here** (pip 1): Wick points a wing and a brass lens glides over one card with a soft ring (reduced motion: the ring appears without gliding). Line: "Look here." The card is chosen by the order below.
+2. **A little more** (pip 2): the lens stays; a thin brass band lights the row of that card's partner (for a set of three: the rows of the other two). Line: "Its partner is somewhere in this row."
+3. **Show me** (pip 3): the lens carries to the partner, the cards turn up if needed, the thread tightens, the group mounts and its `say` line is spoken. Line: "Let me show you."
+
+Target choice, in order: (a) when the board is stuck, the group to unpin (rung 3 unpins it); (b) in memory play, a group of cards she has already seen (all members in `seen`), preferring any loose card's partner; (c) any loose card's partner; (d) the lowest-numbered face-down card in the *current* solver completion (found by running the exact-cover search on the cards that remain, so a way of her own choosing is never fought); (e) in open puzzles, a card of the next group in that completion.
+**Idle wiggle**: if she has not touched anything for 25 s (and the narrator is silent and the page is visible), Wick tilts and blinks and the Hint button glints once. After that, silence until she acts again. It never repeats on its own.
+
+### 3.9 Take turns (Audrey and Mia)
+
+A toggle (two small portraits, 84 px) in the drawer scene and Sorting Table sets Together. The same puzzles are played with these differences: the lamp stands in front of the player whose turn it is; on a **miss** the turn passes when the loose pair is put back (Audrey's line "My turn." or Mia's, from `system.turnAudrey` and `turnMia`); a **match** keeps the turn. Nobody scores. When solved, "Together, you found them all." Hint works for whoever's turn it is. The setting persists (`together` in the save).
+
+### 3.10 The Return (living visitors)
+
+Scene (section 6.9): the visitor sits on a leaf on the drawer front in the foreground. Three small **homes** are drawn across the scene as lit vignettes (each at least 190 px wide, with a label plate in Goudy 16 px). A prompt line "Carry it to a home. Gently." is spoken once.
+
+- **Drag the leaf** or **tap the leaf, then tap a home**. The leaf follows the finger on a spring (stiffness 90, damping 14), so it lags 100 to 150 ms and cannot be flung; if she moves faster than 700 px/s the visitor shifts its feet and holds on (a small wobble, no penalty).
+- Drop within a home's box plus 24 px of slop to choose it. A tap on a home with the leaf lifted chooses it.
+- **Right home**: the visitor steps off the leaf into the vignette (1.2 s), settles, and the `react` line plays, then the chapter's `settled` line. The visitor appears in the garden window of the Cabinet scene for good.
+- **Other home**: the visitor does not settle (it shivers, tucks, or turns back), the `react` line says why in one true sentence, and the leaf springs back to the start. No sound but a soft `slack`. She tries again; it is never counted against her.
+- The right home's position varies (the order of homes is fixed per chapter in the story block as listed; `homes[0]` is right, but draw them in the order `[1, 0, 2]` for chapters 1 and 3, `[0, 2, 1]` for 2 and 4, `[2, 1, 0]` for chapter 5, so the right place is not always first).
+
+### 3.11 Reduced motion and quiet
+
+`prefers-reduced-motion: reduce`: cards turn by a 120 ms cross-fade (no spring, no tilt), threads change state by cross-fade, hold-to-look scales by fade, Wick and Audrey idle loops stop (a held pose per state), dust motes and rain loops stop, scene changes cross-fade. All loops (dust, rain, owl blink, idle wiggle timer, audio ambience) pause on `visibilitychange` hidden and resume when visible. The ambient bed is off until she turns the sound toggle on.
