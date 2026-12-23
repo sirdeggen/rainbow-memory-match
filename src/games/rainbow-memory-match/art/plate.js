@@ -123,20 +123,25 @@ export class Plate {
     return [x0, y0, x1, y1];
   }
 
-  /** A final scale and shift so nothing crosses the inner frame (tails, ears and long necks included). */
-  frame() {
+  /** The final scale and shift that keep the subject inside the inner frame (tails, ears and long necks included). */
+  fitParams() {
     const b = this.finalBox();
-    if (!b) return '';
+    if (!b) return null;
     const [L, T, R, B] = [10, 10, 90, 97];
-    const w = b[2] - b[0]; const h = b[3] - b[1];
-    const k = Math.min(1, (R - L) / w, (B - T) / h);
+    const k = Math.min(1, (R - L) / (b[2] - b[0]), (B - T) / (b[3] - b[1]));
     const cx = (b[0] + b[2]) / 2; const cy = (b[1] + b[3]) / 2;
-    let x0 = cx + (b[0] - cx) * k; let x1 = cx + (b[2] - cx) * k; let y0 = cy + (b[1] - cy) * k; let y1 = cy + (b[3] - cy) * k;
+    const x0 = cx + (b[0] - cx) * k; const x1 = cx + (b[2] - cx) * k; const y0 = cy + (b[1] - cy) * k; const y1 = cy + (b[3] - cy) * k;
     let dx = 0; let dy = 0;
     if (x0 < L) dx = L - x0; else if (x1 > R) dx = R - x1;
     if (y0 < T) dy = T - y0; else if (y1 > B) dy = B - y1;
-    if (k === 1 && !dx && !dy) return '';
-    return `translate(${(dx + cx - cx * k).toFixed(2)} ${(dy + cy - cy * k).toFixed(2)}) scale(${k.toFixed(4)}) `;
+    return { k, tx: dx + cx - cx * k, ty: dy + cy - cy * k, box: [x0 + dx, y0 + dy, x1 + dx, y1 + dy] };
+  }
+
+  /** The transform text for the fit ('' when the subject already sits inside the frame). */
+  frame() {
+    const f = this.fitParams();
+    if (!f || (f.k === 1 && Math.abs(f.tx) < 1e-9 && Math.abs(f.ty) < 1e-9)) return '';
+    return `translate(${f.tx.toFixed(2)} ${f.ty.toFixed(2)}) scale(${f.k.toFixed(4)}) `;
   }
 
   svg(prefix = 'p') {
