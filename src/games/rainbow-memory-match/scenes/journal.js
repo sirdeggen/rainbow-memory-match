@@ -1,1 +1,153 @@
-export function mount() { return {}; }
+// The Field Journal: a cloth-bound book, one spread for each drawer and one for Audrey's own drawers.
+import { h, disc, placeBox, rectOf, setOn } from '../ui.js';
+import { makeStage, figure, topBar, makeCaption } from './common.js';
+import { CHAPTERS, CHAPTER, PUZZLE, SPECIES, VIEWS, RIBBON, puzzlesOf, expandSets, setKey } from '../logic/data.js';
+import { kind } from '../logic/layout.js';
+import { text } from '../logic/story.js';
+import { cardFace } from '../art/cards.js';
+import { visitorSvg } from '../art/visitors.js';
+import { bindPress } from '../../../press.js';
+
+const HOME_NAME = { rosebush: 'the rose bush', leafpile: 'the leaf pile', logpile: 'the log pile', pondedge: "the pond's edge", honeysuckle: 'the honeysuckle' };
+
+/** The species she has mounted in a drawer: { sp, art, name, latin, say }. */
+export function specimensFor(save, chapterId) {
+  const out = []; const seen = new Set();
+  for (const p of puzzlesOf(chapterId)) {
+    if (!save.puzzles[p.id]?.done) continue;
+    const found = save.puzzles[p.id].found || p.solution;
+    const sets = expandSets(p);
+    for (const g of found) {
+      const say = sets.find((s) => s.key === setKey(g))?.say || '';
+      for (const cid of g) {
+        const card = p.cards.find((c) => c.id === cid);
+        if (card.face !== 'picture') continue;
+        const v = VIEWS[card.art]; if (!v?.sp || seen.has(v.sp)) continue;
+        seen.add(v.sp);
+        out.push({ sp: v.sp, card, name: SPECIES[v.sp].name, latin: SPECIES[v.sp].latin, say });
+      }
+    }
+  }
+  return out.slice(0, 12);
+}
+
+export function mount(ctx, args = {}) {
+  const { vp } = ctx;
+  const K = kind(vp); const land = K === 'land'; const phone = K === 'phone';
+  const save = ctx.save;
+  const { el, ready } = makeStage(ctx, 'cabinet', { dim: 0.5 });
+  ctx.update((s) => { s.place = { scene: 'journal', drawer: null }; });
+  topBar(ctx, el, { back: () => { ctx.speech.cancel(); ctx.go('cabinet'); } });
+  const spreads = [...CHAPTERS.map((c) => ({ id: c.id, ch: c })), { id: 'mine', ch: null }];
+  let idx = Math.max(0, Math.min(6, args.spread ?? 0));
+  let half = 0; // portrait and phone: 0 specimens page, 1 visitor page
+  let destroyed = false;
+  const book = h('div', 'book'); el.appendChild(book);
+  const bw = land ? Math.min(900, vp.w - 48) : Math.min(680, vp.w - (phone ? 16 : 80));
+  const bh = land ? Math.min(620, vp.h - 250) : vp.h - (phone ? 47 + 84 + 120 + 34 : 24 + 100 + 120 + 20);
+  const bx = (vp.w - bw) / 2; const by = (phone ? 47 : 24) + 104;
+  placeBox(book, bx, by, bw, bh);
+  const cap = makeCaption(ctx, el, { left: phone ? 8 : 24, right: phone ? 8 : 24, bottom: (phone ? 34 : 20) + 4, minH: 70 });
+  cap.el.style.zIndex = '30'; cap.el.classList.add('slim'); cap.el.style.display = 'none';
+  const tabs = h('div', 'jtabs'); el.appendChild(tabs);
+  const arrows = [];
+
+  function page(content, side) { const p = h('div', `jpage ${side}`); p.innerHTML = content; return p; }
+
+  function specimensPage(sp) {
+    const p = h('div', 'jpage');
+    const title = sp.ch ? sp.ch.drawer : "Audrey's drawers";
+    p.innerHTML = `<h3 class="jh">${title}</h3><div class="jgrid"></div>`;
+    const grid = p.querySelector('.jgrid');
+    if (sp.ch) {
+      const items = specimensFor(ctx.save, sp.id);
+      if (!items.length) grid.innerHTML = `<p class="jempty">${text('journalEmpty')}</p>`;
+      const cols = phone ? 3 : land ? 4 : 3;
+      const cw = Math.min(phone ? 96 : 120, Math.floor(((land ? bw / 2 : bw) - 60) / cols) - 10);
+      for (const it of items) {
+        const b = h('button', 'jspec', { type: 'button', 'data-btn': `spec-${it.sp}`, 'aria-label': it.name });
+        const cv = h('canvas'); const dpr = Math.min(devicePixelRatio || 1, 2);
+        cv.width = Math.round(cw * dpr); cv.height = Math.round(cw * 1.25 * dpr); cv.style.width = `${cw}px`; cv.style.height = `${Math.round(cw * 1.25)}px`;
+        b.appendChild(cv);
+        b.insertAdjacentHTML('beforeend', `<b>${it.name}</b><i>${it.latin}</i>`);
+        cardFace(it.card, cw).then((s) => cv.getContext('2d').drawImage(s, 0, 0, cv.width, cv.height)).catch(() => {});
+        bindPress(b, () => { ctx.sound.play('glass'); ctx.speech.cancel(); ctx.speech.label(it.name); cap.el.style.display = ''; setTimeout(() => !destroyed && cap.say({ who: 'narrator', text: it.say }), 800); });
+        grid.appendChild(b);
+      }
+    } else {
+      const mine = ctx.save.mine;
+      if (!mine.length) grid.innerHTML = `<p class="jempty">${text('journalEmpty')}</p>`;
+      for (const m of mine) {
+        const b = h('button', 'jmine', { type: 'button', 'data-btn': `mine-${m.id}`, 'aria-label': `Audrey's drawer, ${m.stamp}` });
+        b.style.setProperty('--ribbon', RIBBON[m.ribbon]);
+        b.innerHTML = `<span class="mf"><i></i></span><b>${m.stamp}</b>`;
+        bindPress(b, () => { ctx.sound.play('drawer'); ctx.go('table', { load: m.id }); });
+        grid.appendChild(b);
+      }
+    }
+    return p;
+  }
+  function visitorPage(sp) {
+    const p = h('div', 'jpage right');
+    if (!sp.ch) { p.innerHTML = `<h3 class="jh">The Keeper's note</h3><p class="jline">${ctx.save.story.ending ? 'The Keeper left a note on the desk.' : text('journalEmpty')}</p>`; if (ctx.save.story.ending) { const b = disc({ name: 'note', glyph: 'journal', label: 'READ', size: 84, onPress: () => { ctx.sound.play('page'); ctx.go('ending', { replay: true }); } }); b.style.position = 'relative'; p.appendChild(b); } return p; }
+    const ret = ctx.save.returns[sp.id]; const v = sp.ch.visitor;
+    p.innerHTML = `<h3 class="jh">${ret ? `A ${v.id === 'stag' ? 'stag beetle' : v.id}` : 'A visitor'}</h3>`;
+    if (ret) {
+      const art = h('div', 'jvisitor', {}, visitorSvg(v.id, { pose: 'rest', width: phone ? 150 : 200 }));
+      p.append(art, h('p', 'jline', {}, `Returned to ${HOME_NAME[ret.home] || ret.home}.`), h('p', 'jline sm', {}, v.settled[0].text));
+    } else {
+      p.append(h('div', 'jframe'), h('p', 'jline', {}, text('journalEmpty')));
+    }
+    return p;
+  }
+
+  function draw() {
+    book.replaceChildren();
+    const sp = spreads[idx];
+    book.style.setProperty('--ribbon', sp.ch ? RIBBON[sp.ch.ribbon] : '#D9782B');
+    book.classList.toggle('two', land);
+    const a = specimensPage(sp); const b = visitorPage(sp);
+    if (land) { book.append(a, b, h('i', 'gutter')); } else book.append(half ? b : a);
+    book.appendChild(h('b', 'bookmark'));
+    tabs.querySelectorAll('.jtab').forEach((t, i) => t.classList.toggle('on', i === idx));
+    arrows.forEach((x) => x.classList.toggle('off', false));
+  }
+
+  // drawer tabs along the top (landscape) or the bottom (portrait and phone)
+  const ts = phone ? 64 : 72;
+  spreads.forEach((s, i) => {
+    const t = h('button', 'jtab', { type: 'button', 'data-btn': `tab-${s.id}`, 'aria-label': s.ch ? s.ch.name : "Audrey's drawers" });
+    t.style.setProperty('--ribbon', s.ch ? RIBBON[s.ch.ribbon] : '#D9782B'); t.style.width = `${ts}px`; t.style.height = `${ts}px`;
+    t.innerHTML = `<i></i><b>${s.ch ? s.ch.no : '6'}</b>`;
+    bindPress(t, () => { idx = i; half = 0; ctx.sound.play('page'); cap.el.style.display = 'none'; turn(); });
+    tabs.appendChild(t);
+  });
+  const tw = spreads.length * ts + (spreads.length - 1) * 8;
+  tabs.style.width = `${tw}px`;
+  tabs.style.left = `${Math.max(8, (vp.w - tw) / 2)}px`;
+  tabs.style.top = `${by + bh + 10}px`;
+
+  const prev = disc({ name: 'prev', glyph: 'prev', label: 'PREV', size: phone ? 64 : 72, onPress: () => { ctx.sound.play('page'); step(-1); } });
+  const next = disc({ name: 'next', glyph: 'next', label: 'NEXT', size: phone ? 64 : 72, onPress: () => { ctx.sound.play('page'); step(1); } });
+  const ay = by + bh + 10 + ts + (phone ? 6 : 14);
+  placeBox(prev, phone ? 12 : 40, Math.min(ay, vp.h - (phone ? 100 : 120)));
+  next.style.right = `${phone ? 12 : 40}px`; next.style.top = `${Math.min(ay, vp.h - (phone ? 100 : 120))}px`;
+  el.append(prev, next); arrows.push(prev, next);
+  function step(d) {
+    if (land) { idx = (idx + d + spreads.length) % spreads.length; } else if (d > 0) { if (half === 0) half = 1; else { half = 0; idx = (idx + 1) % spreads.length; } } else if (half === 1) half = 0; else { half = 1; idx = (idx + spreads.length - 1) % spreads.length; }
+    cap.el.style.display = 'none'; turn();
+  }
+  function turn() {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { draw(); return; }
+    book.classList.add('turning');
+    setTimeout(() => { if (destroyed) return; draw(); book.classList.remove('turning'); }, 250);
+  }
+  draw();
+  const figH = phone ? 0 : 0; void figH; void PUZZLE; void CHAPTER; void figure; void setOn;
+  return {
+    ready,
+    destroy() { destroyed = true; },
+    state() { return { journal: { spread: idx, half } }; },
+    next() { const r = rectOf(next); return { steps: [{ x: r.x, y: r.y }], why: 'turn the page' }; },
+  };
+}

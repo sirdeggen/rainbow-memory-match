@@ -394,9 +394,14 @@ function rafters(W, H, land) {
   return s;
 }
 
+/** The two open windows of the night hall, as rects. */
+export function nightWindows(W, H, land) {
+  const wb = land ? H * 0.58 : H * 0.54;
+  return (land ? [W * 0.06, W * 0.82] : [W * 0.03, W * 0.8]).map((x) => ({ x, y: H * 0.3, w: W * (land ? 0.11 : 0.17), h: wb - H * 0.3 - 20 }));
+}
+
 function night(W, H, land) {
   let s = greatHall(W, H, land);
-  // windows open to the garden: two tall arches with night and the shapes of the garden
   const wb = land ? H * 0.58 : H * 0.54;
   for (const wx of land ? [W * 0.06, W * 0.82] : [W * 0.03, W * 0.8]) {
     const ww = W * (land ? 0.11 : 0.17);

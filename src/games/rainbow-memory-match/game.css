@@ -230,3 +230,91 @@ body.page-hidden *, body.page-hidden *::before, body.page-hidden *::after { anim
 .letter { position: absolute; left: 50%; top: 13%; transform: translateX(-50%) rotate(-1.5deg); width: min(560px, 80vw); padding: 26px 34px; border-radius: 4px; background: linear-gradient(#F4EAD0, #E4D3A8); box-shadow: 0 16px 30px rgba(0,0,0,.6); z-index: 2; }
 .letter p { margin: 0 0 10px; font: 400 30px/1.25 var(--font-display); color: #4A3320; opacity: .15; transition: opacity 500ms; }
 .letter p.lit { opacity: 1; }
+
+/* ---- journal ------------------------------------------------------------------------------ */
+.book { position: absolute; z-index: 4; display: flex; border-radius: 8px; background: #5a3418; padding: 12px; box-shadow: 0 20px 40px rgba(0,0,0,.7), inset 0 0 0 4px #B8903A, inset 0 0 0 7px rgba(0,0,0,.4); }
+.book.turning .jpage { animation: turnp 500ms ease-in-out; }
+@keyframes turnp { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(.02); } }
+.jpage { position: relative; flex: 1; min-width: 0; padding: 18px 20px; overflow: hidden; background: repeating-linear-gradient(#F4EAD0 0 33px, #E4D3A8 33px 34px); color: #3a2a1c; border-radius: 3px; }
+.book.two .jpage:first-child { border-right: 0; box-shadow: inset -16px 0 18px -10px rgba(0,0,0,.35); }
+.book.two .jpage.right { box-shadow: inset 16px 0 18px -10px rgba(0,0,0,.35); }
+.jh { margin: 0 0 8px; font: 400 28px/1.1 var(--font-display); color: #4A0F14; border-bottom: 2px solid var(--ribbon); padding-bottom: 4px; }
+.jgrid { display: flex; flex-wrap: wrap; gap: 8px 10px; justify-content: center; }
+.jspec { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.jspec b { font: 700 18px/1.15 Andika; color: #2b1608; max-width: 130px; margin-top: 2px; }
+.jspec i { font: 400 16px/1.15 Andika; font-style: italic; color: #5a3a22; max-width: 130px; }
+.jspec canvas { filter: drop-shadow(0 3px 3px rgba(0,0,0,.35)); }
+.jempty { font: 400 22px/1.4 var(--font-display); color: #6a4a2c; text-align: center; padding: 30px 10px; }
+.jline { font: 400 24px/1.35 var(--font-display); margin: 10px 0 0; color: #3a2a1c; } .jline.sm { font-size: 20px; opacity: .85; }
+.jvisitor { display: grid; place-items: center; padding: 8px 0; } .jvisitor svg { filter: drop-shadow(0 4px 3px rgba(0,0,0,.35)); }
+.jframe { height: 150px; border: 3px dashed #B8903A; border-radius: 6px; margin: 10px 0; opacity: .6; }
+.jmine { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 112px; }
+.jmine .mf { position: relative; display: block; width: 100px; height: 64px; border-radius: 4px; background: var(--tex-mahogany) center / 256px, #6a3118; box-shadow: 0 3px 0 #1d0c07, inset 0 0 0 2px rgba(0,0,0,.5); }
+.jmine .mf i { position: absolute; left: 50%; top: 8px; width: 44px; height: 12px; margin-left: -22px; background: var(--ribbon); border: 1.500px solid #4a3210; }
+.jmine b { font: 700 16px/1 Andika; text-transform: uppercase; letter-spacing: .06em; color: #4A0F14; }
+.bookmark { position: absolute; right: 56px; top: -6px; width: 14px; height: 90px; background: #B8323F; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 86%, 0 100%); z-index: 3; }
+.gutter { position: absolute; left: 50%; top: 12px; bottom: 12px; width: 6px; margin-left: -3px; background: linear-gradient(90deg, transparent, rgba(0,0,0,.35), transparent); z-index: 2; }
+.jtabs { position: absolute; display: flex; gap: 8px; z-index: 6; }
+.jtab { position: relative; border-radius: 50%; background: radial-gradient(circle at 35% 28%, #fff1b4 0, #e2bf63 18%, #b8903a 45%, #7d5c1f 90%); box-shadow: 0 4px 0 #4a3210, 0 7px 8px rgba(0,0,0,.5); display: grid; place-items: center; }
+.jtab i { position: absolute; inset: 9px; border-radius: 50%; background: var(--ribbon); box-shadow: inset 0 3px 5px rgba(0,0,0,.45); }
+.jtab b { position: relative; font: 400 26px/1 var(--font-display); color: #fff; text-shadow: 0 1px 2px #000; }
+.jtab.on { transform: translateY(-6px); box-shadow: 0 4px 0 #4a3210, 0 0 18px 6px rgba(255,235,150,.7); }
+
+/* ---- the return --------------------------------------------------------------------------- */
+.home { position: absolute; z-index: 3; border-radius: 8px; overflow: hidden; border: 5px solid #B8903A; box-shadow: 0 0 0 3px #4a3210, 0 14px 22px rgba(0,0,0,.6); background: #222; }
+.home .home-art { position: absolute; inset: 0; width: 100%; height: 100%; }
+.home .home-label { position: absolute; left: 6px; right: 6px; bottom: 6px; padding: 3px 6px; text-align: center; background: linear-gradient(#e8cb7c, #c29a45 55%, #a37d2e); border-radius: 3px; font: 700 15px/1.15 Andika; letter-spacing: .04em; color: #3a2a0c; box-shadow: 0 2px 0 #4a3210; }
+.home .home-glow { position: absolute; inset: 0; opacity: 0; box-shadow: inset 0 0 40px 10px rgba(255,235,150,.8); transition: opacity 400ms; pointer-events: none; }
+.home.chosen .home-glow { opacity: 1; }
+.leaf { position: absolute; left: 0; top: 0; touch-action: none; cursor: grab; }
+.leaf .leaf-art { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 8px 6px rgba(0,0,0,.5)); }
+.leaf .rider { position: absolute; left: 50%; bottom: 22%; transform: translateX(-50%); transition: transform 1.2s ease, opacity 1s; }
+.leaf .rider svg { display: block; }
+.leaf.lifted { filter: drop-shadow(0 0 12px rgba(255,235,150,.9)); }
+.leaf.fade { opacity: 0; transition: opacity 900ms; }
+.leaf .rider.step-off { transform: translate(-50%, -30px) scale(.85); opacity: 0; }
+.rider svg.shiver { animation: shiver 500ms; } .rider svg.clamp { animation: shiver 200ms infinite; }
+@keyframes shiver { 0%, 100% { transform: none; } 25% { transform: translateX(-3px) rotate(-2deg); } 75% { transform: translateX(3px) rotate(2deg); } }
+.atmos { position: absolute; inset: 0; pointer-events: none; z-index: 2; width: 100%; height: 100%; }
+
+/* ---- table -------------------------------------------------------------------------------- */
+.baize { position: absolute; z-index: 1; border-radius: 12px; background: var(--tex-felt) center / 256px, #24402E; box-shadow: 0 0 0 10px #5E2A17, 0 0 0 13px #B8903A, 0 14px 24px rgba(0,0,0,.6), inset 0 6px 18px rgba(0,0,0,.6); }
+.recess { position: absolute; z-index: 2; border-radius: 6px; background: rgba(0,0,0,.3); box-shadow: inset 0 3px 7px rgba(0,0,0,.7), 0 1px 0 rgba(255,255,255,.08); }
+.recess.want { box-shadow: inset 0 3px 7px rgba(0,0,0,.7), 0 0 0 3px rgba(255,241,180,.75); }
+.tcards { z-index: 4; }
+.tcard { position: absolute; border-radius: 5px; filter: drop-shadow(0 4px 4px rgba(0,0,0,.55)); touch-action: none; }
+.tcard.good { filter: drop-shadow(0 0 7px rgba(255,235,150,.7)) drop-shadow(0 4px 4px rgba(0,0,0,.55)); }
+.shelf { position: absolute; z-index: 3; border-radius: 8px; background: var(--tex-mahogany) center / 512px, #5E2A17; box-shadow: 0 10px 18px rgba(0,0,0,.6), inset 0 0 0 3px #B8903A, inset 0 0 0 6px rgba(0,0,0,.35); transform: perspective(900px) rotateX(2deg); }
+.shelf-tabs { position: absolute; left: 14px; top: 8px; display: flex; gap: 8px; }
+.stab { position: relative; width: 56px; height: 40px; border-radius: 6px 6px 0 0; background: linear-gradient(#f0d687, #b8903a); box-shadow: 0 3px 0 #4a3210; display: grid; place-items: center; }
+.stab i { position: absolute; inset: 5px 6px 6px; background: var(--ribbon); border-radius: 3px; box-shadow: inset 0 2px 3px rgba(0,0,0,.4); }
+.stab b { position: relative; font: 400 22px/1 var(--font-display); color: #fff; text-shadow: 0 1px 2px #000; }
+.stab.on { transform: translateY(-4px); box-shadow: 0 3px 0 #4a3210, 0 0 14px 3px rgba(255,235,150,.7); }
+.rack { position: absolute; left: 90px; right: 90px; bottom: 10px; top: 54px; display: flex; gap: 10px; justify-content: center; align-items: flex-end; }
+.shelf-arrow { position: absolute !important; top: 54px; } .shelf-arrow.l { left: 8px; } .shelf-arrow.r { right: 8px; }
+.spec { position: relative; flex: none; touch-action: none; filter: drop-shadow(0 4px 3px rgba(0,0,0,.5)); }
+.spec.sel { outline: 4px solid #FFF1B4; outline-offset: 2px; border-radius: 5px; }
+.spec.used { opacity: .5; } .spec.dragging { opacity: .45; }
+.ghost.tghost { }
+.mine-row { position: absolute; display: flex; gap: 8px; justify-content: flex-end; align-items: center; z-index: 6; }
+.mine { position: relative; width: 76px; height: 64px; }
+.mine .mf { position: absolute; inset: 0; border-radius: 4px; background: var(--tex-mahogany) center / 256px, #6a3118; box-shadow: 0 3px 0 #1d0c07, inset 0 0 0 2px rgba(0,0,0,.5); }
+.mine .mf i { position: absolute; left: 50%; top: 6px; width: 34px; height: 10px; margin-left: -17px; background: var(--ribbon); border: 1.5px solid #4a3210; }
+.mine .mf u { position: absolute; left: 50%; top: 20px; margin-left: -14px; } .mine .mf u svg { width: 28px; height: 28px; }
+.mine .ring { position: absolute; inset: -4px; border-radius: 8px; border: 4px solid transparent; }
+.mine.holding .ring { border-color: #FFF1B4; animation: hold 700ms linear; }
+@keyframes hold { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+.savepanel { position: absolute; z-index: 25; border-radius: 10px; padding: 12px; display: flex; flex-direction: column; justify-content: space-around; background: var(--tex-velvet) center / 128px, #6E1520; box-shadow: 0 -10px 24px rgba(0,0,0,.6), inset 0 0 0 4px #B8903A; }
+.sp-row { display: flex; gap: 8px; justify-content: center; align-items: center; flex-wrap: wrap; }
+.stamp { width: 72px; height: 72px; border-radius: 10px; background: #4A0F14; box-shadow: inset 0 3px 6px rgba(0,0,0,.6), 0 2px 0 #2a0508; display: grid; place-items: center; }
+.stamp.on { outline: 4px solid #FFF1B4; } .stamp svg { width: 44px; height: 44px; }
+.rib { width: 64px; height: 64px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, var(--c) 40%, var(--c)); box-shadow: 0 3px 0 #2a0508, inset 0 -4px 6px rgba(0,0,0,.35); }
+.rib.on { outline: 4px solid #FFF1B4; outline-offset: 2px; }
+.sp-row.act .disc-btn { position: relative; }
+.threads { z-index: 5; }
+/* ---- ending ------------------------------------------------------------------------------- */
+.garden-win.night { z-index: 1; border-radius: 40% 40% 0 0 / 14% 14% 0 0; }
+.keeper-note { position: absolute; z-index: 6; width: 190px; padding: 14px 16px; background: linear-gradient(#F4EAD0, #E4D3A8); border-radius: 3px; transform: rotate(3deg); box-shadow: 0 8px 16px rgba(0,0,0,.6); font: 400 20px/1.25 var(--font-display); color: #4A3320; }
+.keeper-note p { margin: 0 0 6px; }
+.cab-plate { transform: none; }
+.cap-note { }
