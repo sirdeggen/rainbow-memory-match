@@ -857,7 +857,7 @@
       "leaf-pine",
       "tree-pine"
      ],
-     "say": "A pine's leaves are needles that grow in pairs."
+     "say": "A Scots pine's leaves are needles that grow in pairs."
     },
     {
      "cards": [
@@ -1911,7 +1911,7 @@
       "w-crustacean"
      ],
      "pairSay": "{a} and {b} fit together by legs and family.",
-     "say": "A crab is a crustacean. It has ten legs."
+     "say": "A crab is a crustacean. It has ten limbs, two are claws."
     }
    ],
    "solution": [

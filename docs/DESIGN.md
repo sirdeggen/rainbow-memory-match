@@ -98,7 +98,7 @@ Attention and care for living things. Never told in a lecture; always a choice, 
 |---|---|
 | Attention | Looking closely at a card before closing the drawer. Holding a card to see it larger (counting the toes on a fox track, the spots on a leopard). Remembering where a card sleeps. Reading the word on a card. Noticing which of two look-alikes is which (frog and toad skin, song thrush and blackbird eggs). |
 | Care | Each drawer ends with a living visitor. She slides a leaf under it, carries it with a slow hand, and chooses a home. The leaf follows her finger on a spring, so it cannot be flung; the visitor shifts its feet and holds on. |
-| Mending | A wrong home is never a failure. The visitor politely does not settle ("Too wet! A ladybird cannot swim."), the narrator says why in one true sentence, and the leaf returns to her. Trying again is the kind act. The same holds in the puzzles: taking a pair apart (tap a mounted card, or Undo) is how a pair that did not work is put right. |
+| Mending | A wrong home is never a failure. The visitor politely does not settle ("Too wet! A ladybird could not climb out."), the narrator says why in one true sentence, and the leaf returns to her. Trying again is the kind act. The same holds in the puzzles: taking a pair apart (tap a mounted card, or Undo) is how a pair that did not work is put right. |
 | Gentle consequences in the world | Every returned visitor stays visible in the garden outside the cabinet window, small and alive (a ladybird on the roses, a hedgehog in the leaf pile). A drawer she has finished is left ajar with its mounted specimens showing and warm light spilling from it. |
 
 ### 2.3 Flow of a visit
@@ -201,7 +201,7 @@ Everything spoken outside the puzzle data is in this block. Puzzle instructions 
       "id": "pond",
       "name": "Pond",
       "right": false,
-      "react": [{"who":"narrator","text":"Too wet! A ladybird cannot swim. Try another place."}]
+      "react": [{"who":"narrator","text":"Too wet! A ladybird could not climb out. Try another place."}]
      },
      {
       "id": "stonepath",
@@ -720,7 +720,7 @@ Visitors (ladybird, hedgehog, stag beetle, moth; the frog is also a card) are dr
 | `worm` | Earthworm | *Lumbricus terrestris* | Pink-brown, ringed segments, pale saddle band. |
 | `bee` | Honey bee | *Apis mellifera* | Gold and brown bands, fuzzy thorax, wings, six legs clearly drawn. |
 | `spider` | Garden spider | *Araneus diadematus* | Round abdomen with a pale cross, eight legs clearly drawn, on a thread. |
-| `crab` | Brown crab | *Cancer pagurus* | Oval shell with pie-crust edge, two big black-tipped claws and eight walking legs: ten legs in all, claws as the front pair. |
+| `crab` | Brown crab | *Cancer pagurus* | Oval shell with pie-crust edge, two big black-tipped claws and eight walking legs: ten limbs in all, the claws being the front pair. |
 | `pondweed` | Floating pondweed | *Potamogeton natans* | Floating oval leaves on long stems, a small flower spike. |
 | `stickleback` | Three-spined stickleback | *Gasterosteus aculeatus* | Small silver fish, three dorsal spines, red belly. |
 | `dragonfly` | Emperor dragonfly | *Anax imperator* | The nymph: brown, stocky, six legs, folded jaw, no wings, climbing a stem. |
@@ -1134,7 +1134,7 @@ This block is the source of truth. Copy it verbatim to `src/games/rainbow-memory
    ],
    "sets": [
     {"cards":["leaf-oak","tree-oak"],"say":"An oak leaf has soft, rounded lobes."},
-    {"cards":["leaf-pine","tree-pine"],"say":"A pine's leaves are needles that grow in pairs."},
+    {"cards":["leaf-pine","tree-pine"],"say":"A Scots pine's leaves are needles that grow in pairs."},
     {"cards":["leaf-ginkgo","tree-ginkgo"],"say":"A ginkgo leaf is shaped like a little fan."},
     {"cards":["leaf-holly","tree-holly"],"say":"Holly leaves are shiny and spiky."}
    ],
@@ -1482,7 +1482,7 @@ This block is the source of truth. Copy it verbatim to `src/games/rainbow-memory
     {
      "cards": ["crab","n10","w-crustacean"],
      "pairSay": "{a} and {b} fit together by legs and family.",
-     "say": "A crab is a crustacean. It has ten legs."
+     "say": "A crab is a crustacean. It has ten limbs, two are claws."
     }
    ],
    "solution": [

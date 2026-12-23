@@ -149,7 +149,16 @@ export function mount(ctx, args = {}) {
 
   // the story of this moment: the visitor arrives, then the prompt
   const reader = lineReader(cap, vis.setup, () => { cap.say(SYS_PROMPT(), { speak: true }); });
-  reader.start();
+  const already = ctx.save.returns[id];
+  if (already) {
+    // a turn of the iPad (or any resize) rebuilds the scene: a visitor who has gone home stays home
+    finished = true; interacted = true;
+    leaf.style.display = 'none';
+    (hEls.find((e) => e.hm.id === already.home) || hEls.find((e) => e.hm.right)).el.classList.add('chosen');
+    wk.setPose('glad'); aud.setPose('glad');
+    cap.say(vis.settled[0], { speak: false });
+    showNext();
+  } else reader.start();
   const adv = () => { if (!finished && !busy && !interacted && reader.index < vis.setup.length) reader.next(); };
   cap.el.addEventListener('pointerdown', adv);
   const step = (i) => { if (!finished && !busy && !interacted && reader.index === i) reader.next(); };

@@ -46,7 +46,9 @@ async function textFace(card, w, dpr) {
     x.beginPath(); x.arc(44 * s, 27 * s, 1 * s, 0, 6.3); x.arc(56 * s, 27 * s, 1 * s, 0, 6.3); x.fill();
   } else {
     const n = NUM[card.label] || 0;
-    x.font = `${84 * s * 0.95}px "Goudy Bookletter 1911", Georgia, serif`;
+    // Andika has a plain '1' and a lining '0': Goudy's old-style one reads as a capital I
+    try { await document.fonts.load('700 40px Andika'); } catch { /* use the fallback face */ }
+    x.font = `700 ${84 * s * 0.8}px Andika, "Trebuchet MS", sans-serif`;
     x.fillText(String(n), 50 * s, 46 * s);
     const rows = n > 5 ? 2 : 1; const per = Math.ceil(n / rows);
     const tints = ['#B8323F', '#3A5CA8', '#6B8F3A', '#D29A2E', '#7A4F9A'];
