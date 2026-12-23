@@ -17,7 +17,7 @@ const DEFS = (p) => `<defs>
  </filter>
  <filter id="${p}ink" x="-5%" y="-5%" width="110%" height="110%">
   <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="2" seed="2" result="t"/>
-  <feDisplacementMap in="SourceGraphic" in2="t" scale="0.8" xChannelSelector="R" yChannelSelector="G"/>
+  <feDisplacementMap in="SourceGraphic" in2="t" scale="0.55" xChannelSelector="R" yChannelSelector="G"/>
  </filter>
  <filter id="${p}paper" x="0" y="0" width="100%" height="100%">
   <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" seed="3" result="g"/>
@@ -25,9 +25,9 @@ const DEFS = (p) => `<defs>
   <feComposite in2="SourceGraphic" operator="in"/>
  </filter>
  <filter id="${p}deckle"><feTurbulence type="fractalNoise" baseFrequency="0.4" numOctaves="2" seed="6" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="2.2"/></filter>
- <pattern id="${p}hA" width="1.9" height="1.9" patternUnits="userSpaceOnUse" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="1.9" stroke="#2a2430" stroke-width="0.3"/></pattern>
- <pattern id="${p}hB" width="1.9" height="1.9" patternUnits="userSpaceOnUse" patternTransform="rotate(-54)"><line x1="0" y1="0" x2="0" y2="1.9" stroke="#2a2430" stroke-width="0.3"/></pattern>
- <pattern id="${p}hC" width="1.9" height="1.9" patternUnits="userSpaceOnUse" patternTransform="rotate(-22)"><line x1="0" y1="0" x2="0" y2="1.9" stroke="#2a2430" stroke-width="0.3"/></pattern>
+ <pattern id="${p}hA" width="1.55" height="1.55" patternUnits="userSpaceOnUse" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="1.55" stroke="#2a2430" stroke-width="0.26"/></pattern>
+ <pattern id="${p}hB" width="1.55" height="1.55" patternUnits="userSpaceOnUse" patternTransform="rotate(-54)"><line x1="0" y1="0" x2="0" y2="1.55" stroke="#2a2430" stroke-width="0.26"/></pattern>
+ <pattern id="${p}hC" width="1.55" height="1.55" patternUnits="userSpaceOnUse" patternTransform="rotate(-22)"><line x1="0" y1="0" x2="0" y2="1.55" stroke="#2a2430" stroke-width="0.26"/></pattern>
  <pattern id="${p}hX" width="1.7" height="1.7" patternUnits="userSpaceOnUse" patternTransform="rotate(46)"><line x1="0" y1="0" x2="0" y2="1.7" stroke="#2a2430" stroke-width="0.28"/></pattern>
  <linearGradient id="${p}hg" x1="0.1" y1="0.02" x2="0.92" y2="1"><stop offset="0.12" stop-color="#000"/><stop offset="0.45" stop-color="#b0b0b0"/><stop offset="0.75" stop-color="#fff"/></linearGradient>
  <linearGradient id="${p}hg2" x1="0.1" y1="0.02" x2="0.92" y2="1"><stop offset="0.6" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient>
@@ -77,9 +77,9 @@ export class Plate {
       this.defs.push(`<mask id="hm${k}" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="125"><path d="${d}" fill="url(#phg)"/></mask><mask id="hx${k}" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="125"><path d="${d}" fill="url(#phg2)"/></mask>`);
       this.hatches.push(`<path d="${d}" fill="url(#ph${tone})" mask="url(#hm${k})" opacity=".9"/><path d="${d}" fill="url(#phX)" mask="url(#hx${k})" opacity=".85"/>`);
       this.clips.push(`<path d="${d}"/>`);
-      if (ink) this.shades.push(`<path d="${d}" fill="none" stroke="${INK}" stroke-width="${(w * 1.1).toFixed(2)}" stroke-linejoin="round"/>`);
+      if (ink) this.shades.push(`<path d="${d}" fill="none" stroke="${INK}" stroke-width="${(w * 0.92).toFixed(2)}" stroke-linejoin="round"/>`);
     }
-    if (ink) this.inks.push(`<path d="${d}" fill="none" stroke="${INK}" stroke-width="${(w * 0.6).toFixed(2)}" stroke-linejoin="round" stroke-linecap="round"/>`);
+    if (ink) this.inks.push(`<path d="${d}" fill="none" stroke="${INK}" stroke-width="${(w * 0.5).toFixed(2)}" stroke-linejoin="round" stroke-linecap="round"/>`);
     return this;
   }
 
