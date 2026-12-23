@@ -290,6 +290,11 @@ body.page-hidden *, body.page-hidden *::before, body.page-hidden *::after { anim
 
 /* ---- table -------------------------------------------------------------------------------- */
 .baize { position: absolute; z-index: 1; border-radius: 12px; background: var(--tex-felt) center / 256px, #24402E; box-shadow: 0 0 0 10px #5E2A17, 0 0 0 13px #B8903A, 0 14px 24px rgba(0,0,0,.6), inset 0 6px 18px rgba(0,0,0,.6); }
+.pairpad { position: absolute; z-index: 1; border-radius: 8px; background: linear-gradient(rgba(241,230,198,.09), rgba(241,230,198,.03)); box-shadow: inset 0 0 0 1.5px rgba(184,144,58,.4), inset 0 2px 8px rgba(0,0,0,.35); pointer-events: none; }
+.pairpad b { position: absolute; left: 50%; margin-left: -11px; top: -9px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: #6E1520; color: #F1E6C6; font: 400 14px/1 var(--font-display); box-shadow: 0 0 0 2px #B8903A, 0 2px 3px rgba(0,0,0,.5); }
+.pairpad::after { content: ''; position: absolute; left: 50%; top: 24%; bottom: 18%; border-left: 2px dotted rgba(226,191,99,.35); }
+.baize::before { content: ''; position: absolute; left: 14px; right: 14px; top: 3px; height: 9px; border-radius: 2px; background: repeating-linear-gradient(90deg, rgba(60,38,8,.75) 0 1px, transparent 1px 10px), linear-gradient(#f4dc8c, #b8903a 60%, #8a6a22); box-shadow: 0 1px 2px rgba(0,0,0,.6); z-index: 3; }
+.baize::after { content: ''; position: absolute; inset: 0; border-radius: 12px; pointer-events: none; background: radial-gradient(ellipse 60% 70% at 18% 8%, rgba(255,226,150,.22), transparent 70%); }
 .recess { position: absolute; z-index: 2; border-radius: 6px; background: rgba(0,0,0,.26) linear-gradient(#B8903A, #B8903A) 8px 8px / 14px 2px no-repeat, linear-gradient(#B8903A, #B8903A) 8px 8px / 2px 14px no-repeat; box-shadow: inset 0 3px 7px rgba(0,0,0,.7), inset 0 0 0 2px rgba(184,144,58,.28), 0 1px 0 rgba(255,255,255,.08); }
 .recess::before { content: ''; position: absolute; inset: 22% 18%; border: 2px dashed rgba(241,230,198,.18); border-radius: 50% 50% 8% 8% / 36% 36% 8% 8%; }
 .recess::after { content: '+'; position: absolute; left: 0; right: 0; bottom: 8%; text-align: center; font: 400 26px/1 var(--font-display); color: rgba(241,230,198,.35); }

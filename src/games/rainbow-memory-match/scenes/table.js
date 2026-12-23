@@ -18,7 +18,7 @@ export function mount(ctx, args = {}) {
   const { vp } = ctx;
   const K = kind(vp); const land = K === 'land'; const phone = K === 'phone';
   const C = chrome(vp);
-  const { el, ready } = makeStage(ctx, 'cabinet', { dim: 0.35 });
+  const { el, ready } = makeStage(ctx, 'study');
   ctx.update((s) => { s.place = { scene: 'table', drawer: null }; });
   ctx.sound.setDrawer(1);
   topBar(ctx, el, { back: () => { ctx.speech.cancel(); ctx.go('cabinet'); } });
@@ -41,11 +41,12 @@ export function mount(ctx, args = {}) {
   // ----------------------------------------------------------------- geometry
   const cols = land ? 3 : 2; const rows = land ? 2 : 3;
   const sideR = 0;
-  const tableX = C.side; const tableY = C.safeT + (phone ? 100 : land ? 124 : 118);
+  const lead = land ? 176 : 0; // landscape: a column of the study for Audrey, full length
+  const tableX = C.side + lead; const tableY = C.safeT + (phone ? 100 : land ? 124 : 118);
   const shelfH = phone ? 142 : land ? 168 : 190;
   const capH = phone ? 100 : 96;
   const ctrlH = land ? 0 : phone ? 90 : 104;
-  const tableW = vp.w - 2 * C.side - sideR;
+  const tableW = vp.w - 2 * C.side - sideR - lead;
   const shelfGap = phone ? 8 : 12;
   const tableH = vp.h - tableY - C.safeB - capH - shelfH - ctrlH - shelfGap * 3 - 6 + (land || phone ? 0 : 12);
   const gapS = phone ? 8 : 16;
@@ -56,6 +57,13 @@ export function mount(ctx, args = {}) {
   const ch_ = Math.round(cw * 1.25);
 
   const table = h('div', 'baize'); placeBox(table, tableX, tableY, tableW, tableH); el.appendChild(table);
+  // each pair has its own printed plate with its number, so the felt is never an empty field
+  for (let i = 0; i < 6; i += 1) {
+    const pad = h('div', 'pairpad', { 'aria-hidden': 'true' });
+    placeBox(pad, tableX + 14 + (i % cols) * (spotW + gapS), tableY + 14 + Math.floor(i / cols) * (spotH + gapS), spotW, spotH);
+    pad.innerHTML = `<b>${i + 1}</b>`;
+    el.appendChild(pad);
+  }
   const recessRect = (i, j) => {
     const c = i % cols; const r = Math.floor(i / cols);
     const sx = tableX + 14 + c * (spotW + gapS); const sy = tableY + 14 + r * (spotH + gapS);
@@ -136,9 +144,9 @@ export function mount(ctx, args = {}) {
 
   // ----------------------------------------------------------------- the shelf
   const shelfY = tableY + tableH + shelfGap;
-  const shelf = h('div', 'shelf'); placeBox(shelf, C.side, shelfY, vp.w - 2 * C.side, shelfH); el.appendChild(shelf);
+  const shelf = h('div', 'shelf'); placeBox(shelf, tableX, shelfY, tableW, shelfH); el.appendChild(shelf);
   const scw = Math.min(phone ? 54 : land ? 96 : 92, Math.floor((shelfH - 70) / 1.25));
-  const per = Math.max(3, Math.min(6, Math.floor(((vp.w - 2 * C.side - 180) + 10) / (scw + 10)))); const sch = Math.round(scw * 1.25);
+  const per = Math.max(3, Math.min(6, Math.floor(((tableW - 180) + 10) / (scw + 10)))); const sch = Math.round(scw * 1.25);
   const tabsEl = h('div', 'shelf-tabs'); shelf.appendChild(tabsEl);
   CHAPTERS.forEach((c, i) => {
     const t = h('button', 'stab', { type: 'button', 'data-btn': `stab-${c.id}`, 'aria-label': `${c.name} specimens` });
@@ -228,12 +236,11 @@ export function mount(ctx, args = {}) {
   function clearAll() { if (!slots.flat().some(Boolean)) return; push(); slots = Array.from({ length: 6 }, () => [null, null]); ctx.sound.play('whisk'); persist(); render(); }
 
   // ----------------------------------------------------------------- drawing what is placed
-  const cap = makeCaption(ctx, el, { left: C.side + (phone ? 0 : 150), right: C.side + (phone ? 0 : 150), bottom: C.safeB + 6, minH: capH });
+  const cap = makeCaption(ctx, el, { left: land ? tableX : phone ? 92 : C.side + 112, right: C.side + (phone ? 0 : 150), bottom: C.safeB + 6, minH: capH });
   cap.el.style.zIndex = '12'; cap.el.classList.add('slim');
-  if (!phone) {
-    figure(el, 'audrey', { pose: 'idle', height: land ? 128 : 112, crop: true, x: C.side - 6, bottom: C.safeB + 2, z: 6 });
-    figure(el, 'wick', { pose: 'idle', height: 100, x: vp.w - C.side - 100, bottom: C.safeB + 6, z: 1 });
-  }
+  if (land) figure(el, 'audrey', { pose: 'idle', height: 300, x: -2, bottom: C.safeB + 4, z: 6 });
+  else figure(el, 'audrey', { pose: 'idle', height: phone ? 100 : 112, crop: true, x: phone ? -14 : C.side - 8, bottom: C.safeB + 2, z: 6 });
+  if (!phone) figure(el, 'wick', { pose: 'idle', height: 100, x: vp.w - C.side - 100, bottom: C.safeB + 6, z: 1 });
   function render(judge = false, pairIdx = -1) {
     cardsLayer.replaceChildren();
     const tr = truth();

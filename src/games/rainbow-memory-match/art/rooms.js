@@ -183,6 +183,38 @@ function title(W, H, land) {
   return s;
 }
 
+/** The Keeper's study, where the Sorting Table stands: ink-blue damask, pinned plates, a shelf of domes, a pendant lamp. */
+function study(W, H, land) {
+  const wb = land ? H * 0.56 : H * 0.5;
+  let s = wall(W, H, 0, wb, { id: 'sy', base: '#2A3250', base2: '#161B30', motif: '#B8903A', op: 0.22 });
+  s += dado(W, wb - Math.max(70, H * 0.09), wb) + floor(W, H, wb, { cx: 0.15 });
+  // a worn oxblood rug under the place where Audrey stands
+  s += `<ellipse cx="${r2(land ? 96 : W * 0.12)}" cy="${r2(H * 0.93)}" rx="${r2(land ? 150 : W * 0.3)}" ry="${r2(H * 0.05)}" fill="#6E1520" stroke="#B8903A" stroke-width="3" opacity=".9"/><ellipse cx="${r2(land ? 96 : W * 0.12)}" cy="${r2(H * 0.93)}" rx="${r2(land ? 124 : W * 0.25)}" ry="${r2(H * 0.037)}" fill="none" stroke="#B8903A" stroke-width="1.5" opacity=".7"/>`;
+  // pinned engraved plates: a leaf, a moth, a shell and a feather, each held by a brass pin
+  const plates = [
+    { x: 22, y: land ? 168 : 120, r: -5, g: '<path d="M0 -20Q16 -6 0 18Q-16 -6 0 -20zM0 -16V20" fill="#A8C078" stroke="#2a3a1a" stroke-width="1.4"/>' },
+    { x: 96, y: land ? 160 : 112, r: 4, g: '<path d="M0 -4Q-20 -22 -22 -4Q-18 14 0 8Q18 14 22 -4Q20 -22 0 -4zM0 -10V14" fill="#D9B07A" stroke="#4a3320" stroke-width="1.4"/><path d="M-3 -10l-5 -8M3 -10l5 -8" stroke="#4a3320" stroke-width="1.2"/>' },
+    { x: 58, y: land ? 262 : 204, r: -3, g: '<path d="M-16 8Q-18 -14 4 -16Q20 -14 18 4Q14 18 -4 16Q-10 10 -2 4Q6 2 6 -4" fill="#F0C8A8" stroke="#6a3a22" stroke-width="1.4"/>' },
+  ];
+  for (const p of plates) s += `<g transform="translate(${r2(p.x)} ${r2(p.y)}) rotate(${p.r})"><rect x="0" y="0" width="64" height="82" fill="#F1E6C6" stroke="#4A3320" stroke-width="2"/><rect x="5" y="5" width="54" height="72" fill="none" stroke="#4A3320" stroke-width=".8" opacity=".6"/><g transform="translate(32 40)">${p.g}</g><path d="M14 70h36" stroke="#4A3320" stroke-width=".8" opacity=".6"/><circle cx="32" cy="5" r="4.2" fill="#E2BF63" stroke="#4A3210" stroke-width="1.2"/></g>`;
+  // a shelf of glass domes on brass brackets
+  const sy = land ? 372 : 300; const sx = land ? 14 : 14;
+  s += `<rect x="${sx}" y="${sy}" width="156" height="10" fill="#7B3A1F" stroke="#1d0c07" stroke-width="2.4"/><rect x="${sx}" y="${sy}" width="156" height="3" fill="rgba(255,200,140,.35)"/>`;
+  for (const bx of [sx + 20, sx + 124]) s += `<path d="M${bx} ${sy + 10}v16l-12 -4v-12" fill="#B8903A" stroke="#4A3210" stroke-width="1.6"/>`;
+  [[0.2, '<ellipse cx="0" cy="-8" rx="9" ry="6" fill="#F4EEDD" stroke="#241F2B" stroke-width="1.2"/>'], [0.62, '<path d="M-10 -2Q-12 -18 2 -16Q12 -12 8 -2z" fill="#E8C9A0" stroke="#241F2B" stroke-width="1.2"/>']].forEach(([fx, g]) => {
+    const cx = sx + 156 * fx + 20;
+    s += `<g transform="translate(${r2(cx)} ${sy})"><path d="M-22 0Q-24 -50 0 -54Q24 -50 22 0z" fill="rgba(210,235,240,.16)" stroke="rgba(235,248,250,.7)" stroke-width="1.6"/><circle cx="0" cy="-56" r="3" fill="#E2BF63" stroke="#4A3210" stroke-width="1"/>${g}<ellipse cx="0" cy="0" rx="24" ry="4" fill="#B8903A" stroke="#4A3210" stroke-width="1.4"/></g>`;
+  });
+  // the pendant lamp: a green glass shade on a cord, and the pool of warm light it throws down the wall to the rug
+  const lx = land ? 98 : W * 0.5; const ly = land ? 150 : 100;
+  if (land) {
+    s += `<defs><linearGradient id="syl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE29A" stop-opacity=".55"/><stop offset="1" stop-color="#FFE29A" stop-opacity="0"/></linearGradient></defs>`;
+    s += `<path d="M${r2(lx - 26)} ${r2(ly + 16)}L${r2(lx - 150)} ${r2(H)}H${r2(lx + 150)}L${r2(lx + 26)} ${r2(ly + 16)}z" fill="url(#syl)"/>`;
+    s += `<path d="M${r2(lx)} 0V${r2(ly - 20)}" stroke="#241F2B" stroke-width="3"/><path d="M${r2(lx - 30)} ${r2(ly + 18)}Q${r2(lx - 26)} ${r2(ly - 20)} ${r2(lx)} ${r2(ly - 22)}Q${r2(lx + 26)} ${r2(ly - 20)} ${r2(lx + 30)} ${r2(ly + 18)}z" fill="#3E8F6A" stroke="#1d3a2a" stroke-width="2.4"/><path d="M${r2(lx - 18)} ${r2(ly - 12)}Q${r2(lx - 16)} ${r2(ly + 4)} ${r2(lx - 20)} ${r2(ly + 14)}" stroke="rgba(255,255,255,.5)" stroke-width="2.4" fill="none"/><rect x="${r2(lx - 32)}" y="${r2(ly + 16)}" width="64" height="5" fill="#B8903A" stroke="#4A3210" stroke-width="1.4"/><ellipse cx="${r2(lx)}" cy="${r2(ly + 22)}" rx="14" ry="5" fill="#FFF1B4"/>`;
+  }
+  return s;
+}
+
 /** Where things sit in the cabinet room (shared by the picture and the live layers). */
 export function cabinetLayout(W, H, K) {
   const phone = K === 'phone'; const land = K === 'land';
@@ -415,7 +447,7 @@ function night(W, H, land) {
   return s;
 }
 
-export const ROOMS = { little: hall, title, cabinet: cabinetRoom, close: gallery, trees: glasshouse, change: nursery, last: greatHall, street, hallmess: hallMess, letter: letterRoom, rafters, night };
+export const ROOMS = { little: hall, title, cabinet: cabinetRoom, close: gallery, trees: glasshouse, change: nursery, last: greatHall, street, study, hallmess: hallMess, letter: letterRoom, rafters, night };
 
 /** Lettering drawn on the raster after the fonts load (an SVG image cannot use the page's fonts). */
 export const POST = {
