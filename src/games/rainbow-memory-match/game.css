@@ -348,3 +348,8 @@ body.page-hidden *, body.page-hidden *::before, body.page-hidden *::after { anim
 .end-win-frame { position: absolute; z-index: 1; border-radius: 40% 40% 4px 4px / 12% 12% 4px 4px; background: var(--tex-mahogany) center / 512px, #4A2012; box-shadow: 0 14px 24px rgba(0,0,0,.6), inset 0 0 0 3px #1d0c07; }
 .garden-win.end-win { z-index: 2; border-radius: 38% 38% 3px 3px / 11% 11% 3px 3px; }
 .book:not(.two) .jh small { margin-right: 48px; }
+
+.note.two { columns: 2; column-gap: 40px; font-size: 20px; }
+.note.two { column-fill: balance; } .note.two h3 { break-after: avoid; } .note.two div, .note.two p { break-inside: avoid; }
+.note.two h2 { column-span: all; } .note.two h3:first-of-type { margin-top: 4px; }
+.note .fade { position: sticky; display: block; column-span: all; bottom: -22px; height: 34px; margin: 0 -28px -22px; pointer-events: none; background: linear-gradient(rgba(232,218,182,0), #E8DAB6 85%); }

@@ -22,7 +22,10 @@ export function mount(ctx, args = {}) {
     <p>The engravings, paintings and sounds are made in code for this game. Fonts: Goudy Bookletter 1911 (Barry Schwartz) and Andika (SIL), both under the SIL Open Font License. ${VOICE_CREDIT} The facts are standard natural-history knowledge for a northern-European garden.</p>`;
   const top = phone ? 47 + 84 : 24 + 84; const bottom = phone ? 34 + 12 : 40;
   note.style.top = `${top}px`; note.style.bottom = `${bottom}px`;
-  note.style.left = `${phone ? 12 : Math.max(24, (vp.w - 640) / 2)}px`; note.style.right = `${phone ? 12 : Math.max(24, (vp.w - 640) / 2)}px`;
+  const wide = !phone && vp.w > vp.h; const nw = wide ? Math.min(920, vp.w - 48) : 640;
+  if (wide) { note.classList.add('two'); note.style.top = `${24 + 114}px`; note.style.bottom = 'auto'; note.style.maxHeight = `${vp.h - 138 - 40}px`; }
+  note.style.left = `${phone ? 12 : Math.max(24, (vp.w - nw) / 2)}px`; note.style.right = `${phone ? 12 : Math.max(24, (vp.w - nw) / 2)}px`;
+  note.insertAdjacentHTML('beforeend', '<i class="fade"></i>');
   el.appendChild(note);
   const close = disc({ name: 'close', glyph: 'x', label: 'CLOSE', size: phone ? 64 : 72, onPress: () => { ctx.sound.play('tick'); ctx.go(args.from === 'cabinet' ? 'cabinet' : 'title'); } });
   close.style.right = `${phone ? 8 : 24}px`; close.style.top = `${(phone ? 47 : 24) + 4}px`;
