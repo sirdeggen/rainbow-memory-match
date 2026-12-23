@@ -1721,3 +1721,326 @@ Available from the first minute (a title button and the sixth drawer). It is the
 - Home (hub) leaves the game; opening the game later returns to the title and Continue takes her to the Cabinet (or to the puzzle she was in).
 - From the Cabinet she can open any drawer at any time, any sheet, the journal, the table, her drawers, the Keeper's note.
 - Nothing she has built can be lost by playing: Play again adds; only New game (confirmed once, with a picture of full drawers and one of empty drawers, and the line `newGame`) replaces progress. New game keeps `mine` (her own drawers) and the voice and sound settings; she may delete her drawers one by one.
+
+## 6. Art spec
+
+The world is a naturalist's cabinet of wonders: mahogany and oxblood furniture, brass fittings, green baize, and cream specimen cards carrying fine ink engravings hand-tinted with watercolour. Cream paper appears **only** on specimen cards, captions and journal pages; walls, floors and furniture are never beige. Nothing is an image file: everything is SVG, canvas 2D and CSS drawn in code, generated once and cached.
+
+### 6.1 Palette
+
+| Token | Hex | Used for |
+|---|---|---|
+| `--mahogany-1` / `-2` / `-3` / `-4` | `#7B3A1F` / `#5E2A17` / `#4A2012` / `#2A1410` | furniture lit, mid, shadow, deepest shadow and page background |
+| `--oxblood-1` / `-2` / `-3` | `#8F2230` / `#6E1520` / `#4A0F14` | button enamel, card backs, wallpaper, velvet |
+| `--brass-hi` / `-1` / `-2` / `-3` / `-edge` | `#FFF1B4` / `#E2BF63` / `#B8903A` / `#7D5C1F` / `#4A3210` | specular, lit, base, shade, cast edge |
+| `--felt-1` / `-2` / `-3` | `#24402E` / `#2E5A40` / `#162A1E` | drawer lining, lit patch, shadow |
+| `--card` / `-edge` / `-hi` / `-fox` | `#F1E6C6` / `#BDA878` / `#FBF4DE` / `#B9873C` | specimen paper, edge, highlight, foxing spots (alpha 0.07) |
+| `--ink` / `--sepia` | `#241F2B` / `#4A3320` | engraving line; hatching on warm subjects |
+| watercolour set | carmine `#B8323F`, vermilion `#D9582B`, ochre `#D29A2E`, sap green `#6B8F3A`, viridian `#2F7A63`, ultramarine `#3A5CA8`, violet `#7A4F9A`, rose madder `#D87A8C`, sepia wash `#8A6A45`, sky `#7CC0DE`, grey wash `#8E94A0`, deep green `#2F6A4A` | tints |
+| ribbons | red `#B8323F`, yellow `#D9A92E`, green `#4F8A4A`, blue `#3A68A8`, violet `#7A4F9A`, orange `#D9782B` | drawer 1 to 5 and the Table |
+| slack thread | `#8A7A66` | thread that does not fit |
+| skin | `#F2D0B1` (from `src/cast.js`) | all people |
+| Audrey hair / Mia hair | `#E2BD5F` / `#211B19` (from `CAST`) | |
+
+Chapter light and wall (the room strip and the light on the felt):
+
+| Drawer | Wall | Light | Atmosphere layer |
+|---|---|---|---|
+| 1 Entrance Hall, morning | oxblood damask with a gold fleur repeat | low beam `#FFE7A8` from the upper right, 35 degrees | 24 dust motes drifting in the beam |
+| 2 Long Gallery, rain | bottle-green paint `#1F3B33`, brass picture rail | cool grey-green `#9DB4B0` through tall windows | rain streaks on glass (canvas, 40 drops), a slow drip on the sill |
+| 3 Glasshouse Annex, autumn | iron frame and glass, dark teal ironwork `#1E3C3C` | amber `#FFC864`, low, from the left | 14 falling leaves outside the glass in oak and gold tints |
+| 4 Nursery, evening | indigo paper `#232B52` with tiny brass sprigs | brass lamp `#FFB45E` pooling on the drawer, window blue `#3A4C7A` | drifting blossom petals at the window, lamp flicker (opacity 0.96 to 1.0) |
+| 5 Great Hall, dusk to night | plum-black `#241426`, oxblood curtains | dusk violet `#7A6AA8` fading to moonlight `#D6E0F5` from the skylight plus lamp `#FFC878` | moonbeam, 3 slow fireflies |
+
+### 6.2 Fonts
+
+Two families, three files, all Latin subset, from `@fontsource` (version 5.3.1, checked on npm):
+
+| Role | Package | File | Copy to `public/fonts/` as |
+|---|---|---|---|
+| display and labels | `@fontsource/goudy-bookletter-1911` | `files/goudy-bookletter-1911-latin-400-normal.woff2` (26.5 kB) | `goudy-bookletter-1911-latin-400-normal.woff2` |
+| reading text | `@fontsource/andika` | `files/andika-latin-400-normal.woff2` (19.2 kB) | `andika-latin-400-normal.woff2` |
+| reading text, bold | `@fontsource/andika` | `files/andika-latin-700-normal.woff2` (19.5 kB) | `andika-latin-700-normal.woff2` |
+
+```
+cd "$(mktemp -d)" && npm pack @fontsource/andika @fontsource/goudy-bookletter-1911 && for f in *.tgz; do mkdir "x-$f" && tar xzf "$f" -C "x-$f"; done
+# copy the three woff2 files above, and each package's LICENSE to public/fonts/OFL-andika.txt and OFL-goudy-bookletter-1911.txt
+```
+
+- Delete `public/fonts/fredoka-700.woff2` and `public/fonts/OFL.txt`; delete the Fredoka `@font-face` in `src/style.css`; in `public/sw.js` replace the `'/fonts/fredoka-700.woff2'` line in `REQUIRED` with the three new paths (`/fonts/goudy-bookletter-1911-latin-400-normal.woff2`, `/fonts/andika-latin-400-normal.woff2`, `/fonts/andika-latin-700-normal.woff2`). A test checks each `REQUIRED` entry that is a static file exists in `public/` (section 9).
+- `@font-face` with `font-display: swap`; `font-synthesis: none` (Goudy has one weight: never fake bold). Add `<link rel="preload" as="font" type="font/woff2" crossorigin>` for Goudy and Andika 400 in `index.html`.
+- Sizes: story, captions and instructions Andika Bold **26 px** (24 minimum, never smaller); journal and note body Andika 400 22 px; names under specimens Andika Bold 18 px; every control label Goudy uppercase **16 px** (15 minimum), `letter-spacing: 0.12em`; scene titles Goudy 44 to 84 px; the game name on the title plate is cut into the brass (Goudy, 1 line landscape and 2 lines portrait, size chosen so the longest line fills 78 percent of the plate).
+
+### 6.3 Rendering technique, with tested code
+
+I prototyped these recipes in Chrome and WebKit and looked at the result (leaf, track and eggs engraved and tinted on cream cards, mahogany and felt textures, brass discs, label plates, a taut and a slack thread). The code below is the tested reference; keep its structure, tune the numbers by eye.
+
+**Layers of a specimen card** (viewBox `0 0 100 125`, painted back to front):
+1. cast shadow (CSS `drop-shadow(0 6px 5px rgba(0,0,0,.55))`);
+2. paper: rounded rectangle with a **deckle edge** (`feDisplacementMap` scale 2.2), paper grain (`feTurbulence` 0.85, multiplied), 2 to 4 foxing spots, a hairline plate border;
+3. **wash**: the subject's silhouette filled with a watercolour tint, drawn offset by (1.3, 0.9) from the ink, so it is slightly **misregistered**, bleeding past the line (displacement), pooled darker at its edge (erode and blur, subtract), speckled by grain (`wash` filter);
+4. **hatching**: a pattern of fine lines at -38 degrees visible only in the shade side (mask gradient light at top left), and a second pattern at +38 degrees only in the deepest shade (cross-hatch);
+5. **ink**: keyline stroke 0.9 and interior lines, run through a very small displacement (`ink` filter, scale 1.1) so no line is perfectly smooth.
+
+```html
+<svg id="defs" width="0" height="0" style="position:absolute"><defs>
+ <filter id="wash" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB">
+  <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="3" seed="4" result="n"/>
+  <feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G" result="bleed"/>
+  <feGaussianBlur in="bleed" stdDeviation="0.5" result="soft"/>
+  <feMorphology in="soft" operator="erode" radius="1.4" result="core"/>
+  <feGaussianBlur in="core" stdDeviation="2" result="coreBlur"/>
+  <feComposite in="soft" in2="coreBlur" operator="arithmetic" k1="0" k2="1.1" k3="-0.5" k4="0" result="pool"/>
+  <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="9" result="g"/>
+  <feColorMatrix in="g" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.6 1.55" result="gm"/>
+  <feComposite in="pool" in2="gm" operator="in"/>
+ </filter>
+ <filter id="ink" x="-5%" y="-5%" width="110%" height="110%">
+  <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="2" seed="2" result="t"/>
+  <feDisplacementMap in="SourceGraphic" in2="t" scale="1.1" xChannelSelector="R" yChannelSelector="G"/>
+ </filter>
+ <filter id="paper" x="0" y="0" width="100%" height="100%">
+  <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" seed="3" result="g"/>
+  <feColorMatrix in="g" type="matrix" values="0 0 0 0 0.35 0 0 0 0 0.25 0 0 0 0 0.12 0 0 0 0.55 -0.12"/>
+  <feComposite in2="SourceGraphic" operator="in"/>
+ </filter>
+ <filter id="deckle"><feTurbulence type="fractalNoise" baseFrequency="0.4" numOctaves="2" seed="6" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="2.2"/></filter>
+ <pattern id="hatchA" width="2.6" height="2.6" patternUnits="userSpaceOnUse" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="2.6" stroke="#2a2430" stroke-width="0.4"/></pattern>
+ <pattern id="hatchB" width="2.6" height="2.6" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><line x1="0" y1="0" x2="0" y2="2.6" stroke="#2a2430" stroke-width="0.4"/></pattern>
+ <linearGradient id="shadeG" x1="0.15" y1="0.1" x2="0.9" y2="0.95"><stop offset="0.35" stop-color="#000"/><stop offset="0.75" stop-color="#777"/><stop offset="1" stop-color="#fff"/></linearGradient>
+ <linearGradient id="shadeG2" x1="0.15" y1="0.1" x2="0.9" y2="0.95"><stop offset="0.65" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient>
+ <mask id="m1" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="125"><rect width="100" height="125" fill="url(#shadeG)"/></mask>
+ <mask id="m2" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="125"><rect width="100" height="125" fill="url(#shadeG2)"/></mask>
+</defs></svg>
+```
+
+```js
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+// ---- wood
+function wood(c,seed,w,h){const x=c.getContext('2d');const r=rng(seed);
+ const g=x.createLinearGradient(0,0,w,h);g.addColorStop(0,'#7b3a1f');g.addColorStop(.5,'#5e2a17');g.addColorStop(1,'#4a2012');x.fillStyle=g;x.fillRect(0,0,w,h);
+ for(let i=0;i<2400;i++){const y0=r()*h, amp=2+r()*14, f=0.003+r()*0.012, ph=r()*6.28, a=0.04+r()*0.14; x.strokeStyle=(r()<.5)?`rgba(20,6,2,${a})`:`rgba(150,80,40,${a*0.7})`; x.lineWidth=0.3+r()*2.2; x.beginPath();
+  for(let X=0;X<=w;X+=14){const Y=y0+Math.sin(X*f+ph)*amp+Math.sin(X*f*2.7+ph*2)*amp*0.35; X?x.lineTo(X,Y):x.moveTo(X,Y);} x.stroke();}
+ // cathedral figure
+ for(let k=0;k<3;k++){const cx=r()*w, cy=r()*h; for(let n=1;n<9;n++){x.strokeStyle=`rgba(25,8,3,${0.07})`;x.lineWidth=1;x.beginPath();x.ellipse(cx,cy,n*28,n*9,0,0,6.28);x.stroke();}}
+ const v=x.createRadialGradient(w*.45,h*.4,h*.2,w*.5,h*.5,w*.7);v.addColorStop(0,'rgba(255,190,120,0.10)');v.addColorStop(1,'rgba(0,0,0,0.45)');x.fillStyle=v;x.fillRect(0,0,w,h);
+}
+function felt(c,seed,w,h){const x=c.getContext('2d');const r=rng(seed);x.fillStyle='#24402E';x.fillRect(0,0,w,h);
+ const id=x.getImageData(0,0,w,h);for(let i=0;i<id.data.length;i+=4){const n=(r()-.5)*26;id.data[i]+=n*.6;id.data[i+1]+=n;id.data[i+2]+=n*.6}x.putImageData(id,0,0);
+ for(let i=0;i<1800;i++){x.strokeStyle=`rgba(${r()<.5?'255,255,230':'0,0,0'},.05)`;x.beginPath();const px=r()*w,py=r()*h;x.moveTo(px,py);x.lineTo(px+(r()-.5)*7,py+(r()-.5)*7);x.stroke();}
+ const l=x.createRadialGradient(w*.35,h*.25,10,w*.5,h*.5,w*.7);l.addColorStop(0,'rgba(255,225,150,.22)');l.addColorStop(1,'rgba(0,0,0,.45)');x.fillStyle=l;x.fillRect(0,0,w,h);
+ // slots
+ for(let i=0;i<3;i++){const sx=30+i*190,sy=40;x.fillStyle='rgba(0,0,0,.35)';x.fillRect(sx,sy,160,200);x.strokeStyle='rgba(255,255,255,.06)';x.strokeRect(sx+.5,sy+.5,160,200)}
+}
+```
+
+```js
+function card(svgBody,left,top,w=160){const h=w*1.25;const d=document.createElement('div');d.className='abs';d.style.cssText=`left:${left}px;top:${top}px;width:${w}px;height:${h}px;filter:drop-shadow(0 6px 5px rgba(0,0,0,.55))`;
+ d.innerHTML=`<svg viewBox="0 0 100 125" width="${w}" height="${h}">
+ <g filter="url(#deckle)"><rect x="1" y="1" width="98" height="123" rx="3.5" fill="#F1E6C6"/></g>
+ <rect x="1" y="1" width="98" height="123" rx="3.5" fill="#F1E6C6" filter="url(#paper)"/>
+ <rect x="1" y="1" width="98" height="123" rx="3.5" fill="none" stroke="#bda878" stroke-width=".6"/>
+ <rect x="6" y="6" width="88" height="94" fill="none" stroke="${INK}" stroke-width=".35" opacity=".6"/>
+ <circle cx="20" cy="30" r="9" fill="#b9873c" opacity=".07"/><circle cx="76" cy="84" r="6" fill="#b9873c" opacity=".08"/>
+ ${svgBody}
+ </svg>`;document.getElementById('cards').appendChild(d);return d}
+function engrave(shape,fill,opts={}){ const over=opts.over||''; // shape: path d ; returns layers
+ const id='s'+Math.random().toString(36).slice(2,7);
+ return `<defs><clipPath id="c${id}"><path d="${shape}"/></clipPath></defs>
+  <g transform="translate(1.3 .9)"><path d="${shape}" fill="${fill}" opacity=".78" filter="url(#wash)"/></g>
+  <g clip-path="url(#c${id})"><rect width="100" height="125" fill="url(#hatchA)" mask="url(#m1)" opacity=".85"/><rect width="100" height="125" fill="url(#hatchB)" mask="url(#m2)" opacity=".8"/></g>
+  ${over?`<g clip-path="url(#c${id})">${over}</g>`:''}
+  <g filter="url(#ink)"><path d="${shape}" fill="none" stroke="${INK}" stroke-width=".9" stroke-linejoin="round"/>${opts.lines||''}</g>`}
+```
+
+**Performance rule (binding):** SVG filters are expensive on an iPad. Never leave filtered SVG in the live DOM for a visible card. `renderSpecimen(view, cssWidth)` builds the SVG, loads it as an `Image` from a Blob URL, `await img.decode()`, draws it into a `<canvas>` of `cssWidth x cssWidth*1.25` times `min(devicePixelRatio, 2)`, and the card shows that canvas. Cache by `view@width` in an LRU of 48 canvases; release everything when a scene is left. A paper-coloured placeholder card is shown until decoding ends (under 80 ms per card on an iPad, rendered in the survey's first frames; the scene may stagger them 30 ms apart so the drawer "fills"). The three big texture canvases (mahogany, felt, brass) are made once at 512 px and reused as CSS backgrounds through `canvas.toDataURL` stored in custom properties.
+
+**Furniture textures** (canvas 2D, seeded, once per session):
+
+- **Mahogany**: diagonal gradient `#7B3A1F` to `#4A2012`; 2400 long wavy strokes (sine plus a second harmonic) in dark pore brown and warm highlight, widths 0.3 to 2.5 px; three elliptical "cathedral" figures; a radial warm sheen and dark vignette. Planks are separated by a 2 px dark seam plus a 1 px highlight.
+- **Felt**: base `#24402E`; per-pixel noise (+/-13 levels, green-weighted); 1800 tiny fibre strokes; a warm pool of light at the upper left; vignette.
+- **Brass**: radial gradient `#FFF1B4` 0, `#E2BF63` 18 percent, `#B8903A` 45 percent, `#7D5C1F` 80 percent, `#5B3F12` 100 percent; cast edge `#4A3210`.
+- **Oxblood velvet**: `#6E1520` with noise and a diagonal sheen band for card backs and mounts.
+- **Glass**: a thin brass rim, an inner gradient (white 0.18 to 0), one white highlight arc at the upper left, and a faint reflection of the room (`mix-blend-mode: screen`).
+- **Light**: each room has a beam (a skewed polygon, `linear-gradient` to transparent, `mix-blend-mode: screen`, 0.18 opacity), a colour grade (the light colour at 0.08 with `multiply`), dust or weather loops on a single 2D canvas at 30 fps, paused when hidden.
+
+**Buttons, plates, thread** (tested CSS; see also 6.8):
+
+```css
+.disc{position:absolute;width:84px;height:84px;border-radius:50%;
+ background:radial-gradient(circle at 35% 28%, #fff1b4 0, #e2bf63 18%, #b8903a 45%, #7d5c1f 80%, #5b3f12 100%);
+ box-shadow:0 5px 0 #4a3210, 0 9px 10px rgba(0,0,0,.55), inset 0 1px 1px rgba(255,255,220,.8);}
+.disc::before{content:'';position:absolute;inset:9px;border-radius:50%;background:radial-gradient(circle at 40% 30%, #8f2230, #6e1520 55%, #4a0f14);box-shadow:inset 0 3px 6px rgba(0,0,0,.6), 0 1px 1px rgba(255,235,170,.7)}
+.disc svg{position:absolute;inset:22px;width:40px;height:40px}
+.plate{position:absolute;padding:3px 10px;font:400 16px/1.1 'Goudy Bookletter 1911',Georgia,serif;letter-spacing:.12em;color:#3a2a0c;text-transform:uppercase;
+ background:linear-gradient(#e8cb7c,#c29a45 55%,#a37d2e);border-radius:3px;box-shadow:0 2px 0 #4a3210,0 4px 6px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,220,.7);text-shadow:0 1px 0 rgba(255,240,190,.6)}
+```
+
+Thread (SVG): a quadratic path between the two card pins. Taut: control point sag 4 px, stroke the ribbon colour 2.2 px, a 0.7 px highlight 0.8 px above in `#FFF2B0`, a blurred dark path offset (2, 5) as its shadow. Slack: sag 34 px, stroke `#8A7A66`. Pins are brass domes (r 5, stroke `#4A3210`).
+
+### 6.4 Recipes by kind (what each view is)
+
+All views share the card layers above; the **subject** is drawn in the plate area (6 to 94 wide, 6 to 100 high). Heavy shapes are hand-authored paths; patterned ones are generated by seeded functions in `art/specimen/*.js` so no two cards share a seed.
+
+| kind | Recipe |
+|---|---|
+| `animal` (about 40 views) | Hand-authored: a silhouette path, 4 to 8 interior contour paths (limbs, folds, wing, face), 1 to 3 pattern paths (patches, stripes), eye and beak or nose details. Tint set from the species marks (4.3). Plate shows the animal on a small ground line of grass or earth drawn in loose sepia strokes. Young animals use the same drawing language at 70 percent scale with larger head and eyes, so adult and young are clearly related and clearly different. |
+| `track` (9) | A plaster cast: a sepia mud patch with raised impressions. Parameters per view: duck: 3 forward toes, tiny hind toe, web arcs between toes, 2 prints; deer: 2 crescent hooves plus 2 dew-claw dots, 2 prints one behind the other; cat: 4 toes, M-shaped 3-lobed pad, no claws, 2 prints; dog: 4 toes, triangular pad, 4 claw dots, 1 print and a trailing small one; fox: 4 narrow oval toes, small triangular pad with a bar, tiny claws, a trot line of 3 prints; badger: 5 toes in a shallow arc, close together, 6 long claw dashes, wide pad, 2 prints; rabbit: a hop group (2 long oval hind prints side by side ahead, 2 small round front prints behind); heron: 3 long thin forward toes and 1 back toe, 2 prints; otter: 5 round toes with webbing arcs, round pad, wavy tail-drag line. Toes at least 6 px wide at 100 px card width so holding to look closer shows the count. |
+| `part` (6) | A circular lens window (r 40 at (50, 50)) with a brass rim showing a close-up pattern. zebra: 7 slanted black bands with wavy edges on white; tiger: 9 tapered black stripes on orange `#D9822B` with a white patch; giraffe: 14 irregular cells (Voronoi of seeded points, each shrunk 2 px) in brown `#9A5A2A` on cream lines; peacock: 60 fine curved barbs in teal and green with one eye of concentric ochre, ultramarine, viridian and ink ellipses at the centre; cheetah: 22 solid black dots r 2 to 3.2 (Poisson, min distance 9) on `#E3B25A`; leopard: 16 rosettes (a broken ring of 5 to 6 dark blobs with a darker-than-ground centre) on `#D9A24A`. |
+| `egg` (4) | One or two eggs (ellipse path, 56 wide by 80 high) in a small nest cup of 40 short sepia strokes. Base and speckle: song thrush `#7CC0DE` with 55 black `#1D1A22` spots; blackbird `#8FC4B0` with 120 small brown `#9A6A4A` freckles; robin `#F3ECD8` with 70 red-brown `#B5603C` speckles gathered at the broad end; barn owl `#F7F1E1`, no speckles, strong shading, in a hollow of feathers. |
+| `leaf` (7) | Generated outline plus vein paths: oak, 4 rounded lobes a side, `#6B8F3A`; pine, 3 pairs of long needles from papery sheaths on a twig, `#2F6A4A`; ginkgo, a fan with a central notch and 40 radiating veins, `#D9B13A`; holly, glossy oval with 5 spines a side, a white gloss stroke, 2 red berries; sycamore, 5 lobes with a red stalk, `#6B8F3A`; hawthorn, 3 lobes, `#6B8F3A`. |
+| `seed` (5) | acorn: ochre nut `#B58A3C` and a cross-hatched cup `#7A5A2A`; sycamore key: two winged seeds in a V; pine cone: rows of overlapping scales, `#8A5A3A`; haw: five red berries `#B8323F` with calyx dots on a thorny twig. |
+| `tree` (6) | A summer tree in a landscape plate: trunk (tapered path, bark hatching), crown built from 40 to 70 seeded overlapping lobes (oak: 80 wide by 62 high, `#6B8F3A`; pine: reddish upper trunk, flat-topped crown in three pads, `#2F6A4A`; ginkgo: columnar crown of 14 fans, `#D9B13A`; holly: dense dark cone `#2F7A4A` with 12 red berries; sycamore: dome 84 by 60, `#7DA244`; hawthorn: lobed shrub with white blossom and red haws). Hatching on the lower right of every crown. |
+| `winter` (8) | Winter plate: pale sky wash `#C9D6E4`, snowy ground. Evergreens (pine, holly, yew, spruce) keep full foliage (with snow on pads and tiers; spruce with hanging cones; yew with red arils). The four deciduous trees are bare: a recursive branch generator `branch(x, y, angle, len, depth)` with `depth 6`, spread and droop per species: ginkgo upright and irregular (spread 28 degrees), sycamore broad (spread 36), birch white trunk with 14 black dashes and thin drooping twigs (spread 40, droop 0.4), larch a slender cone with drooping twigs, tufted spurs, and 6 small cones, no needles. A child must be able to see leaf against bare at 100 px. |
+| `stage` (9) | Plates with the animal on its own place: monarch caterpillar banded yellow, white and black on a milkweed leaf; jade green chrysalis `#9ED0A0` with a gold dotted band hanging from a twig; monarch with wings open (orange, black veins, white-dotted border); silkworm cream and segmented with a tail horn on a mulberry leaf; white oval cocoon wrapped in visible silk fibres on a twig; silk moth cream with feathery antennae; tadpole (round black body and tail in blue water with ripple lines), froglet (four legs and a tail stump), frog (sitting on a lily pad). |
+| `plant`, `object` | Pondweed: floating oval leaves on long stems, a small flower spike. Soil: a handful, crumbly, with a worm-hole and a root thread. |
+| `word` face | The word in Andika Bold, centred, auto-fit between 28 and 44 px, between two engraved rules with a small fleuron above; paper only. |
+| `number` face | A large Goudy numeral (84 px at card 100 wide, scaled) centred, with that many tinted dots (r 3) below in rows of 5, so counting is possible. |
+| card back | Oxblood leather (`feTurbulence` grain), brass corner protectors on the four corners, a double inset brass line, a small engraved compass rose in the centre, and a 6 px stripe at the top centre in the drawer's ribbon colour. All backs in a puzzle are identical. |
+| mounted | Brass photo-corners (10 by 10) on the four corners, a ribbon-colour tab (16 by 8) standing 4 px above the card, and two brass pin domes at the top corners where the threads are tied. |
+
+(In the reference `engrave()` the clip ids use `Math.random`; in the game use a counter so markup is deterministic and testable.)
+
+### 6.5 Scenes: composition in landscape and portrait
+
+Every scene is a full-bleed illustration with foreground, middle ground, background, a light source and atmosphere. Controls sit on brass plates over quiet parts of the picture. Nothing covers a face, Wick's face, or the main light. Sizes below are for 1024x768 (landscape) and 768x1024 (portrait); the 1366x1024 and 744x1133 sizes scale the same layout (the board and figures grow, the controls keep their size); 390x844 uses the portrait layout with the stated phone changes.
+Percentages are of the screen. "Audrey" is always about a quarter of the screen height or more (at least 192 px at 768 tall) wherever the board allows it.
+
+**Title**
+
+```
+landscape                                                portrait
++----------------------------------------------+         +------------------------+
+|(H)                       window  \\\\ beam     (G)|         |(H)    cornice plate    (G)|
+|   +--[ RAINBOW  MEMORY  MATCH ]--+  /////       |         |  [ RAINBOW MEMORY ]    |
+|   | o-o-o-o-o-o  ribbon tabs     |  ////  Wick  |         |  [     MATCH      ]    |
+|   | drawer drawer drawer         |  ///   (130) |         |  | drawers 3 x 2   |    |
+|   | drawer drawer drawer         | Audrey 300   |         |  |                 |    |
+| Mia 270                           |   (key,lens)|         |  Mia   Audrey 330  Wick |
+|  desk: open drawer, cards, key                  |         |   desk, open drawer    |
+|  [ CONTINUE  260x96 ] [NEW GAME] [SORTING TABLE]|         |  [   CONTINUE   ]      |
++----------------------------------------------+         |  [NEW GAME][TABLE]     |
+                                                          +------------------------+
+```
+
+- Back wall: oxblood damask. The mahogany cabinet (3 by 2 drawers, each with a ribbon tab) fills x 6 to 62 percent. On its cornice a **brass name plate** with the game name cut into it (Goudy, letters filled with dark enamel, a thin engraved border, two small rosettes), with six small enamel ribbon tabs (the rainbow) under it. A tall window on the right throws the morning beam across the cabinet onto the floor and the desk (dust in the beam).
+- Foreground: the desk edge with an open drawer, specimen cards fanned, and the brass key on a ribbon.
+- Figures: Audrey in front of the window (300 px tall, holding the brass magnifier up to her eye so the lens enlarges one eye, glad pose); Mia at the cabinet's left (270 px); Wick on the cornice's right end (130 px) looking out of the scene.
+- Controls: bottom 22 percent on the desk. With a save: **CONTINUE** (260 by 96 plaque, oxblood with brass rim, an engraved open drawer and, below the label, the place she was in, 18 px: "Drawer 2, Close Looks"), **NEW GAME** (200 by 84), **SORTING TABLE** (200 by 84). With no save: **BEGIN** (260 by 96) and SORTING TABLE. Home (72) top left; **GROWN-UPS** (72 disc with a brass key-hole glyph, label plate) top right.
+- Portrait: cabinet and plate in the upper 55 percent (the plate on two lines), window as a narrow tall window at the left edge, Audrey (330 px) centre lower, Mia and Wick at her sides, buttons stacked: CONTINUE full width (min 300 by 96), the other two in a row below (each 160 by 84, min).
+- Phone: plate on two lines, Audrey 240 px, buttons 300 by 84 stacked, Grown-ups and Home as 64 px discs.
+
+**Opening beats** (4 scenes, each plays its lines in the caption plate; each is a distinct picture):
+
+| beat | Landscape | Portrait |
+|---|---|---|
+| street (dawn) | the new museum's arched door in the right 60 percent, steps with three crates (one spilling cards), the old oak's branches over the roof, a rose-and-gold sky with a low sun at the left; Audrey (260 px) and Mia (240) at the foot of the steps; Wick's silhouette at an attic window | door in the upper 60 percent, oak across the top, crates and the girls at the bottom; same sun and sky |
+| hall (morning) | wide hall, drawers hanging open, cards scattered on a red runner, a beam from a high window; the girls at the left among the cards (both about 280 px); the desk with the letter at the right; Wick unseen | the beam on top, the girls bottom centre, the desk at the lower right |
+| letter | tight close-up: the letter on green leather, brass key, quill, an inkwell, a lamp's pool of light; the letter is drawn with the lines of the actual text appearing as handwriting (Goudy, sepia), each narrated line lighting the written line; Audrey's hand and cuff enter from the left | same close-up, the letter upright |
+| Wick wakes | the rafters at the top, a dusty beam; Wick opening one eye on a beam at the upper right (170 px); Audrey below at the left looking up (270 px), Mia beside her | Wick at the top centre, the girls at the bottom |
+
+**The Cabinet**
+
+```
+landscape                                              portrait
++------------------------------------------------+     +--------------------------+
+|(H)(B)                              Wick        |     |(H)(B)   garden window    |
+| +---------------------------+    +----------+  |     |  +--------------------+  |
+| | [1 red ] [2 yel ] [3 grn] |    | window:  |  |     |  | hedge pond logs    |  |
+| | [4 blue] [5 viol] [6 org] |    | garden,  |  |     |  | visitors alive     |  |
+| |  drawers, brass pulls,    |    | visitors |  |     |  +--------------------+  |
+| |  ribbon tabs, name plates |    +----------+  |     |  [1 red ][2 yel ]        |
+| +---------------------------+     sill, lamp   |     |  [3 grn ][4 blue]        |
+|  desk: [journal] [lamp]  Audrey 260  Mia 240   |     |  [5 viol][6 org ]        |
+|                       (sound)(voice)(together) |     |  desk: journal, lamp,    |
++------------------------------------------------+     |  Audrey 280, Mia 250     |
+                                                       |  (sound)(voice)(together)|
+                                                       +--------------------------+
+```
+
+- Drawer fronts are 200 by 124 px in landscape (portrait 220 by 120, phone 168 by 100): raised moulding, a brass drop handle, an enamelled ribbon tab (name and number cut into a brass plate under it, Goudy 16 px, two lines allowed). Ajar and open states described in 5.1.
+- Window: the garden at the chapter's cumulative time of day (it follows her furthest chapter: morning to night). It shows the rose bush, hedge, leaf pile, log pile, pond and honeysuckle as the places visitors went; returned visitors are alive there.
+- Desk: green leather top with brass edge, the Field Journal (a cloth book, 100 px), the brass lamp, the toggles (72 px each, labels SOUND, VOICE, TOGETHER).
+- Atmosphere: the light of the furthest chapter reached (beam, rain, or lamp), dust motes always.
+
+**Chapter intro scenes** (the five rooms; also the backdrops of the drawer scene and the room strips in the puzzle scene). Each is a different place: composition for landscape; portrait recomposes vertically keeping the same elements.
+
+| Drawer | Landscape | Portrait |
+|---|---|---|
+| 1 Entrance Hall | polished floor in perspective, oxblood damask, a grandfather clock at the left, a fanlight over the door at the right with the morning beam, umbrella stand, the girls (270 px) at the centre, Wick on the clock top | the door and fanlight at the top, clock beside, the girls at the bottom |
+| 2 Long Gallery | very long gallery in one-point perspective, bottle-green walls, tall windows on the right with rain, plaster casts of animals on pedestals along the left, wet footprints leading in, the girls at the left foreground (280 px), Wick on a pedestal | the perspective runs up the screen, windows at the right edge, the girls bottom left |
+| 3 Glasshouse Annex | iron-and-glass lean-to, amber light, fallen leaves on tiles, potted plants, a bench, pressed leaves on a table, the girls at the left (270 px), Wick on an iron rib | glass roof on top, the girls at the bottom, leaves falling across the frame |
+| 4 Nursery | a snug room: a rocking horse, shelves of birds' nests and eggs under glass domes, a brass lamp on a table pooling gold, a window with blossom and blue evening, the girls at the right (270 px), Wick on a shelf | the window on top, the lamp table and the girls below |
+| 5 Great Hall | a tall hall with a skylight and the moon, long curtains, lamps lit, the cabinet's last drawer at the centre shut and glowing at its edges, the girls at the left (270 px), Wick wide awake on the cabinet top | the skylight and moon on top, the drawer centre, the girls at the bottom |
+
+**Drawer scene** (the resting scene)
+
+```
+landscape                                         portrait
++---------------------------------------------+   +---------------------------+
+|(H)(B)       [ DRAWER OF LITTLE ONES ]       |   |(H)(B)  [ DRAWER NAME ]    |
+|  room strip: window, weather            Wick |   |  room strip               |
+| +-----------------------------+ +---------+ |   | +----------------------+  |
+| |  sheet  sheet  sheet        | |  jar    | |   | |  sheet   sheet       |  |
+| |  sheet                      | | visitor | |   | |  sheet   sheet       |  |
+| +-----------------------------+ +---------+ |   | |        jar           |  |
+| Audrey 220  (STAY)(NEXT DRAWER)(TABLE) Mia  |   | +----------------------+  |
++---------------------------------------------+   | Audrey (STAY)(NEXT)(TABLE)|
+                                                  +---------------------------+
+```
+
+- The drawer interior from above with felt in the chapter's light. Sheets 150 by 190 px (phone 120 by 150), the jar a glass dish 180 px. When she has just finished the drawer, warm light rises from the felt and Wick fluffs.
+- The three buttons are the same 84 px size and the same enamel, labelled STAY (eye), NEXT DRAWER (arrow), TABLE (a baize square). On the phone the labels are STAY, NEXT, TABLE.
+
+**Puzzle scene.** Anatomy and card sizes are in 3.1. The room strip (top 96 px) and the figures' band (bottom 170 px landscape, 220 portrait, 150 phone) are the **chapter's room** (above), not plain panels: the strip is wall and window with the chapter's weather; the band is the floor and furniture behind the drawer's front lip with the figures standing in it. The drawer is lit by the chapter's light: a pool across the felt from the side where the light is, a faint coloured reflection in the brass, and the ribbon colour on the rim.
+
+**Stage bench** (change-2). A brass-edged tray sliding over the top 38 percent of the drawer: three numbered nests (each 1.15 times a card), arrows between, the three cards sitting below them to be dragged up. Portrait: the tray runs across the top, nests of 110 px; phone 84 px.
+
+**The Return** (five scenes, one per drawer: the chapter's room and its three homes)
+
+```
+landscape                                                portrait
++------------------------------------------------+       +--------------------------+
+|(H)(B)         PROMPT PLATE                      |       |(H)(B)  PROMPT PLATE      |
+| +----------+   +----------+   +----------+      |       | +------+ +------+ +------+|
+| |  home 1  |   |  home 2  |   |  home 3  |      |       | |home 1| |home 2| |home 3||
+| |  vignette|   |  vignette|   |  vignette|      |       | | 230  | |      | |      ||
+| |  label   |   |  label   |   |  label   |      |       | +------+ +------+ +------+|
+| +----------+   +----------+   +----------+      |       |  Wick                    |
+|  Audrey kneeling 280   [leaf + visitor]   Wick  |       |  Audrey 300 [leaf+visitor]|
++------------------------------------------------+       +--------------------------+
+```
+
+- Each home is a lit **vignette** (a framed window onto the habitat), 300 by 330 in landscape, 230 by 300 portrait, 114 by 180 on the phone (labels two lines, 15 px). Contents: rose bush with aphids and a pink bloom; pond with a lily pad and ripples; stone path with a crack; leaf pile under a hedge; road with a kerb and a car's wheel track; sunny paving slab; log pile with fungus; bare path; the pond again; pond's edge with reeds; sandy path; a tree top; honeysuckle in the dusk with a pale flower; a bright lamp on a wall with its halo; a sunny stone. The right home is always the warmest and most inviting in colour, not by a sign, so a careful look chooses well.
+- Audrey kneels at the lower left with the leaf in her cupped hands (carrying pose), 280 px tall landscape. The visitor sits on the leaf (see 6.7). The chapter's light and weather fall on the whole scene (rain in chapter 2, dusk in chapter 5).
+
+**Field Journal**
+
+- Landscape: the open book 900 by 620 centred on the desk top (green leather, lamp at the right edge), two cream pages (the only cream in the game besides cards) with a ruled hand and a fold shadow down the gutter; left page specimens in a 4 by 3 grid of small cards-without-borders (each 120 px), right page the visitor and its line; ribbon bookmark hanging from the top. Arrows PREV/NEXT (84) at the lower corners, a drawer tab row (six small ribbon tabs, 72 px) along the top edge.
+- Portrait: one page 680 by 900; the drawer tabs on the right edge.
+- Phone: one page full width, 3 by 4 specimens at 96 px, tabs as a row of six 64 px discs at the bottom.
+
+**Sorting Table**
+
+```
+landscape                                              portrait
++--------------------------------------------------+   +---------------------------+
+|(H)(B) [ THE SORTING TABLE ]   my drawers: [][][] |   |(H)(B) [TABLE]  my drawers  |
+| +--------------------------------+  (CLEAR)      |   | +----------------------+  |
+| | pair  pair  pair               |  (TOGETHER)   |   | | pair   pair   pair   |  |
+| | pair  pair  pair   (baize)     |  (SAVE)       |   | | pair   pair   pair   |  |
+| +--------------------------------+  (PLAY)       |   | +----------------------+  |
+| tabs 1..5  < [ s1 ][ s2 ][ s3 ][ s4 ][ s5 ][ s6 ] >|   | (CLEAR)(SAVE)(PLAY)(TOG) |
+| Audrey 200                          Wick           |   | tabs < [s1][s2][s3] >     |
++--------------------------------------------------+   +---------------------------+
+```
+
+The table is a green baize top in a mahogany frame with six pair spots (two recesses with a thread groove between). The shelf is a mahogany rack at the bottom with a tilt of 4 degrees, six cards at a time, ribbon tabs at the left. The save panel (stamps and ribbons) slides up over the shelf when SAVE is pressed: eight stamps (72 px each) and six ribbon discs (64 px).
+
+**Solved-sheet viewer, Grown-ups note, New game, Ending, Pause**
+
+- **Viewer**: the sheet lifts to 1.6x over a dimmed (not blurred) room; her mounted pairs; buttons PLAY AGAIN (84) and CLOSE (72).
+- **Grown-ups note**: opened from the key-hole disc. A letter on green leather lit by a lamp, Andika 22 px, four short headed paragraphs (what it teaches; a question to talk about; one thing to do away from the screen; credits and the voice line), a CLOSE disc. Scrolls inside the note if the phone is too short (the only scroll area in the game; the page itself never scrolls).
+- **New game confirm**: Audrey holds up two small pictures: a cabinet with full open drawers (left) and one with empty shut drawers (right); two large plaques: **KEEP PLAYING** (brass, the left picture) and **BEGIN AGAIN** (oxblood, the right picture). The narrator says `newGame` once. Neither button is red; both are the same size. Begin again keeps her own drawers (5.6).
+- **Ending**: described in 2.6; the Great Hall at night with the five visitors outdoors; the note on the desk; the new plate "Audrey's Drawer".
+- **Pause**: the same Rest scene with the lamp dimmed to 55 percent and Wick's eyes half closed; a moon disc button (REST, 72) goes to the title with the lamp low.
