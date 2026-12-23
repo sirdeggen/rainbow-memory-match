@@ -122,12 +122,22 @@ export function mount(ctx, args = {}) {
     });
   }
   function loadMine(m) { ctx.sound.play('drawer'); push(); slots = Array.from({ length: 6 }, (_, i) => (m.pairs[i] ? m.pairs[i].slice() : [null, null])); persist(); render(); cap.say({ who: 'narrator', text: text('tablePlay') }, { speak: false }); }
-  function removeMine(id) { ctx.update((s) => { s.mine = s.mine.filter((x) => x.id !== id); }); ctx.sound.play('unpin'); drawMine(); render(); }
+  let putBack = null;
+  function removeMine(id) {
+    const at = ctx.save.mine.findIndex((x) => x.id === id); const gone = ctx.save.mine[at];
+    if (!gone) return;
+    ctx.update((s) => { s.mine = s.mine.filter((x) => x.id !== id); }); ctx.sound.play('unpin'); drawMine(); render();
+    // a drawer is never lost by a slip: PUT BACK stays for a while
+    clearTimeout(putBack?.t); putBack?.el.remove();
+    const b = disc({ name: 'putback', glyph: 'undo', label: 'PUT BACK', size: phone ? 64 : 72, onPress: () => { clearTimeout(putBack.t); b.remove(); putBack = null; ctx.update((s) => { s.mine.splice(Math.min(at, s.mine.length), 0, gone); }); ctx.sound.play('land'); drawMine(); } });
+    placeBox(b, phone ? 8 : land ? 230 : 340, C.safeT + 8 + 90); b.style.zIndex = '15'; el.appendChild(b);
+    putBack = { el: b, t: setTimeout(() => { b.remove(); putBack = null; }, 8000) };
+  }
 
   // ----------------------------------------------------------------- the shelf
   const shelfY = tableY + tableH + shelfGap;
   const shelf = h('div', 'shelf'); placeBox(shelf, C.side, shelfY, vp.w - 2 * C.side, shelfH); el.appendChild(shelf);
-  const scw = phone ? 54 : land ? 96 : 92;
+  const scw = Math.min(phone ? 54 : land ? 96 : 92, Math.floor((shelfH - 70) / 1.25));
   const per = Math.max(3, Math.min(6, Math.floor(((vp.w - 2 * C.side - 180) + 10) / (scw + 10)))); const sch = Math.round(scw * 1.25);
   const tabsEl = h('div', 'shelf-tabs'); shelf.appendChild(tabsEl);
   CHAPTERS.forEach((c, i) => {
@@ -195,7 +205,7 @@ export function mount(ctx, args = {}) {
   }
   function tapSpec(info) {
     ctx.sound.play('tick'); ctx.speech.cancel(); ctx.speech.label(sp(info.key).label);
-    if (info.from) { removeAt(info.from[0], info.from[1]); return; }
+    if (info.from) { if (selected) { place(selected, info.from[0], info.from[1], null); return; } removeAt(info.from[0], info.from[1]); return; }
     selected = selected === info.key ? null : info.key; markSel();
   }
   function markSel() { for (const [k, n] of specEls) n.classList.toggle('sel', k === selected); recesses.forEach((r) => r.el.classList.toggle('want', !!selected && !slots[r.i][r.j])); }
@@ -221,7 +231,7 @@ export function mount(ctx, args = {}) {
   const cap = makeCaption(ctx, el, { left: C.side + (phone ? 0 : 150), right: C.side + (phone ? 0 : 150), bottom: C.safeB + 6, minH: capH });
   cap.el.style.zIndex = '12'; cap.el.classList.add('slim');
   if (!phone) {
-    figure(el, 'audrey', { pose: 'idle', height: 150, crop: true, x: C.side - 6, bottom: C.safeB + 2, z: 1 });
+    figure(el, 'audrey', { pose: 'idle', height: 128, crop: true, x: C.side - 6, bottom: C.safeB + 2, z: 6 });
     figure(el, 'wick', { pose: 'idle', height: 100, x: vp.w - C.side - 100, bottom: C.safeB + 6, z: 1 });
   }
   function render(judge = false, pairIdx = -1) {
