@@ -31,7 +31,8 @@ export function threadSvg(t) {
   const col = t.taut ? t.color : '#8A7A66';
   const sh = threadPath({ x: t.a.x + 2, y: t.a.y + 5 }, { x: t.b.x + 2, y: t.b.y + 5 }, sag);
   let s = `<path d="${sh}" fill="none" stroke="rgba(0,0,0,.45)" stroke-width="3.4" stroke-linecap="round" style="filter:blur(2px)"/>`;
-  s += `<path d="${d}" fill="none" stroke="${col}" stroke-width="2.2" stroke-linecap="round"/>`;
+  s += `<path d="${d}" fill="none" stroke="rgba(18,8,4,.6)" stroke-width="6.4" stroke-linecap="round"/>`;
+  s += `<path d="${d}" fill="none" stroke="${col}" stroke-width="3" stroke-linecap="round"/>`;
   if (t.taut) s += `<path d="${threadPath({ x: t.a.x, y: t.a.y - 0.8 }, { x: t.b.x, y: t.b.y - 0.8 }, sag)}" fill="none" stroke="#FFF2B0" stroke-width=".7" stroke-linecap="round" opacity=".8"/>`;
   if (t.beads) {
     t.beads.forEach((filled, i) => {

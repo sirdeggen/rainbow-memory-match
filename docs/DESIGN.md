@@ -1345,7 +1345,7 @@ This block is the source of truth. Copy it verbatim to `src/games/rainbow-memory
    "d": 7,
    "mode": "open",
    "idea": "Each card fits two neighbours. Pick one, and the rest follows.",
-   "instr": "Each card has two links in the ring. Pair them all.",
+   "instr": "Each card fits two others. Pair them all.",
    "cards": [
     {"id":"hawthorn","art":"hawthorn","face":"picture","label":"Hawthorn"},
     {"id":"haw","art":"haw","face":"picture","label":"Haw"},
@@ -1524,7 +1524,7 @@ This block is the source of truth. Copy it verbatim to `src/games/rainbow-memory
    "d": 9,
    "mode": "open",
    "idea": "One pair looks right but leaves a card alone. Take it apart and try again.",
-   "instr": "Use the ring's links to pair every card.",
+   "instr": "Each card fits two others. Pair every card.",
    "cards": [
     {"id":"pondweed","art":"pondweed","face":"picture","label":"Pondweed"},
     {"id":"tadpole","art":"tadpole","face":"picture","label":"Tadpole"},
@@ -1558,7 +1558,7 @@ This block is the source of truth. Copy it verbatim to `src/games/rainbow-memory
    "d": 10,
    "mode": "open",
    "idea": "Two rings, two bridges. Some pairs only work together.",
-   "instr": "Two rings and two bridges. Use the links to pair every card.",
+   "instr": "Two rings and two bridges. Pair every card.",
    "cards": [
     {"id":"hawthorn","art":"hawthorn","face":"picture","label":"Hawthorn"},
     {"id":"haw","art":"haw","face":"picture","label":"Haw"},

@@ -12,9 +12,12 @@ import { makeBoard } from '../logic/pairs.js';
 import { createTile, flick, stepTile, isSettled, snapTile } from '../flip.js';
 import { cardFace, cardBack } from '../art/cards.js';
 import { createThread, stepThread, threadSvg, SAG_SLACK } from '../art/thread.js';
+
 import { bindCards } from '../input/cards.js';
 import { bindPress } from '../../../press.js';
 import { createAtmosphere } from '../art/atmosphere.js';
+// each mounted pair has its own silk, so two threads that meet never read as one mistake
+const THREAD_COLORS = [(r) => r, () => '#F1E6C6', () => '#D9782B', () => '#2F7A8A', () => '#B05A9A'];
 
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -132,6 +135,13 @@ export function mount(ctx, args = {}) {
     face.width = backCanvas.width; face.height = backCanvas.height; back.width = backCanvas.width; back.height = backCanvas.height;
     back.getContext('2d').drawImage(backCanvas, 0, 0);
     inner.append(back, face, h('i', 'corner c1'), h('i', 'corner c2'), h('i', 'corner c3'), h('i', 'corner c4'), h('b', 'tab'), h('u', 'glint'));
+    if (puzzle.ring) {
+      // one brass pin for every card this one fits: a ring card shows its two ways, a bridge card three
+      const deg = expandSets(puzzle).filter((x) => x.cards.length === 2 && x.cards.includes(c.id)).length;
+      const pins = h('span', 'pins', { 'aria-hidden': 'true' }); pins.style.setProperty('--n', String(deg));
+      for (let i = 0; i < deg; i += 1) pins.appendChild(h('i'));
+      inner.appendChild(pins);
+    }
     d.appendChild(inner);
     cardsEl.appendChild(d);
     els.set(c.id, { d, inner, face, back });
@@ -254,16 +264,16 @@ export function mount(ctx, args = {}) {
   function syncThreads() {
     const st = S();
     const want = new Map();
-    for (const g of st.groups) {
+    st.groups.forEach((g, gi) => {
       const full = g.done || (st.bench && g.cards.length >= 3);
       const sets = expandSets(puzzle);
       const size = Math.min(...sets.filter((x) => g.cards.every((c) => x.cards.includes(c))).map((x) => x.cards.length));
       for (let i = 0; i + 1 < g.cards.length; i += 1) {
         const ids = [g.cards[i], g.cards[i + 1]];
         const beads = !full && size > g.cards.length ? Array.from({ length: size }, (_, j) => j < g.cards.length) : null;
-        want.set(`${ids[0]}|${ids[1]}`, { ids, taut: true, beads: beads && i === g.cards.length - 2 ? beads : null });
+        want.set(`${ids[0]}|${ids[1]}`, { ids, taut: true, ci: gi, beads: beads && i === g.cards.length - 2 ? beads : null });
       }
-    }
+    });
     if (st.loose.length === 2) want.set(`${st.loose[0]}|${st.loose[1]}`, { ids: st.loose.slice(), taut: false });
     for (const [key, th] of threads) if (!want.has(key) && !th.fading) { th.fading = true; th.target = SAG_SLACK; th.taut = false; th.life = 1; }
     for (const [key, w] of want) {
@@ -274,7 +284,7 @@ export function mount(ctx, args = {}) {
         if (!w.taut) th.sway = 1;
         threads.set(key, th);
       }
-      th.taut = w.taut; th.target = w.taut ? 4 : SAG_SLACK; th.beads = w.beads; th.color = ribbon;
+      th.taut = w.taut; th.target = w.taut ? 4 : SAG_SLACK; th.beads = w.beads; th.color = w.ci === undefined ? ribbon : THREAD_COLORS[w.ci % THREAD_COLORS.length](ribbon);
     }
     kick();
   }
@@ -294,6 +304,7 @@ export function mount(ctx, args = {}) {
       e.d.classList.toggle('lifted', state === 'up' && st.phase !== 'survey');
       e.d.classList.toggle('inbench', !!st.bench && st.bench.cards.includes(id));
       e.d.dataset.state = state; e.d.dataset.group = grp;
+      if (puzzle.ring) { const used = st.groups.some((g) => g.cards.includes(id) && g.cards.length > 1); e.d.querySelectorAll('.pins i').forEach((p, pi) => p.classList.toggle('lit', used && pi === 0)); }
       const label = (up && (st.phase === 'survey' || state !== 'down' || puzzle.mode === 'open')) ? `${cardById[id].label}, face up` : 'face down';
       e.d.setAttribute('aria-label', `Card ${R.slots.findIndex((s) => s.id === id) + 1}, ${label}`);
     }

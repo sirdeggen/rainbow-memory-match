@@ -355,3 +355,8 @@ body.page-hidden *, body.page-hidden *::before, body.page-hidden *::after { anim
 .note.two { column-fill: balance; } .note.two h3 { break-after: avoid; } .note.two div, .note.two p { break-inside: avoid; }
 .note.two h2 { column-span: all; } .note.two h3:first-of-type { margin-top: 4px; }
 .note .fade { position: sticky; display: block; column-span: all; bottom: -22px; height: 34px; margin: 0 -28px -22px; pointer-events: none; background: linear-gradient(rgba(232,218,182,0), #E8DAB6 85%); }
+
+.card .pins { position: absolute; left: 0; right: 0; bottom: 4%; display: none; justify-content: center; gap: 12%; z-index: 3; pointer-events: none; }
+.card.lifted .pins, .card.mounted .pins, .card[data-state="up"] .pins { display: flex; }
+.card .pins i { display: block; width: 11%; aspect-ratio: 1; border-radius: 50%; background: #3a2410; box-shadow: inset 0 1px 2px #000, 0 0 0 1.5px #B8903A; }
+.card .pins i.lit { background: radial-gradient(circle at 35% 30%, #FFF1B4, #E2BF63 60%, #7D5C1F); box-shadow: 0 0 6px 2px rgba(255,235,150,.8), 0 0 0 1.5px #4A3210; }
