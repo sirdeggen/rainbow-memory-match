@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#E6D5B8"/>
-  <circle cx="46" cy="18" r="7" fill="#D4A857"/>
-  <ellipse cx="32" cy="50" rx="24" ry="10" fill="#9DB08F"/>
-  <rect x="20" y="34" width="24" height="18" fill="#F5EFE4"/>
-  <polygon points="16,36 32,20 48,36" fill="#C9A77C"/>
-  <rect x="29" y="42" width="6" height="10" fill="#5E4632"/>
+  <defs><radialGradient id="b" cx=".35" cy=".28" r=".9"><stop offset="0" stop-color="#FFF1B4"/><stop offset=".25" stop-color="#E2BF63"/><stop offset=".6" stop-color="#B8903A"/><stop offset="1" stop-color="#5B3F12"/></radialGradient></defs>
+  <rect width="64" height="64" rx="14" fill="#6E1520"/>
+  <circle cx="28" cy="28" r="17" fill="#F1E6C6" stroke="url(#b)" stroke-width="5"/>
+  <ellipse cx="28" cy="29" rx="9" ry="7.500" fill="#C73A3F" stroke="#241F2B" stroke-width="1.400"/>
+  <circle cx="24" cy="26" r="1.800" fill="#241F2B"/><circle cx="32" cy="25" r="1.800" fill="#241F2B"/><circle cx="28" cy="33" r="1.800" fill="#241F2B"/><circle cx="35" cy="30" r="3" fill="#241F2B"/>
+  <path d="M41 41L54 54" stroke="#4A3210" stroke-width="7" stroke-linecap="round"/><path d="M41 41L54 54" stroke="url(#b)" stroke-width="4.200" stroke-linecap="round"/>
 </svg>

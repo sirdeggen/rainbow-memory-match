@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <pattern id="dm" width="64" height="80" patternUnits="userSpaceOnUse"><g fill="none" stroke="#8F2230" stroke-width="3" opacity=".35"><path d="M32 8Q22 24 32 36Q42 24 32 8zM32 36v12M18 34q-10 6 -4 16M46 34q10 6 4 16"/></g></pattern>
+    <radialGradient id="br" cx=".35" cy=".28" r=".9"><stop offset="0" stop-color="#FFF1B4"/><stop offset=".22" stop-color="#E2BF63"/><stop offset=".55" stop-color="#B8903A"/><stop offset="1" stop-color="#5B3F12"/></radialGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="#6E1520"/>
+  <rect width="1024" height="1024" fill="url(#dm)"/>
+  <circle cx="440" cy="430" r="290" fill="#F1E6C6"/>
+  <g transform="translate(440 430)">
+    <ellipse cx="0" cy="20" rx="170" ry="135" fill="#C73A3F" stroke="#241F2B" stroke-width="12"/>
+    <path d="M-160 10Q0 -30 160 10" stroke="#241F2B" stroke-width="10" fill="none"/>
+    <g fill="#241F2B"><circle cx="-70" cy="-30" r="26"/><circle cx="50" cy="-50" r="28"/><circle cx="105" cy="10" r="24"/><circle cx="-100" cy="60" r="26"/><circle cx="10" cy="40" r="30"/><circle cx="85" cy="85" r="22"/><circle cx="-25" cy="105" r="18"/></g>
+    <path d="M110 -50Q190 -80 210 -20Q200 40 150 50Q110 20 110 -50z" fill="#241F2B"/><ellipse cx="170" cy="-40" rx="22" ry="30" fill="#F1E6C6"/>
+    <path d="M-120 -80L-190 -140M120 -70L150 -140" stroke="#241F2B" stroke-width="0"/>
+  </g>
+  <circle cx="440" cy="430" r="290" fill="none" stroke="url(#br)" stroke-width="72"/>
+  <circle cx="440" cy="430" r="326" fill="none" stroke="#4A3210" stroke-width="8"/>
+  <path d="M650 640L880 870" stroke="#4A3210" stroke-width="96" stroke-linecap="round"/>
+  <path d="M650 640L880 870" stroke="url(#br)" stroke-width="64" stroke-linecap="round"/>
+  <g transform="translate(0 904)">
+    <rect x="130" y="0" width="764" height="70" rx="12" fill="#4A2012" stroke="#E2BF63" stroke-width="8"/>
+    <rect x="160" y="14" width="112" height="42" fill="#B8323F"/><rect x="278" y="14" width="112" height="42" fill="#D9A92E"/><rect x="396" y="14" width="112" height="42" fill="#4F8A4A"/><rect x="514" y="14" width="112" height="42" fill="#3A68A8"/><rect x="632" y="14" width="112" height="42" fill="#7A4F9A"/><rect x="750" y="14" width="112" height="42" fill="#D9782B"/>
+  </g>
+</svg>

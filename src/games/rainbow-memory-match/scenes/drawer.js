@@ -29,7 +29,7 @@ export function mount(ctx, args = {}) {
   let interior = null; let sheets = []; let jarEl = null; let viewer = null; let caption = null; let introReader = null; let nextBtn = null;
   const sbtn = phone ? 64 : 84;
 
-  const sheetW = phone ? 120 : 150; const sheetH = phone ? 150 : 190;
+  let sheetW = phone ? 120 : 150; let sheetH = phone ? 150 : 190;
 
   function plateTitle() {
     if (phone) return;
@@ -83,6 +83,7 @@ export function mount(ctx, args = {}) {
     const pad = 36;
     // jar on the right (landscape) or below (portrait, phone)
     const jarS = phone ? 130 : land ? 200 : 180;
+    if (!phone) { const avail = land ? I.h - 2 * pad - 20 : (I.h - 2 * pad - jarS - 30) / 2; sheetH = Math.round(Math.min(land ? 300 : 260, avail)); sheetW = Math.round(sheetH * 0.79); }
     const sheetsArea = land ? { x: I.x + pad, y: I.y + pad, w: I.w - 2 * pad - jarS - 20, h: I.h - 2 * pad } : { x: I.x + pad, y: I.y + pad, w: I.w - 2 * pad, h: I.h - 2 * pad - jarS - 10 };
     const n = puzzles.length;
     const cols = land ? n : 2; const rows = Math.ceil(n / cols);
@@ -122,7 +123,7 @@ export function mount(ctx, args = {}) {
     el.appendChild(jarEl);
 
     // figures and Wick
-    const ah = land ? 230 : phone ? 150 : 230;
+    const ah = land ? 290 : phone ? 150 : 240;
     figure(el, 'audrey', { pose: done.length === puzzles.length ? 'glad' : 'idle', height: ah, crop: !land, x: land ? 8 : 6, bottom: safeB + 4, z: 4 });
     if (ctx.save.together) figure(el, 'mia', { pose: 'idle', height: ah * 0.95, crop: !land, x: vp.w - ah * (land ? 0.6 : 0.9), bottom: safeB + 4, z: 4 });
     const complete = done.length === puzzles.length && !!returned;

@@ -40,8 +40,8 @@ export function mount(ctx, args = {}) {
 
   // ----------------------------------------------------------------- geometry
   const cols = land ? 3 : 2; const rows = land ? 2 : 3;
-  const sideR = land ? 150 : 0;
-  const tableX = C.side; const tableY = C.safeT + (phone ? 100 : 118);
+  const sideR = 0;
+  const tableX = C.side; const tableY = C.safeT + (phone ? 100 : land ? 124 : 118);
   const shelfH = phone ? 120 : land ? 168 : 190;
   const capH = phone ? 100 : 96;
   const ctrlH = land ? 0 : phone ? 90 : 104;
@@ -85,8 +85,9 @@ export function mount(ctx, args = {}) {
   const ctrl = [undoB, clearB, togB, saveB, playB];
   const wOf = (b) => (b === togB ? 102 : Math.max(parseInt(b.style.getPropertyValue('--d'), 10), 72));
   if (land) {
-    let y = tableY - 6; const x0 = vp.w - C.side - sideR + 8;
-    for (const b of ctrl) { placeBox(b, x0 + (130 - wOf(b)) / 2, y); el.appendChild(b); y += (b === undoB || b === clearB ? 104 : 120); }
+    const total = ctrl.reduce((a, b) => a + wOf(b), 0) + 4 * 14;
+    let x = vp.w - C.side - total;
+    for (const b of ctrl) { placeBox(b, x + (wOf(b) - parseInt(b.style.getPropertyValue('--d'), 10)) / 2, C.safeT + 4); el.appendChild(b); x += wOf(b) + 14; }
   } else {
     const y = vp.h - C.safeB - capH - shelfGap - ctrlH + 4;
     const total = ctrl.reduce((a, b) => a + wOf(b), 0);
@@ -98,8 +99,9 @@ export function mount(ctx, args = {}) {
 
   // my drawers: small fronts up in the top row
   const minePanel = h('div', 'mine-row'); el.appendChild(minePanel);
-  const mx = phone ? 150 : land ? 360 : 340;
-  placeBox(minePanel, mx, C.safeT + 8, vp.w - C.side - mx, 84);
+  const mx = phone ? 150 : land ? 230 : 340;
+  placeBox(minePanel, mx, C.safeT + 8, land ? 280 : vp.w - C.side - mx, 84);
+  if (land) minePanel.style.justifyContent = 'flex-start';
   function drawMine() {
     minePanel.replaceChildren();
     ctx.save.mine.forEach((m) => {

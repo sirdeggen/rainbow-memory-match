@@ -81,10 +81,10 @@ export function mount(ctx) {
   // the desk
   const desk = h('div', 'desk-front'); desk.style.top = `${L.deskY - 10}px`; el.appendChild(desk);
   const crop = true;
-  const ah = phone ? 190 : land ? 270 : 280;
-  const ax = land ? vp.w * 0.3 : phone ? 8 : vp.w * 0.06;
+  const ah = phone ? 190 : land ? 215 : 280;
+  const ax = land ? L.cab.x + L.cab.w + 40 : phone ? 8 : vp.w * 0.06;
   figure(el, 'audrey', { pose: 'idle', height: ah, crop, x: ax, y: L.deskY + 22 - ah * 0.95, z: 4 });
-  figure(el, 'mia', { pose: 'idle', height: ah * 0.95, crop, x: ax + ah * 0.8, y: L.deskY + 22 - ah * 0.9, z: 4 });
+  figure(el, 'mia', { pose: 'idle', height: ah * 0.95, crop, x: ax + ah * (land ? 0.7 : 0.8), y: L.deskY + 22 - ah * 0.9, z: 4 });
   const size = phone ? 64 : 72;
   const dy = L.deskY + (phone ? 24 : 34);
   const journal = h('button', 'journal-btn', { type: 'button', 'data-btn': 'journal', 'aria-label': 'Field journal' });

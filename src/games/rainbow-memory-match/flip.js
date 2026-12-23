@@ -1,6 +1,5 @@
-// A wooden tile's turn: it is a plate with inertia, lifted off the table,
-// then set down. Gravity and a soft bounce live here because a card hinge
-// spins out of the screen, which a top-down physics world does not do.
+// A specimen card's turn: a plate with inertia, lifted off the felt, then set down. Gravity and a soft bounce
+// live here because a card hinge spins out of the screen, which a top-down physics world does not do.
 // Frames are capped so a hitch cannot fling the tile.
 
 import { clampFrame } from '../../kit/motion.js';
@@ -8,8 +7,8 @@ import { clampFrame } from '../../kit/motion.js';
 /** px/s^2. Strong enough to land, gentle enough to see. */
 export const TILE_GRAVITY = 2600;
 
-const SPRING = 148;
-const DAMP = 13.2;
+const SPRING = 120;
+const DAMP = 12;
 const TILT_SPRING = 64;
 const TILT_DAMP = 8.5;
 const REST = 0.24;

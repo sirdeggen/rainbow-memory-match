@@ -11,6 +11,7 @@
     "icons": "node scripts/make-icons.mjs"
   },
   "devDependencies": {
+    "sharp": "^0.35.6",
     "vite": "^6.3.5"
   }
 }
