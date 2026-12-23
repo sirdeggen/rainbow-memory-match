@@ -1,0 +1,121 @@
+// A specimen plate: cream paper, a watercolour wash slightly out of register with the ink, hatching in the
+// shade, and a line that is never quite smooth. Each plate is one self-contained SVG string (it is turned into
+// an image, so it cannot use the page's fonts or defs). docs/DESIGN.md 6.3.
+import { INK } from './svg.js';
+
+const DEFS = (p) => `<defs>
+ <filter id="${p}wash" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB">
+  <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="3" seed="4" result="n"/>
+  <feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G" result="bleed"/>
+  <feGaussianBlur in="bleed" stdDeviation="0.5" result="soft"/>
+  <feMorphology in="soft" operator="erode" radius="1.4" result="core"/>
+  <feGaussianBlur in="core" stdDeviation="2" result="coreBlur"/>
+  <feComposite in="soft" in2="coreBlur" operator="arithmetic" k1="0" k2="1.1" k3="-0.5" k4="0" result="pool"/>
+  <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="9" result="g"/>
+  <feColorMatrix in="g" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.6 1.55" result="gm"/>
+  <feComposite in="pool" in2="gm" operator="in"/>
+ </filter>
+ <filter id="${p}ink" x="-5%" y="-5%" width="110%" height="110%">
+  <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="2" seed="2" result="t"/>
+  <feDisplacementMap in="SourceGraphic" in2="t" scale="1.1" xChannelSelector="R" yChannelSelector="G"/>
+ </filter>
+ <filter id="${p}paper" x="0" y="0" width="100%" height="100%">
+  <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" seed="3" result="g"/>
+  <feColorMatrix in="g" type="matrix" values="0 0 0 0 0.35 0 0 0 0 0.25 0 0 0 0 0.12 0 0 0 0.55 -0.12"/>
+  <feComposite in2="SourceGraphic" operator="in"/>
+ </filter>
+ <filter id="${p}deckle"><feTurbulence type="fractalNoise" baseFrequency="0.4" numOctaves="2" seed="6" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="2.2"/></filter>
+ <pattern id="${p}hA" width="2.6" height="2.6" patternUnits="userSpaceOnUse" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="2.6" stroke="#2a2430" stroke-width="0.4"/></pattern>
+ <pattern id="${p}hB" width="2.6" height="2.6" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><line x1="0" y1="0" x2="0" y2="2.6" stroke="#2a2430" stroke-width="0.4"/></pattern>
+ <linearGradient id="${p}sg" x1="0.15" y1="0.1" x2="0.9" y2="0.95"><stop offset="0.3" stop-color="#000"/><stop offset="0.72" stop-color="#777"/><stop offset="1" stop-color="#fff"/></linearGradient>
+ <linearGradient id="${p}sg2" x1="0.15" y1="0.1" x2="0.9" y2="0.95"><stop offset="0.62" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient>
+ <mask id="${p}m1" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="125"><rect width="100" height="125" fill="url(#${p}sg)"/></mask>
+ <mask id="${p}m2" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="125"><rect width="100" height="125" fill="url(#${p}sg2)"/></mask>
+</defs>`;
+
+/** Collects the layers of one subject. */
+export class Plate {
+  constructor() {
+    this.washes = [];
+    this.clips = [];
+    this.inks = [];
+    this.over = [];
+    this.under = [];
+    this.top = [];
+    this.defs = [];
+    this.mirror = false;
+    this.xf = '';
+    this.n = 0;
+  }
+
+  /** Paint (patches, stripes, spots) kept inside the outline `d`. */
+  clipped(d, svg) {
+    this.n += 1;
+    this.defs.push(`<clipPath id="pk${this.n}"><path d="${d}"/></clipPath>`);
+    this.washes.push(`<g clip-path="url(#pk${this.n})">${svg}</g>`);
+    return this;
+  }
+
+  /** Ink kept inside the outline `d` (stripes, fur marks). */
+  inkClipped(d, svg) {
+    this.n += 1;
+    this.defs.push(`<clipPath id="pk${this.n}"><path d="${d}"/></clipPath>`);
+    this.inks.push(`<g clip-path="url(#pk${this.n})">${svg}</g>`);
+    return this;
+  }
+
+  /** A shape: washed with `fill`, hatched in its shade, drawn in ink. */
+  shape(d, fill, { hatch = true, ink = true, w = 0.9, op = 0.82 } = {}) {
+    if (fill) this.washes.push(`<path d="${d}" fill="${fill}" opacity="${op}"/>`);
+    if (hatch) this.clips.push(`<path d="${d}"/>`);
+    if (ink) this.inks.push(`<path d="${d}" fill="none" stroke="${INK}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`);
+    return this;
+  }
+
+  /** A colour detail inside the wash (patches, spots), clipped to nothing: it bleeds like paint. */
+  paint(svg) { this.washes.push(svg); return this; }
+
+  /** Plain ink lines (fur, veins, whiskers). */
+  line(d, w = 0.5, op = 0.9) {
+    this.inks.push(`<path d="${d}" fill="none" stroke="${INK}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" opacity="${op}"/>`);
+    return this;
+  }
+
+  /** Raw ink SVG (dots, filled marks). */
+  inkRaw(svg) { this.inks.push(svg); return this; }
+
+  /** Drawn on the paper before the wash (ground strokes, shadows). */
+  ground(svg) { this.under.push(svg); return this; }
+
+  /** Unfiltered, crisp details on top (catchlights, brass). */
+  crisp(svg) { this.top.push(svg); return this; }
+
+  svg(prefix = 'p') {
+    const c = `${prefix}c`;
+    const flip = ` transform="${this.xf} ${this.mirror ? 'matrix(-1 0 0 1 100 0)' : ''}"`;
+    return `<defs>${this.defs.join('')}<clipPath id="${c}"${flip}>${this.clips.join('')}</clipPath></defs>
+ <g${flip}>${this.under.join('')}<g transform="translate(1.3 .9)" filter="url(#${prefix}wash)">${this.washes.join('')}</g></g>
+ <g clip-path="url(#${c})"><rect width="100" height="125" fill="url(#${prefix}hA)" mask="url(#${prefix}m1)" opacity=".85"/><rect width="100" height="125" fill="url(#${prefix}hB)" mask="url(#${prefix}m2)" opacity=".8"/></g>
+ <g${flip}><g filter="url(#${prefix}ink)">${this.inks.join('')}</g>${this.top.join('')}</g>`;
+  }
+}
+
+/** The paper, border and foxing around a subject. `body` is the subject's SVG; null makes a blank card. */
+export function plateSvg(body, { seed = 1, size = 100 } = {}) {
+  const p = 'p';
+  const fox = (k) => {
+    const a = Math.sin(seed * 12.9898 + k * 78.233) * 43758.5453;
+    return a - Math.floor(a);
+  };
+  const spots = [0, 1, 2].map((k) => `<circle cx="${10 + fox(k) * 80}" cy="${14 + fox(k + 9) * 98}" r="${3 + fox(k + 3) * 6}" fill="#b9873c" opacity="${0.05 + fox(k + 5) * 0.05}"/>`).join('');
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size * 1.25}" viewBox="0 0 100 125">${DEFS(p)}
+ <g filter="url(#${p}deckle)"><rect x="1" y="1" width="98" height="123" rx="3.5" fill="#F1E6C6"/></g>
+ <rect x="1" y="1" width="98" height="123" rx="3.5" fill="#F1E6C6" filter="url(#${p}paper)"/>
+ <rect x="1.4" y="1.4" width="97.2" height="122.2" rx="3.3" fill="none" stroke="#bda878" stroke-width=".6"/>
+ ${spots}
+ <rect x="6" y="6" width="88" height="94" fill="none" stroke="${INK}" stroke-width=".4" opacity=".55"/>
+ <rect x="7.6" y="7.6" width="84.8" height="90.8" fill="none" stroke="${INK}" stroke-width=".15" opacity=".4"/>
+ <path d="M38 113 Q44 108 50 113 Q56 118 62 113 M30 113H37 M63 113H70" fill="none" stroke="${INK}" stroke-width=".45" opacity=".55" stroke-linecap="round"/>
+ ${body ? body.svg(p) : ''}
+</svg>`;
+}

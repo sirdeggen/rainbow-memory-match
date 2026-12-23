@@ -1,0 +1,181 @@
+// Audrey, Mia and Wick: live SVG rigs in the cabinet's engraved-and-tinted language (no filters, so they
+// stay light enough to animate). Poses are chosen by name; the idle loops are CSS (see game.css).
+import { spline, r2, INK, mix } from './svg.js';
+import { strip } from './specimen/body.js';
+import { CAST, SKIN } from '../../../cast.js';
+
+const HATCH = `<pattern id="hz" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="3" stroke="#2a2430" stroke-width=".55"/></pattern>
+<linearGradient id="hg" x1="0.2" y1="0.1" x2="0.95" y2="0.95"><stop offset=".35" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient>
+<mask id="hm" maskUnits="objectBoundingBox" x="-.1" y="-.1" width="1.2" height="1.2"><rect x="-200" y="-200" width="800" height="800" fill="url(#hg)"/></mask>`;
+
+const sh = (d, fill, { w = 1.3, hatch = true, op = 1, cls = '' } = {}) => `<path ${cls ? `class="${cls}" ` : ''}d="${d}" fill="${fill}" opacity="${op}" stroke="${INK}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>${hatch ? `<path d="${d}" fill="url(#hz)" opacity=".3" stroke="none"/>` : ''}`;
+const dot = (x, y, r, c = INK) => `<circle cx="${r2(x)}" cy="${r2(y)}" r="${r2(r)}" fill="${c}"/>`;
+
+const rad = (d) => (d * Math.PI) / 180;
+function arm(sx, sy, side, a1, a2, sleeve, cuff, { l1 = 30, l2 = 27 } = {}) {
+  const ex = sx + side * Math.sin(rad(a1)) * l1; const ey = sy + Math.cos(rad(a1)) * l1;
+  const hx = ex + side * Math.sin(rad(a1 + a2)) * l2; const hy = ey + Math.cos(rad(a1 + a2)) * l2;
+  const st = strip([[sx, sy], [ex, ey], [hx, hy]], [15, 13, 11.5], { round: true });
+  let out = sh(st.d, sleeve, { w: 1.2 });
+  const ang = Math.atan2(hy - ey, hx - ex);
+  const cx = hx - Math.cos(ang) * 1.5; const cy = hy - Math.sin(ang) * 1.5;
+  out += `<ellipse cx="${r2(cx)}" cy="${r2(cy)}" rx="6.6" ry="2.6" transform="rotate(${r2((ang * 180) / Math.PI + 90)} ${r2(cx)} ${r2(cy)})" fill="${cuff}" stroke="${INK}" stroke-width="1"/>`;
+  const hand = `<g><circle cx="${r2(hx + Math.cos(ang) * 5.2)}" cy="${r2(hy + Math.sin(ang) * 5.2)}" r="5.6" fill="${SKIN}" stroke="${INK}" stroke-width="1.1"/><path d="M${r2(hx + Math.cos(ang) * 6.5 - Math.sin(ang) * 3)} ${r2(hy + Math.sin(ang) * 6.5 + Math.cos(ang) * 3)}l${r2(Math.cos(ang) * 3)} ${r2(Math.sin(ang) * 3)}M${r2(hx + Math.cos(ang) * 7)} ${r2(hy + Math.sin(ang) * 7)}l${r2(Math.cos(ang) * 3)} ${r2(Math.sin(ang) * 3)}" stroke="${INK}" stroke-width=".7" fill="none" stroke-linecap="round"/></g>`;
+  return { svg: out + hand, hand: [hx + Math.cos(ang) * 5.2, hy + Math.sin(ang) * 5.2] };
+}
+
+const POSES = {
+  idle: { l: [9, 6], r: [9, 6], tilt: 0, eyes: 'open', mouth: 'smile' },
+  glad: { l: [135, 20], r: [148, 15], tilt: -4, eyes: 'arcs', mouth: 'open' },
+  thinking: { l: [24, -60], r: [14, 8], tilt: 8, eyes: 'up', mouth: 'o' },
+  carrying: { l: [24, -62], r: [24, -62], tilt: 0, eyes: 'down', mouth: 'smile' },
+  looking: { l: [9, 6], r: [50, 148], tilt: 0, eyes: 'open', mouth: 'o', glass: true },
+  pointing: { l: [9, 6], r: [82, -4], tilt: 5, eyes: 'open', mouth: 'open' },
+};
+
+function face(cx, cy, pose, skinless) {
+  void skinless;
+  const D = 62;
+  const ex = 0.19 * D; const ey = cy + 0.04 * D;
+  let eyes = '';
+  if (pose.eyes === 'arcs') {
+    eyes = [-1, 1].map((s) => `<path d="M${r2(cx + s * ex - 4.2)} ${r2(ey + 1)}q4.200 -6 8.400 0" fill="none" stroke="${INK}" stroke-width="1.8" stroke-linecap="round"/>`).join('');
+  } else {
+    const dx = pose.eyes === 'up' ? -1.6 : 0; const dy = pose.eyes === 'up' ? -2 : pose.eyes === 'down' ? 1.8 : 0;
+    eyes = [-1, 1].map((s) => `<g class="eye"><ellipse cx="${r2(cx + s * ex)}" cy="${r2(ey)}" rx="4.6" ry="4.8" fill="#fff" stroke="${INK}" stroke-width=".7"/>${dot(cx + s * ex + dx, ey + dy, 3.2)}${dot(cx + s * ex + dx + 1.1, ey + dy - 1.2, 1)}<path class="lid" d="M${r2(cx + s * ex - 5)} ${r2(ey - 5.2)}h10v10.400h-10z" fill="${SKIN}" opacity="0"/></g>`).join('');
+  }
+  const brow = [-1, 1].map((s) => `<path d="M${r2(cx + s * ex - 5.5)} ${r2(ey - 9 + (pose.eyes === 'up' ? -1.5 : 0))}q5.500 -3.200 11 0" fill="none" stroke="#7a5a26" stroke-width="1.3" stroke-linecap="round" opacity=".8"/>`).join('');
+  const my = cy + 0.04 * D + 0.1 * D + 0.06 * D + 7;
+  const mouth = pose.mouth === 'open'
+    ? `<path d="M${cx - 6.500} ${my - 1}q6.500 9 13 0z" fill="#8a2a2a" stroke="${INK}" stroke-width="1.1" stroke-linejoin="round"/><path d="M${cx - 4} ${my}h8" stroke="#fff" stroke-width="1.600"/>`
+    : pose.mouth === 'o'
+      ? `<ellipse cx="${cx}" cy="${my + 1.500}" rx="2.800" ry="3.300" fill="#8a2a2a" stroke="${INK}" stroke-width="1.1"/>`
+      : `<path d="M${cx - 5.500} ${my - 0.5}q5.500 6 11 0" fill="none" stroke="${INK}" stroke-width="1.4" stroke-linecap="round"/>`;
+  const nose = `<path d="M${cx - 1.800} ${r2(cy + 0.04 * D + 9.500)}q1.800 2 3.600 0" fill="none" stroke="#a5703f" stroke-width="1.100" stroke-linecap="round"/>`;
+  const cheeks = [-1, 1].map((s) => `<circle cx="${r2(cx + s * 0.28 * D)}" cy="${r2(cy + 0.17 * D + 4)}" r="4.600" fill="#D87A8C" opacity=".35"/>`).join('');
+  return cheeks + eyes + brow + nose + mouth;
+}
+
+/** A girl. spec: { hair, hairStyle: 'pony'|'long', top, topCuff, bottoms, boots, accent } */
+function girl(spec, poseName) {
+  const pose = POSES[poseName] || POSES.idle;
+  const { hair, top, cuff, bottoms, boots } = spec;
+  const hairDark = mix(hair, '#3a2a10', 0.45);
+  const cx = 60; const cy = 52;
+  const parts = [];
+  // back hair
+  if (spec.hairStyle === 'pony') {
+    parts.push(`<g class="pony">${sh(spline([[84, 22], [101, 34], [108, 66], [101, 100], [92, 112], [90, 88], [88, 56], [82, 38]], true, 0.5), hair, { w: 1.3 })}<path d="M90 40q6 24 3 62M96 44q6 22 0 54M101 50q3 20-4 46" stroke="${hairDark}" stroke-width="1.100" fill="none" stroke-linecap="round" opacity=".8"/></g>`);
+  } else {
+    parts.push(sh(spline([[26, 40], [24, 90], [30, 128], [48, 132], [60, 118], [72, 132], [90, 128], [96, 90], [94, 40]], true, 0.5), hair, { w: 1.3 }));
+  }
+  // legs and boots
+  const legL = strip([[50, 150], [49, 200], [49, 252]], [20, 17, 15], { round: false });
+  const legR = strip([[70, 150], [71, 200], [71, 252]], [20, 17, 15], { round: false });
+  parts.push(sh(legL.d, bottoms), sh(legR.d, bottoms));
+  parts.push(sh(spline([[36, 248], [60, 246], [62, 262], [64, 274], [34, 274], [34, 260]], true, 0.3), boots, { w: 1.3 }));
+  parts.push(sh(spline([[58, 248], [84, 246], [86, 260], [86, 274], [56, 274], [56, 262]], true, 0.3), boots, { w: 1.3 }));
+  // torso
+  parts.push(sh(spline([[36, 92], [60, 86], [84, 92], [86, 126], [82, 154], [60, 158], [38, 154], [34, 126]], true, 0.4), top));
+  if (spec.dungarees) {
+    parts.push(sh(spline([[44, 120], [76, 120], [80, 156], [60, 160], [40, 156]], true, 0.2), bottoms, { w: 1.3 }));
+    for (const sx of [-1, 1]) parts.push(`<path d="M${60 + sx * 14} 120L${60 + sx * 11} 94" stroke="${INK}" stroke-width="7.500" stroke-linecap="round"/><path d="M${60 + sx * 14} 120L${60 + sx * 11} 94" stroke="${bottoms}" stroke-width="5.500" stroke-linecap="round"/>`);
+    parts.push(dot(48, 124, 2.4, '#E2BF63'), dot(72, 124, 2.4, '#E2BF63'), `<circle cx="48" cy="124" r="2.4" fill="none" stroke="${INK}" stroke-width=".6"/><circle cx="72" cy="124" r="2.4" fill="none" stroke="${INK}" stroke-width=".6"/>`);
+    parts.push(`<path d="M50 136h20v12H50z" fill="none" stroke="${INK}" stroke-width=".8" opacity=".7"/>`);
+  } else {
+    parts.push(`<path d="M38 128q22 6 44 0" stroke="${INK}" stroke-width="1" fill="none" opacity=".5"/>`);
+    parts.push(`<path d="M44 92L60 150L76 92" fill="none" stroke="${INK}" stroke-width="1" opacity=".5"/>`);
+    if (spec.band) parts.push(`<rect x="38" y="148" width="44" height="6" fill="${spec.band}" stroke="${INK}" stroke-width="1"/>`);
+  }
+  // neck, head
+  parts.push(sh(spline([[52, 76], [68, 76], [70, 92], [60, 96], [50, 92]], true, 0.3), SKIN, { w: 1.2, hatch: false }));
+  parts.push(sh(spline([[48, 88], [60, 100], [72, 88], [72, 94], [60, 104], [48, 94]], true, 0.3), '#EFE3C8', { w: 1, hatch: false }));
+  // key on a ribbon
+  if (spec.key) {
+    parts.push(`<path d="M53 93Q60 118 67 93" stroke="#8F2230" stroke-width="2.200" fill="none"/>`);
+    parts.push(`<g transform="translate(60 112)"><circle r="3.600" fill="#E2BF63" stroke="${INK}" stroke-width=".9"/><circle r="1.300" fill="${INK}"/><path d="M0 3.500v10M0 10h4M0 13h3" stroke="${INK}" stroke-width="2.600" stroke-linecap="round"/><path d="M0 3.500v10M0 10h4M0 13h3" stroke="#E2BF63" stroke-width="1.300" stroke-linecap="round"/></g>`);
+  }
+  // arms
+  const aL = arm(38, 98, -1, pose.l[0], pose.l[1], top, cuff);
+  const aR = arm(82, 98, 1, pose.r[0], pose.r[1], top, cuff);
+  parts.push(`<g class="armL">${aL.svg}</g>`);
+  parts.push(`<g class="armR">${aR.svg}</g>`);
+  // head group
+  const head = [];
+  head.push(sh(spline([[cx - 31, cy + 2], [cx - 28, cy - 22], [cx, cy - 31], [cx + 28, cy - 22], [cx + 31, cy + 2], [cx + 25, cy + 24], [cx, cy + 32], [cx - 25, cy + 24]], true, 0.5), SKIN, { w: 1.400, hatch: false }));
+  head.push(`<ellipse cx="${cx - 31}" cy="${cy + 6}" rx="4" ry="6" fill="${SKIN}" stroke="${INK}" stroke-width="1"/><ellipse cx="${cx + 31}" cy="${cy + 6}" rx="4" ry="6" fill="${SKIN}" stroke="${INK}" stroke-width="1"/>`);
+  head.push(face(cx, cy, pose));
+  // fringe and cap of hair
+  head.push(sh(spline([[cx - 33, cy + 4], [cx - 32, cy - 22], [cx - 12, cy - 38], [cx + 14, cy - 38], [cx + 33, cy - 20], [cx + 33, cy + 2], [cx + 28, cy - 12], [cx + 12, cy - 20], [cx - 4, cy - 24], [cx - 16, cy - 16], [cx - 28, cy - 4]], true, 0.5), hair, { w: 1.300 }));
+  head.push(`<path d="M${cx - 24} ${cy - 24}q12 -10 30 -8M${cx - 14} ${cy - 30}q14 -6 28 0M${cx + 4} ${cy - 22}q10 -2 18 8" stroke="${hairDark}" stroke-width="1" fill="none" stroke-linecap="round" opacity=".8"/>`);
+  if (spec.hairStyle === 'pony') head.push(`<g><path d="M80 24l-9 -7l6 15zM82 28l12 -4l-9 12z" fill="#8F2230" stroke="${INK}" stroke-width="1"/><circle cx="82" cy="28" r="3.200" fill="#6E1520" stroke="${INK}" stroke-width="1"/></g>`);
+  if (spec.band) head.push(`<path d="M${cx - 31} ${cy - 10}Q${cx} ${cy - 34} ${cx + 31} ${cy - 10}" stroke="${spec.band}" stroke-width="4.500" fill="none" stroke-linecap="round"/><path d="M${cx - 31} ${cy - 10}Q${cx} ${cy - 34} ${cx + 31} ${cy - 10}" stroke="${INK}" stroke-width=".7" fill="none" opacity=".6" transform="translate(0 2.300)"/>`);
+  if (pose.glass) {
+    const [gx, gy] = aR.hand; const lx = cx + 13; const ly = cy + 3;
+    head.push(`<path d="M${lx + 8} ${ly + 11}L${r2(gx)} ${r2(gy - 2)}" stroke="#4A3210" stroke-width="5.200" stroke-linecap="round"/><path d="M${lx + 8} ${ly + 11}L${r2(gx)} ${r2(gy - 2)}" stroke="#B8903A" stroke-width="3" stroke-linecap="round"/>`);
+    head.push(`<circle cx="${lx}" cy="${ly}" r="15" fill="#F2D0B1"/><ellipse cx="${lx}" cy="${ly}" rx="9" ry="9.600" fill="#fff" stroke="${INK}" stroke-width="1"/>${dot(lx, ly, 6.200)}${dot(lx + 2, ly - 2.200, 1.900, '#fff')}<circle cx="${lx}" cy="${ly}" r="15" fill="#FFF1B4" fill-opacity=".18" stroke="#B8903A" stroke-width="3.400"/><path d="M${lx - 9} ${ly - 8}a12 12 0 0 1 8 -5" stroke="#fff" stroke-width="1.600" fill="none" stroke-linecap="round" opacity=".85"/>`);
+  }
+  parts.push(`<g class="head" style="transform-origin:60px 86px;transform:rotate(${pose.tilt}deg)">${head.join('')}</g>`);
+  return parts.join('');
+}
+
+const PEOPLE = {
+  audrey: { hair: CAST.audrey.hair, hairStyle: 'pony', top: '#EFE3C8', cuff: '#D9C9A0', bottoms: '#2F5D50', boots: '#4A2A1A', dungarees: true, key: true },
+  mia: { hair: CAST.mia.hair, hairStyle: 'long', top: '#C58A2B', cuff: '#EFE3C8', bottoms: '#2B3552', boots: '#2a2226', band: '#C58A2B', dungarees: false },
+};
+
+/**
+ * A person as an svg string. `crop` shows only the waist up (the drawer hides the rest). The viewBox is
+ * 120 by 280 (full) or 120 by 170 (waist up). `scale` is a css height in px.
+ */
+export function personSvg(who, { pose = 'idle', crop = false, height = 280 } = {}) {
+  const spec = PEOPLE[who];
+  const vb = crop ? '-24 0 168 170' : '-24 0 168 280';
+  const w = Math.round((height * 168) / (crop ? 170 : 280));
+  return `<svg class="person ${who} pose-${pose}" xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="${w}" height="${height}" aria-hidden="true"><defs>${HATCH}</defs><g class="breathe">${girl(spec, pose)}</g></svg>`;
+}
+
+export const POSE_NAMES = Object.keys(POSES);
+
+// ------------------------------------------------------------------------------------------------ Wick
+const WICK_POSES = {
+  idle: { tilt: 0, eyes: 1, wings: 0, beak: 0, lean: 0 },
+  glad: { tilt: -4, eyes: 1, wings: 20, beak: 0, lean: 0 },
+  thinking: { tilt: 22, eyes: 0.7, wings: 0, beak: 0, lean: 0 },
+  pointing: { tilt: -14, eyes: 1, wings: 0, beak: 0, lean: 0, point: true },
+  watching: { tilt: 14, eyes: 1, wings: 0, beak: 0, lean: 0, side: true },
+  asleep: { tilt: 8, eyes: 0, wings: 0, beak: 0, lean: 0 },
+  hooting: { tilt: 0, eyes: 1, wings: 0, beak: 1, lean: 0 },
+};
+export const WICK_POSE_NAMES = Object.keys(WICK_POSES);
+
+export function wickSvg({ pose = 'idle', height = 130 } = {}) {
+  const p = WICK_POSES[pose] || WICK_POSES.idle;
+  const W = '#F6EBD0'; const RIM = '#B9873C'; const BUFF = '#D9A24A'; const SPECK = '#8A6A45';
+  const body = spline([[50, 64], [78, 74], [86, 104], [76, 132], [50, 138], [24, 132], [14, 104], [22, 74]], true, 0.5);
+  const wingL = spline([[24, 78], [12, 100], [16, 128], [30, 126], [32, 96]], true, 0.5);
+  const wingR = spline([[76, 78], [88, 100], [84, 128], [70, 126], [68, 96]], true, 0.5);
+  const wl = p.wings; const wr = p.point ? 0 : p.wings;
+  let sp = '';
+  for (let i = 0; i < 26; i += 1) { const a = Math.sin(i * 7.1) * 43758; const f = (k) => ((a * k) % 1 + 1) % 1; sp += `<circle cx="${r2(18 + f(1.3) * 18)}" cy="${r2(82 + f(2.1) * 44)}" r="${r2(0.8 + f(3.3) * 0.7)}"/><circle cx="${r2(66 + f(5.1) * 18)}" cy="${r2(82 + f(7.1) * 44)}" r="${r2(0.8 + f(9.3) * 0.7)}"/>`; }
+  const disc = spline([[50, 30], [64, 20], [78, 24], [86, 40], [82, 58], [64, 72], [50, 66], [36, 72], [18, 58], [14, 40], [22, 24], [36, 20]], true, 0.5);
+  const eye = (cx, cy, open) => open <= 0.05
+    ? `<path d="M${cx - 6} ${cy}q6 5 12 0" stroke="${INK}" stroke-width="1.800" fill="none" stroke-linecap="round"/>`
+    : `<g class="eye"><circle cx="${cx}" cy="${cy}" r="8.600" fill="#fff" fill-opacity=".25" stroke="${SPECK}" stroke-width=".8"/><ellipse cx="${cx}" cy="${cy}" rx="6.400" ry="${r2(6.400 * open)}" fill="#14101a"/><circle cx="${cx + 2}" cy="${cy - 2}" r="1.700" fill="#fff"/></g>`;
+  const beakOpen = p.beak ? 3 : 0;
+  const pointWing = p.point ? `<path d="M76 84Q102 78 112 70" stroke="${INK}" stroke-width="12" stroke-linecap="round"/><path d="M76 84Q102 78 112 70" stroke="${BUFF}" stroke-width="10" stroke-linecap="round"/><path d="M104 72l8-4M104 76l9-1" stroke="${INK}" stroke-width="1"/>` : '';
+  return `<svg class="wick wick-${pose}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 150" width="${Math.round((height * 120) / 150)}" height="${height}" aria-hidden="true"><defs>${HATCH}</defs>
+<g class="breathe" style="transform-origin:50px 138px">
+<g class="feet"><path d="M38 134l-3 10M42 134v10M46 134l3 10M54 134l-3 10M58 134v10M62 134l3 10" stroke="#D9C9A0" stroke-width="3" stroke-linecap="round"/><path d="M30 143h40" stroke="#5a3a1a" stroke-width="4" stroke-linecap="round"/></g>
+${sh(body, W, { w: 1.4 })}<g fill="${SPECK}" opacity=".75">${sp}</g>
+${sh(wingL, BUFF, { w: 1.3 })}${sh(wingR, BUFF, { w: 1.3 })}
+<path d="M18 90q4 -2 8 0M18 100q5 -2 9 0M20 110q4 -2 8 0M74 90q4 2 8 0M73 100q5 2 9 0M72 110q4 2 8 0" stroke="${SPECK}" stroke-width=".8" fill="none"/>
+${wl ? '' : ''}${pointWing}
+<g class="head" style="transform-origin:50px 70px;transform:rotate(${p.tilt}deg)">
+${sh(spline([[22, 28], [30, 16], [50, 22], [70, 16], [78, 28], [74, 44], [50, 38], [26, 44]], true, 0.4), BUFF, { w: 1.2 })}
+${sh(disc, W, { w: 1.5 })}<path d="${disc}" fill="none" stroke="${RIM}" stroke-width="2.400" transform="translate(50 45) scale(.93) translate(-50 -45)" opacity=".9"/>
+<path d="M50 40Q44 54 50 66Q56 54 50 40z" fill="${W}" stroke="${RIM}" stroke-width=".8"/>
+${eye(34, 44, p.eyes)}${eye(66, 44, p.eyes)}
+<path d="M50 46l-4 12q4 ${5 + beakOpen} 8 0z" fill="#D9C9A0" stroke="${INK}" stroke-width="1.100" stroke-linejoin="round"/>
+</g></g></svg>`;
+}
