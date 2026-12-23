@@ -404,3 +404,4 @@ body.page-hidden *, body.page-hidden *::before, body.page-hidden *::after { anim
 .stage.k-short .shelf-arrow { top: 8px; }
 .stage.k-short .shelf-arrow.l { left: 6px; } .stage.k-short .shelf-arrow.r { right: 6px; }
 .stage.k-short .confirm-line, .k-short .confirm-line { top: 6%; }
+.end-glow { z-index: 3; pointer-events: none; border-radius: 50%; background: radial-gradient(ellipse at 50% 55%, rgba(255,214,130,.34), rgba(255,214,130,.12) 55%, transparent 72%); }

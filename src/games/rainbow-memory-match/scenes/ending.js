@@ -34,9 +34,11 @@ export function mount(ctx, args = {}) {
   gwin.innerHTML = gardenSvg(5, returned, !land);
   const frame = h('div', 'end-win-frame'); placeBox(frame, winR.x - 10, winR.y - 10, winR.w + 20, winR.h + 20);
   el.append(frame, gwin);
-  const ah = short ? 150 : land ? 250 : phone ? 150 : 260;
+  const ah = short ? 150 : land ? 320 : phone ? 190 : 340;
   const gy = short ? 100 : C.safeB + (phone ? 6 : 6) + (phone ? 106 : 96) + 14;
   const gx = short ? 120 : land ? 70 : phone ? 6 : 40;
+  // a pool of lamplight on the floor where they sit, so the room's last picture is warm and they are in it
+  const glow = h('div', 'end-glow'); placeBox(glow, Math.max(0, gx - ah * 0.5), vp.h - gy - ah * 0.62, ah * 2.4, ah * 0.9); el.appendChild(glow);
   figure(el, 'audrey', { look: 1, pose: 'seated', height: ah, x: gx, bottom: gy, z: 4 });
   figure(el, 'mia', { look: 1, pose: 'seated', height: ah * 0.94, x: gx + ah * (phone ? 0.52 : 0.62), bottom: gy, z: 4 });
   figure(el, 'wick', { pose: 'glad', height: short ? 66 : phone ? 76 : 110, x: short ? cabR.x + cabR.w - 90 : land ? cabR.x + 200 : cabR.x + cabR.w - (phone ? 80 : 130), y: short ? cabR.y - 4 : cabR.y - (phone ? 66 : 96), z: 5 });
@@ -45,8 +47,9 @@ export function mount(ctx, args = {}) {
   if (phone) { note.style.right = '14px'; note.style.bottom = `${C.safeB + 120 + 64 + 40}px`; note.style.width = '146px'; note.style.fontSize = '16px'; note.style.padding = '10px 12px'; } else { note.style.right = `${land ? vp.w * 0.05 : 120}px`; if (!land) note.style.width = '188px'; note.style.bottom = `${land ? gy + 28 : 226}px`; if (!land) note.style.fontSize = '18px'; }
   if (short) { note.style.right = '116px'; note.style.bottom = '100px'; note.style.width = '150px'; note.style.fontSize = '15px'; note.style.padding = '8px 10px'; note.style.left = 'auto'; note.style.top = 'auto'; }
   el.appendChild(note);
+  // the plate sits on the cornice, clear of the children's faces
   const plate = h('div', 'name-plate cab-plate', {}, "<span>Audrey's Drawers</span>");
-  plate.style.left = `${land ? cabR.x + cabR.w - 250 : cabR.x + cabR.w / 2 - 100}px`; plate.style.top = `${cabR.y + cabR.h - 14}px`; plate.style.zIndex = '7'; if (phone || short) plate.style.display = 'none';
+  plate.style.left = `${land ? cabR.x + cabR.w - 250 : cabR.x + cabR.w / 2 - 100}px`; plate.style.top = `${cabR.y - 22}px`; plate.style.zIndex = '7'; if (phone || short) plate.style.display = 'none';
   el.appendChild(plate);
   const cap = makeCaption(ctx, el, { left: short ? 112 : phone ? 8 : 24, right: short ? 112 : phone ? 8 : land ? 340 : 24, bottom: short ? 5 : C.safeB + 6, minH: short ? 86 : phone ? 106 : 96 });
   if (short) cap.el.classList.add('short');
