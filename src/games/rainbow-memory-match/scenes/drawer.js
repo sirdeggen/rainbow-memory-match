@@ -83,7 +83,7 @@ export function mount(ctx, args = {}) {
     const pad = 36;
     // jar on the right (landscape) or below (portrait, phone)
     const jarS = phone ? 130 : land ? 200 : 180;
-    if (!phone) { const avail = land ? I.h - 2 * pad - 20 : (I.h - 2 * pad - jarS - 30) / 2; sheetH = Math.round(Math.min(land ? 300 : 260, avail)); sheetW = Math.round(sheetH * 0.79); }
+    if (!phone) { const avail = land ? I.h - 2 * pad - 20 : (I.h - 2 * pad - jarS - 30) / 2; sheetH = Math.round(Math.min(land ? 300 : 260, avail)); sheetW = Math.round(sheetH * 0.79); const nn = puzzles.length; const colsN = land ? nn : 2; const fitW = Math.floor(((land ? I.w - 2 * pad - jarS - 20 : I.w - 2 * pad) - (colsN + 1) * 12) / colsN); if (sheetW > fitW) { sheetW = fitW; sheetH = Math.round(sheetW / 0.79); } }
     const sheetsArea = land ? { x: I.x + pad, y: I.y + pad, w: I.w - 2 * pad - jarS - 20, h: I.h - 2 * pad } : { x: I.x + pad, y: I.y + pad, w: I.w - 2 * pad, h: I.h - 2 * pad - jarS - 10 };
     const n = puzzles.length;
     const cols = land ? n : 2; const rows = Math.ceil(n / cols);
@@ -195,6 +195,7 @@ export function mount(ctx, args = {}) {
     closeViewer();
     const list = p ? [p] : puzzles.filter((q) => ctx.save.puzzles[q.id]?.done);
     viewer = h('div', 'viewer'); viewer.dataset.ui = '1';
+    for (const c of el.querySelectorAll('.choices, .caption.slim')) c.style.visibility = 'hidden';
     const groups = [];
     for (const q of list) {
       const found = ctx.save.puzzles[q.id].found || q.solution;
@@ -241,7 +242,7 @@ export function mount(ctx, args = {}) {
     el.appendChild(viewer);
     void total;
   }
-  function closeViewer() { viewer?.remove(); viewer = null; ctx.speech.cancel(); }
+  function closeViewer() { viewer?.remove(); viewer = null; ctx.speech.cancel(); for (const c of el.querySelectorAll('.choices, .caption.slim')) c.style.visibility = ''; }
 
   // ------------------------------------------------------------------ start
   const showIntro = !args.skipIntro && !ctx.save.story.intros.includes(id);

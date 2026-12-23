@@ -150,7 +150,7 @@ export function mount(ctx, args = {}) {
   }
   const undoBtn = disc({ name: 'undo', glyph: 'undo', label: 'UNDO', size, repeat: true, onPress: () => undo() });
   el.appendChild(undoBtn); place(undoBtn, Math.max(size, 64));
-  if (!phone) {
+  if (land) {
     const plate = h('div', 'name-plate', {}, `<span>${ch ? ch.drawer : 'The Sorting Table'}</span>`);
     plate.style.left = `${C.side + 72 * 2 + 18 * 2 + 12}px`; plate.style.top = `${y0 + 18}px`; plate.style.right = `${vp.w - right + 6}px`;
     el.appendChild(plate);

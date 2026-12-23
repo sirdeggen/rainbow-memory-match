@@ -40,12 +40,12 @@ export function mount(ctx) {
   el.appendChild(row);
   const pad = Math.max(vp.h * 0.03, 14);
   if (save.hasSave) {
-    row.appendChild(plaque({ name: 'continue', glyph: 'look', label: 'CONTINUE', sub: placeName(save), w: phone ? 300 : 280, hgt: 96, onPress: () => { ctx.sound.play('tick'); continueGame(); } }));
-    row.appendChild(plaque({ name: 'newGame', glyph: 'clear', label: 'NEW GAME', w: phone ? 300 : 200, hgt: phone ? 76 : 84, tone: 'brass', onPress: () => { ctx.sound.play('tick'); ctx.go('confirm'); } }));
+    row.appendChild(plaque({ name: 'continue', glyph: 'look', label: 'CONTINUE', sub: placeName(save), w: phone ? 310 : 320, hgt: 96, onPress: () => { ctx.sound.play('tick'); continueGame(); } }));
+    row.appendChild(plaque({ name: 'newGame', glyph: 'clear', label: 'NEW GAME', w: phone ? 310 : 252, hgt: phone ? 76 : 84, tone: 'brass', onPress: () => { ctx.sound.play('tick'); ctx.go('confirm'); } }));
   } else {
-    row.appendChild(plaque({ name: 'begin', glyph: 'look', label: 'BEGIN', w: phone ? 300 : 260, hgt: 96, onPress: () => { ctx.sound.play('drawer'); ctx.go('opening'); } }));
+    row.appendChild(plaque({ name: 'begin', glyph: 'look', label: 'BEGIN', w: phone ? 310 : 300, hgt: 96, onPress: () => { ctx.sound.play('drawer'); ctx.go('opening'); } }));
   }
-  row.appendChild(plaque({ name: 'table', glyph: 'table', label: phone ? 'SORTING TABLE' : 'SORTING TABLE', w: phone ? 300 : 244, hgt: phone ? 76 : 84, tone: 'brass wide', onPress: () => { ctx.sound.play('tick'); ctx.go('table'); } }));
+  row.appendChild(plaque({ name: 'table', glyph: 'table', label: phone ? 'SORTING TABLE' : 'SORTING TABLE', w: phone ? 310 : 286, hgt: phone ? 76 : 84, tone: 'brass wide', onPress: () => { ctx.sound.play('tick'); ctx.go('table'); } }));
   row.dataset.mode = k;
   const rowH = land ? 96 : 0;
   void rowH; void pad;

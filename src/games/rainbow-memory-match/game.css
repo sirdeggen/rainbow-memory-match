@@ -318,3 +318,6 @@ body.page-hidden *, body.page-hidden *::before, body.page-hidden *::after { anim
 .keeper-note p { margin: 0 0 6px; }
 .cab-plate { transform: none; }
 .cap-note { }
+.mine-row { overflow-x: auto; overflow-y: hidden; touch-action: pan-x; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.mine-row::-webkit-scrollbar { display: none; }
+.mine-row .mine { flex: none; }

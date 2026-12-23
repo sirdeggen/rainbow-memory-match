@@ -90,16 +90,21 @@ export function mount(ctx, args = {}) {
     for (const b of ctrl) { placeBox(b, x + (wOf(b) - parseInt(b.style.getPropertyValue('--d'), 10)) / 2, C.safeT + 4); el.appendChild(b); x += wOf(b) + 14; }
   } else {
     const y = vp.h - C.safeB - capH - shelfGap - ctrlH + 4;
-    const total = ctrl.reduce((a, b) => a + wOf(b), 0);
-    const gap = Math.max(4, (vp.w - 2 * C.side - total) / 4);
+    let row = ctrl;
+    if (phone) {
+      placeBox(undoB, 8 + 2 * 74, C.safeT + 4); el.appendChild(undoB);
+      row = [clearB, togB, saveB, playB];
+    }
+    const total = row.reduce((a, b) => a + wOf(b), 0);
+    const gap = Math.max(4, (vp.w - 2 * C.side - total) / (row.length - 1));
     let x = C.side;
-    for (const b of ctrl) { placeBox(b, x, y); el.appendChild(b); x += wOf(b) + gap; }
+    for (const b of row) { placeBox(b, x, y); el.appendChild(b); x += wOf(b) + gap; }
   }
   setOn(togB, ctx.save.together);
 
   // my drawers: small fronts up in the top row
   const minePanel = h('div', 'mine-row'); el.appendChild(minePanel);
-  const mx = phone ? 150 : land ? 230 : 340;
+  const mx = phone ? 8 + 3 * 74 + 4 : land ? 230 : 340;
   placeBox(minePanel, mx, C.safeT + 8, land ? 280 : vp.w - C.side - mx, 84);
   if (land) minePanel.style.justifyContent = 'flex-start';
   function drawMine() {

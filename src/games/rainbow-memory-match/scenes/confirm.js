@@ -28,7 +28,7 @@ export function mount(ctx) {
   const mk = (name, full, label, tone, onPress) => {
     const w = h('div', 'choice');
     w.innerHTML = cabinetPic(full);
-    w.appendChild(plaque({ name, glyph: full ? 'look' : 'close', label, w: phone ? 280 : 270, hgt: 84, tone, onPress }));
+    w.appendChild(plaque({ name, glyph: full ? 'look' : 'close', label, w: phone ? 300 : 300, hgt: 84, tone, onPress }));
     return w;
   };
   panel.append(
