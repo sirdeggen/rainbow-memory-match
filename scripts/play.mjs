@@ -47,8 +47,17 @@ export async function play({ page, shot, reload, assert, tap, drag }) {
   // 2. opening
   await press('begin', 'opening');
   await shot('opening');
+  // the first picture must really be painted (a room that fails to draw leaves the stage bare)
+  const painted = await page.evaluate(() => { const c = document.querySelector('canvas.room'); if (!c || !c.width) return 0; const x = c.getContext('2d'); let n = 0; for (let i = 1; i < 12; i += 1) for (let j = 1; j < 12; j += 1) if (x.getImageData(Math.floor(c.width * i / 12), Math.floor(c.height * j / 12), 1, 1).data[3] > 0) n += 1; return n; });
+  assert(painted > 100, `the opening room is not painted (${painted} of 121 samples)`);
   await press('skip', 'cabinet');
   await shot('cabinet');
+  // every drawer's centre must hit that drawer (no invisible hit-box may sit on top)
+  s = await state();
+  for (const [name, r] of Object.entries(s.buttons).filter(([n]) => n.startsWith('drawer-'))) {
+    const hit = await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.closest('[data-btn]')?.dataset.btn || '', [r.x, r.y]);
+    assert(hit === name, `${name} is covered by ${hit || 'nothing'} at its centre`);
+  }
   // 3. first drawer, first sheet
   await press('drawer-little', 'drawer');
   s = await state();
@@ -114,8 +123,13 @@ export async function play({ page, shot, reload, assert, tap, drag }) {
   s = await solveAll();
   await shot('solved-2');
   solved = 2;
-  // 6. back to the title; New game keeps and replaces
+  // 6. the field journal shows every plate it lists, then back to the title; New game keeps and replaces
   await press('back', 'drawer');
+  await press('back', 'cabinet');
+  await press('journal', 'journal');
+  const clipped = await page.evaluate(() => { const bad = []; for (const b of document.querySelectorAll('[data-btn^=spec-]')) { const pg = b.closest('.jpage').getBoundingClientRect(); const q = b.getBoundingClientRect(); if (q.bottom > pg.bottom + 1 || q.right > pg.right + 1) bad.push(b.dataset.btn); } return bad; });
+  assert(clipped.length === 0, `journal plates are cut off: ${clipped.join(', ')}`);
+  await shot('journal');
   await press('back', 'cabinet');
   await press('back', 'title');
   await press('newGame', 'confirm');
