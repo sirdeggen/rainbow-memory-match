@@ -49,12 +49,15 @@ export function mount(ctx, args = {}) {
   const bx = (vp.w - bw) / 2; const by = (phone ? 47 : 24) + 104;
   placeBox(book, bx, by, bw, bh);
   // how many specimen plates fit on one page at a size worth looking at
-  const pageW = (land ? (bw - 24) / 2 : bw - 24) - 40; const pageH = bh - 24 - 36 - 46; const LABEL = 56;
-  let CW = 80; let CAP = 1;
-  for (let c = 120; c >= 80; c -= 4) {
-    const cols = Math.max(1, Math.floor((pageW + 10) / (c + 10))); const rows = Math.max(1, Math.floor((pageH + 8) / (c * 1.25 + LABEL + 8)));
-    if (cols * rows >= 6 || c === 80) { CW = Math.min(c, Math.floor((pageW - (cols - 1) * 10) / cols)); CAP = cols * rows; break; }
+  const pageW = (land ? (bw - 24) / 2 : bw - 24) - 40; const pageH = bh - 24 - 36 - 46; const LABEL = 74;
+  let CW = 76; let CAP = 1;
+  const fitFor = (c) => { const cols = Math.max(1, Math.floor((pageW + 10) / (c + 26))); const rows = Math.max(1, Math.floor((pageH + 8) / (c * 1.25 + LABEL + 8))); return { cols, rows, w: Math.min(c, Math.floor((pageW - (cols - 1) * 10) / cols) - 16) }; };
+  for (const need of [12, 6]) {
+    let hit = null;
+    for (let c = 120; c >= (need === 12 ? 84 : 76) && !hit; c -= 4) { const f = fitFor(c); if (f.cols * f.rows >= need) hit = f; }
+    if (hit) { CW = hit.w; CAP = hit.cols * hit.rows; break; }
   }
+  if (CAP < 2) { const f = fitFor(76); CW = f.w; CAP = f.cols * f.rows; }
   const MINE_CAP = Math.max(1, Math.floor((pageW + 10) / 122)) * Math.max(1, Math.floor((pageH + 8) / 98));
   const runs = (sp) => Math.max(1, Math.ceil((sp.ch ? specimensFor(save, sp.id).length : save.mine.length) / (sp.ch ? CAP : MINE_CAP)));
   const cap = makeCaption(ctx, el, { left: phone ? 8 : 24, right: phone ? 8 : 24, bottom: (phone ? 34 : 20) + 4, minH: 70 });
@@ -75,7 +78,7 @@ export function mount(ctx, args = {}) {
       if (!items.length) grid.innerHTML = `<p class="jempty">${text('journalEmpty')}</p>`;
       const cw = CW;
       for (const it of items) {
-        const b = h('button', 'jspec', { type: 'button', 'data-btn': `spec-${it.sp}`, 'aria-label': it.name });
+        const b = h('button', 'jspec', { type: 'button', 'data-btn': `spec-${it.sp}`, 'aria-label': it.name }); b.style.setProperty('--cw', `${cw}px`);
         const cv = h('canvas'); const dpr = Math.min(devicePixelRatio || 1, 2);
         cv.width = Math.round(cw * dpr); cv.height = Math.round(cw * 1.25 * dpr); cv.style.width = `${cw}px`; cv.style.height = `${Math.round(cw * 1.25)}px`;
         b.appendChild(cv);

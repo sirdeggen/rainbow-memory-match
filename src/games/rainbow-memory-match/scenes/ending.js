@@ -2,9 +2,8 @@
 // brass plate on the cabinet. The game does not end; the museum is hers to visit (docs/DESIGN.md 2.6).
 import { h, disc, rectOf, placeBox } from '../ui.js';
 import { makeStage, figure, topBar, makeCaption, lineReader } from './common.js';
-import { nightWindows } from '../art/rooms.js';
 import { gardenSvg, VISITOR_OF } from '../art/garden.js';
-import { STORY, CHAPTERS } from '../logic/data.js';
+import { STORY, CHAPTERS, RIBBON } from '../logic/data.js';
 import { kind, chrome } from '../logic/layout.js';
 import { createAtmosphere } from '../art/atmosphere.js';
 
@@ -16,23 +15,37 @@ export function mount(ctx, args = {}) {
   const atm = createAtmosphere(el, 'last', vp);
   ctx.sound.setDrawer(5);
   topBar(ctx, el, { back: () => { ctx.speech.cancel(); ctx.go('cabinet'); } });
-  // the garden in the open windows: every visitor, alive
+  // the finished cabinet, with all five drawers lit and cards peeking out of them, and the garden window beside it
   const returned = CHAPTERS.map((c) => VISITOR_OF[c.id]);
-  nightWindows(vp.w, vp.h, land).forEach((w, i) => {
-    const g = h('div', 'garden-win night'); placeBox(g, w.x + 4, w.y + 4, w.w - 8, w.h - 4);
-    g.innerHTML = gardenSvg(5, i === 0 ? returned.slice(0, 3) : returned.slice(2));
-    el.appendChild(g);
+  const top = C.safeT + (phone ? 100 : 112);
+  const cabR = land ? { x: 48, y: top + 28, w: Math.round(vp.w * 0.6), h: 270 } : phone ? { x: 8, y: top + 20, w: vp.w - 16, h: 190 } : { x: 36, y: top + 30, w: vp.w - 72, h: 270 };
+  const winR = land ? { x: cabR.x + cabR.w + 36, y: top + 20, w: vp.w - (cabR.x + cabR.w + 36) - 40, h: 290 } : phone ? { x: (vp.w - 300) / 2, y: cabR.y + cabR.h + 22, w: 300, h: 158 } : { x: (vp.w - 440) / 2, y: cabR.y + cabR.h + 34, w: 440, h: 232 };
+  const carcase = h('div', 'end-cab'); placeBox(carcase, cabR.x, cabR.y, cabR.w, cabR.h); el.appendChild(carcase);
+  const cols = 3; const rows = 2; const gp = 12; const pd = 14;
+  const dw = Math.floor((cabR.w - 2 * pd - (cols - 1) * gp) / cols); const dh = Math.floor((cabR.h - 2 * pd - (rows - 1) * gp) / rows);
+  [...CHAPTERS.map((c) => RIBBON[c.ribbon]), RIBBON.orange].forEach((col, i) => {
+    const d = h('div', 'dfront ajar lit end', { 'aria-hidden': 'true' });
+    placeBox(d, cabR.x + pd + (i % cols) * (dw + gp), cabR.y + pd + Math.floor(i / cols) * (dh + gp), dw, dh);
+    d.style.setProperty('--ribbon', col);
+    d.innerHTML = '<span class="peek"><i></i><i></i><i></i></span><span class="tab-holder"><i class="enamel"></i></span><span class="handle"></span>';
+    el.appendChild(d);
   });
-  const ah = land ? 260 : phone ? 170 : 280;
-  figure(el, 'audrey', { pose: 'seated', height: ah, x: land ? vp.w * 0.2 : vp.w * 0.06, bottom: C.safeB + (phone ? 100 : 106), z: 4, crop: true });
-  figure(el, 'mia', { pose: 'seated', height: ah * 0.94, x: land ? vp.w * 0.2 + ah * 0.55 : vp.w * 0.06 + ah * 0.6, bottom: C.safeB + (phone ? 100 : 106), z: 4, crop: true });
-  figure(el, 'wick', { pose: 'glad', height: phone ? 90 : 120, x: vp.w / 2 + (land ? vp.w * 0.12 : vp.w * 0.2), y: vp.h * (land ? 0.34 : 0.3), z: 5 });
+  const gwin = h('div', 'garden-win night end-win'); placeBox(gwin, winR.x, winR.y, winR.w, winR.h);
+  gwin.innerHTML = gardenSvg(5, returned); if (!land) gwin.querySelector('svg')?.setAttribute('viewBox', '0 128 300 158');
+  const frame = h('div', 'end-win-frame'); placeBox(frame, winR.x - 10, winR.y - 10, winR.w + 20, winR.h + 20);
+  el.append(frame, gwin);
+  const ah = land ? 250 : phone ? 150 : 260;
+  const gy = C.safeB + (phone ? 6 : 6) + (phone ? 106 : 96) + 14;
+  const gx = land ? 70 : phone ? 6 : 40;
+  figure(el, 'audrey', { pose: 'seated', height: ah, x: gx, bottom: gy, z: 4 });
+  figure(el, 'mia', { pose: 'seated', height: ah * 0.94, x: gx + ah * (phone ? 0.52 : 0.62), bottom: gy, z: 4 });
+  figure(el, 'wick', { pose: 'glad', height: phone ? 76 : 110, x: cabR.x + cabR.w - (phone ? 90 : 150), y: cabR.y - (phone ? 66 : 96), z: 5 });
   const note = h('div', 'keeper-note');
   note.innerHTML = '<p>Dear Audrey,</p><p>you looked closely and cared gently.</p><p>The Keeper</p>';
-  note.style.right = `${land ? vp.w * 0.05 : vp.w * 0.05}px`; note.style.bottom = `${C.safeB + (phone ? 220 : land ? 210 : 230)}px`;
+  if (phone) { note.style.right = '84px'; note.style.bottom = `${gy + 4}px`; note.style.width = '146px'; note.style.fontSize = '16px'; note.style.padding = '10px 12px'; } else { note.style.right = `${land ? vp.w * 0.05 : 120}px`; if (!land) note.style.width = '176px'; note.style.bottom = `${gy + (land ? 28 : 20)}px`; }
   el.appendChild(note);
-  const plate = h('div', 'name-plate cab-plate', {}, "<span>Audrey's Drawer</span>");
-  plate.style.left = `${vp.w / 2 - 110}px`; plate.style.top = `${vp.h * (land ? 0.46 : 0.44)}px`; plate.style.zIndex = '3';
+  const plate = h('div', 'name-plate cab-plate', {}, "<span>Audrey's Drawers</span>");
+  plate.style.left = `${cabR.x + cabR.w / 2 - 120}px`; plate.style.top = `${cabR.y - 20}px`; plate.style.zIndex = '7'; if (phone) plate.style.display = 'none';
   el.appendChild(plate);
   const cap = makeCaption(ctx, el, { left: phone ? 8 : 24, right: phone ? 8 : land ? 200 : 24, bottom: C.safeB + 6, minH: phone ? 106 : 96 });
   cap.el.style.zIndex = '12';

@@ -247,8 +247,9 @@ body.page-hidden *, body.page-hidden *::before, body.page-hidden *::after { anim
 .jh small { float: right; font: 400 20px/1.6 var(--font-display); color: #7a5a3c; }
 .jgrid { display: flex; flex-wrap: wrap; gap: 8px 10px; justify-content: center; }
 .jspec { display: flex; flex-direction: column; align-items: center; text-align: center; }
-.jspec b { font: 700 18px/1.15 Andika; color: #2b1608; max-width: 130px; margin-top: 2px; }
-.jspec i { font: 400 16px/1.15 Andika; font-style: italic; color: #5a3a22; max-width: 130px; }
+.jspec { width: calc(var(--cw) + 16px); }
+.jspec b { font: 700 16px/1.15 Andika; color: #2b1608; margin-top: 2px; }
+.jspec i { font: 400 15px/1.15 Andika; font-style: italic; color: #5a3a22; }
 .jspec canvas { filter: drop-shadow(0 3px 3px rgba(0,0,0,.35)); }
 .jempty { font: 400 22px/1.4 var(--font-display); color: #6a4a2c; text-align: center; padding: 30px 10px; }
 .jline { font: 400 24px/1.35 var(--font-display); margin: 10px 0 0; color: #3a2a1c; } .jline.sm { font-size: 20px; opacity: .85; }
@@ -335,3 +336,15 @@ body.page-hidden *, body.page-hidden *::before, body.page-hidden *::after { anim
 .stage.k-phone .dfront .dplate { top: 34px; left: 12px; right: 12px; }
 .stage.k-phone .dfront .handle { bottom: 8px; height: 12px; width: 52px; margin-left: -26px; border-width: 5px; }
 .domes { position: absolute; z-index: 6; display: flex; gap: 6px; pointer-events: none; filter: drop-shadow(0 4px 3px rgba(0,0,0,.5)); }
+
+.end-cab { position: absolute; z-index: 2; border-radius: 8px; background: var(--tex-mahogany) center / 512px, #5E2A17; box-shadow: 0 18px 30px rgba(0,0,0,.6), inset 0 4px 0 rgba(255,200,140,.28), inset 0 -4px 0 rgba(0,0,0,.4), 0 0 0 5px #3a1a0d, 0 0 60px 10px rgba(255,214,130,.25); }
+.dfront.end { pointer-events: none; z-index: 3; }
+.dfront.end::before { display: none; }
+.dfront.lit { box-shadow: 0 4px 0 #1d0c07, 0 14px 18px rgba(0,0,0,.55), 0 -10px 22px 2px rgba(255,214,130,.55), inset 0 0 0 2px rgba(0,0,0,.5); }
+.dfront .peek { position: absolute; left: 12%; right: 12%; top: -13px; height: 16px; display: flex; gap: 6px; justify-content: center; z-index: -1; }
+.dfront .peek i { display: block; width: 26%; border-radius: 3px 3px 0 0; background: #F1E6C6; box-shadow: 0 -1px 0 #B8903A, inset 0 -4px 6px rgba(0,0,0,.25); }
+.dfront .peek i:nth-child(2) { margin-top: -5px; transform: rotate(3deg); } .dfront .peek i:nth-child(1) { transform: rotate(-4deg); }
+.stage.k-phone .dfront.end .tab-holder { width: 44px; margin-left: -22px; } .stage.k-phone .dfront.end .enamel { width: 34px; }
+.end-win-frame { position: absolute; z-index: 1; border-radius: 40% 40% 4px 4px / 12% 12% 4px 4px; background: var(--tex-mahogany) center / 512px, #4A2012; box-shadow: 0 14px 24px rgba(0,0,0,.6), inset 0 0 0 3px #1d0c07; }
+.garden-win.end-win { z-index: 2; border-radius: 38% 38% 3px 3px / 11% 11% 3px 3px; }
+.book:not(.two) .jh small { margin-right: 48px; }
