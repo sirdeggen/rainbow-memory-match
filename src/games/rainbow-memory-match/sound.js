@@ -80,12 +80,15 @@ function bell(ctx, dest, t, f, g, decay = 1.1) {
   }
 }
 
-function pluck(ctx, dest, t, f, g, damp, slide) {
+// A lowpass inside a feedback loop must have no resonance. The default Q (1 dB) lifts some notes by 1.25,
+// so the loop gain passes 1 and the sound grows into a scream. At this Q the filter never lifts anything.
+export const LOOP_Q = -3.02;
+export function pluck(ctx, dest, t, f, g, damp, slide) {
   const src = ctx.createBufferSource(); src.buffer = noise(ctx);
   const delay = ctx.createDelay(0.1); delay.delayTime.setValueAtTime(1 / f, t);
   if (slide) delay.delayTime.linearRampToValueAtTime((1 / f) * 1.06, t + 0.25);
-  const fb = ctx.createGain(); fb.gain.value = damp;
-  const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = slide ? 1200 : 3000;
+  const fb = ctx.createGain(); fb.gain.setValueAtTime(Math.min(0.96, damp), t); fb.gain.setValueAtTime(0, t + 1.2);
+  const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = slide ? 1200 : 3000; lp.Q.value = LOOP_Q;
   const out = gainEnv(ctx, dest, t, Math.min(MAX_GAIN, g), 0.004, 0.9);
   const burst = ctx.createGain(); burst.gain.setValueAtTime(1, t); burst.gain.setValueAtTime(0, t + 0.008);
   src.connect(burst); burst.connect(delay); delay.connect(lp); lp.connect(fb); fb.connect(delay); lp.connect(out);
