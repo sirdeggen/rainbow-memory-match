@@ -83,7 +83,6 @@ const OTTER = {
   ear: { kind: 'up', len: 2.5, w: 3.5, ang: 0.2 }, tail: { kind: 'bush', len: 26, tip: null }, tailFill: '#7A5230',
   pattern(pl, c) {
     pl.paint(`<ellipse cx="${r2(c.hx + c.r * 0.6)}" cy="${r2(c.hy + c.r * 0.5)}" rx="${r2(c.r * 1.0)}" ry="${r2(c.r * 0.45)}" fill="#E2CBA4"/>`);
-    clipStripes(pl, c, '#4a3018', 71, 11, 1, 0.1);
   },
   extra(pl, c) {
     pl.line(`M${r2(c.hx + c.r * 1.2)} ${r2(c.hy + c.r * 0.3)}l8 -2M${r2(c.hx + c.r * 1.2)} ${r2(c.hy + c.r * 0.45)}l8 1.500M${r2(c.hx + c.r * 1.1)} ${r2(c.hy + c.r * 0.55)}l7 4`, 0.5, 0.9);

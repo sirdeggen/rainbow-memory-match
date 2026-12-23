@@ -32,7 +32,7 @@ export function mount(ctx, args = {}) {
     layer = st.el; readyP = st.ready;
     const el = layer;
     const girl = (w, pose, hh, x, bottom, flip = false) => figure(el, w, { pose, height: hh, x, bottom, flip, z: 3 });
-    const base = safeB + 4;
+    const base = safeB + (phone ? 120 : 112);
     if (b.id === 'street') {
       girl('audrey', 'idle', land ? 260 : phone ? 200 : 270, land ? vp.w * 0.34 : vp.w * 0.14, base + 4);
       girl('mia', 'idle', land ? 240 : phone ? 186 : 250, land ? vp.w * 0.34 + 190 : vp.w * 0.14 + 190, base + 4);

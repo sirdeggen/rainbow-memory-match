@@ -273,7 +273,7 @@ const WINTER = {
     pl.shape(st.d, '#F1EDE4', { w: 1 });
     let m = ''; for (let i = 0; i < 12; i += 1) m += `M${r2(46 + (i % 3) * 3)} ${r2(88 - i * 4.500)}l${r2(2.500 + (i % 2) * 2)} 0`;
     pl.inkRaw(`<path d="${m}" stroke="#241F2B" stroke-width="1.700" stroke-linecap="round"/>`);
-    bare(pl, 51, 48, -Math.PI / 2, 17, 5, { spread: 38, droop: 4, seed: 47, trunkW: 3 });
+    bare(pl, 51, 52, -Math.PI / 2, 14, 5, { spread: 38, droop: 4, seed: 47, trunkW: 3 });
     snowDots(pl, 24, 10);
   },
   sycamore(pl) { winterBg(pl); fit(pl, 1.0, 0); bare(pl, 50, 90, -Math.PI / 2, 17, 6, { spread: 34, seed: 49, trunkW: 5.500 }); snowDots(pl, 24, 11); },
