@@ -167,31 +167,36 @@ export const WICK_POSE_NAMES = Object.keys(WICK_POSES);
 
 export function wickSvg({ pose = 'idle', height = 130 } = {}) {
   const p = WICK_POSES[pose] || WICK_POSES.idle;
-  const W = '#F6EBD0'; const RIM = '#B9873C'; const BUFF = '#D9A24A'; const SPECK = '#8A6A45';
-  const body = spline([[50, 64], [78, 74], [86, 104], [76, 132], [50, 138], [24, 132], [14, 104], [22, 74]], true, 0.5);
-  const wingL = spline([[24, 78], [12, 100], [16, 128], [30, 126], [32, 96]], true, 0.5);
-  const wingR = spline([[76, 78], [88, 100], [84, 128], [70, 126], [68, 96]], true, 0.5);
-  const wl = p.wings; const wr = p.point ? 0 : p.wings;
+  const W = '#F6EBD0'; const RIM = '#A8742E'; const BUFF = '#D9A24A'; const SPECK = '#8A6A45'; const GREY = '#B7A98C';
+  const body = spline([[50, 66], [76, 76], [86, 104], [78, 132], [50, 138], [22, 132], [14, 104], [24, 76]], true, 0.5);
+  // closed wings, long and barred, crossing at the tail
+  const wingL = spline([[26, 78], [12, 100], [14, 126], [24, 138], [34, 126], [34, 94]], true, 0.5);
+  const wingR = spline([[74, 78], [88, 100], [86, 126], [76, 138], [66, 126], [66, 94]], true, 0.5);
   let sp = '';
-  for (let i = 0; i < 26; i += 1) { const a = Math.sin(i * 7.1) * 43758; const f = (k) => ((a * k) % 1 + 1) % 1; sp += `<circle cx="${r2(18 + f(1.3) * 18)}" cy="${r2(82 + f(2.1) * 44)}" r="${r2(0.8 + f(3.3) * 0.7)}"/><circle cx="${r2(66 + f(5.1) * 18)}" cy="${r2(82 + f(7.1) * 44)}" r="${r2(0.8 + f(9.3) * 0.7)}"/>`; }
-  const disc = spline([[50, 30], [64, 20], [78, 24], [86, 40], [82, 58], [64, 72], [50, 66], [36, 72], [18, 58], [14, 40], [22, 24], [36, 20]], true, 0.5);
+  for (let i = 0; i < 30; i += 1) { const a = Math.sin(i * 7.1) * 43758; const f = (k) => ((a * k) % 1 + 1) % 1; sp += `<circle cx="${r2(38 + f(1.3) * 24)}" cy="${r2(86 + f(2.1) * 44)}" r="${r2(0.7 + f(3.3) * 0.6)}"/>`; }
+  // the heart-shaped facial disc: two lobes, a dip at the crown, a point under the beak
+  const disc = 'M50 30C44 16 22 14 15 34C9 52 24 68 50 79C76 68 91 52 85 34C78 14 56 16 50 30Z';
+  const inner = 'M50 34C45 24 29 23 24 37C20 50 31 61 50 70C69 61 80 50 76 37C71 23 55 24 50 34Z';
+  const dx = p.side ? 2.2 : 0;
   const eye = (cx, cy, open) => open <= 0.05
     ? `<path d="M${cx - 6} ${cy}q6 5 12 0" stroke="${INK}" stroke-width="1.800" fill="none" stroke-linecap="round"/>`
-    : `<g class="eye"><circle cx="${cx}" cy="${cy}" r="8.600" fill="#fff" fill-opacity=".25" stroke="${SPECK}" stroke-width=".8"/><ellipse cx="${cx}" cy="${cy}" rx="6.400" ry="${r2(6.400 * open)}" fill="#14101a"/><circle cx="${cx + 2}" cy="${cy - 2}" r="1.700" fill="#fff"/></g>`;
+    : `<g class="eye"><ellipse cx="${cx}" cy="${cy}" rx="9" ry="9.6" fill="#B58A52" opacity=".55"/><circle cx="${cx}" cy="${cy}" r="6.6" fill="#14101a" stroke="${INK}" stroke-width=".6"/><ellipse cx="${cx + dx}" cy="${cy}" rx="6" ry="${r2(6 * open)}" fill="#14101a"/><circle cx="${cx + dx + 2}" cy="${cy - 2.2}" r="1.8" fill="#fff"/></g>`;
   const beakOpen = p.beak ? 3 : 0;
-  const pointWing = p.point ? `<path d="M76 84Q102 78 112 70" stroke="${INK}" stroke-width="12" stroke-linecap="round"/><path d="M76 84Q102 78 112 70" stroke="${BUFF}" stroke-width="10" stroke-linecap="round"/><path d="M104 72l8-4M104 76l9-1" stroke="${INK}" stroke-width="1"/>` : '';
+  const pointWing = p.point ? `<path d="M78 86Q102 80 112 70" stroke="${INK}" stroke-width="12" stroke-linecap="round"/><path d="M78 86Q102 80 112 70" stroke="${BUFF}" stroke-width="10" stroke-linecap="round"/><path d="M104 72l8-4M104 76l9-1" stroke="${INK}" stroke-width="1"/>` : '';
+  const bars = (sx) => [96, 106, 116, 126].map((y, i) => `<path d="M${sx - 8 + (i % 2)} ${y}q8 5 16 0" stroke="${SPECK}" stroke-width=".9" fill="none" opacity=".85"/>`).join('');
+  const wl = p.wings; const wr = p.point ? 0 : p.wings;
   return `<svg class="wick wick-${pose}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 150" width="${Math.round((height * 120) / 150)}" height="${height}" aria-hidden="true"><defs>${HATCH}</defs>
 <g class="breathe" style="transform-origin:50px 138px">
 <g class="feet"><path d="M38 134l-3 10M42 134v10M46 134l3 10M54 134l-3 10M58 134v10M62 134l3 10" stroke="#D9C9A0" stroke-width="3" stroke-linecap="round"/><path d="M30 143h40" stroke="#5a3a1a" stroke-width="4" stroke-linecap="round"/></g>
-${sh(body, W, { w: 1.4 })}<g fill="${SPECK}" opacity=".75">${sp}</g>
-${sh(wingL, BUFF, { w: 1.3 })}${sh(wingR, BUFF, { w: 1.3 })}
-<path d="M18 90q4 -2 8 0M18 100q5 -2 9 0M20 110q4 -2 8 0M74 90q4 2 8 0M73 100q5 2 9 0M72 110q4 2 8 0" stroke="${SPECK}" stroke-width=".8" fill="none"/>
-${wl ? '' : ''}${pointWing}
-<g class="head" style="transform-origin:50px 70px;transform:rotate(${p.tilt}deg)">
-${sh(spline([[22, 28], [30, 16], [50, 22], [70, 16], [78, 28], [74, 44], [50, 38], [26, 44]], true, 0.4), BUFF, { w: 1.2 })}
-${sh(disc, W, { w: 1.5 })}<path d="${disc}" fill="none" stroke="${RIM}" stroke-width="2.400" transform="translate(50 45) scale(.93) translate(-50 -45)" opacity=".9"/>
-<path d="M50 40Q44 54 50 66Q56 54 50 40z" fill="${W}" stroke="${RIM}" stroke-width=".8"/>
-${eye(34, 44, p.eyes)}${eye(66, 44, p.eyes)}
-<path d="M50 46l-4 12q4 ${5 + beakOpen} 8 0z" fill="#D9C9A0" stroke="${INK}" stroke-width="1.100" stroke-linejoin="round"/>
-</g></g></svg>`;
+${sh(body, W, { w: 1.4 })}<g fill="${SPECK}" opacity=".7">${sp}</g>
+<g transform="rotate(${wl * 1.3} 26 80)">${sh(wingL, BUFF, { w: 1.3 })}<path d="M20 90V128M26 88V130" stroke="${GREY}" stroke-width="2" opacity=".5"/>${bars(24)}</g>
+<g transform="rotate(${-wr * 1.3} 74 80)">${sh(wingR, BUFF, { w: 1.3 })}<path d="M80 90V128M74 88V130" stroke="${GREY}" stroke-width="2" opacity=".5"/>${bars(76)}</g>
+${pointWing}
+<g transform="rotate(${p.tilt} 50 78)"><g class="head-sway">
+${sh('M24 30C28 16 44 16 50 26C56 16 72 16 76 30C74 40 62 36 50 40C38 36 26 40 24 30Z', BUFF, { w: 1.2 })}
+${sh(disc, W, { w: 1.6 })}<path d="${inner}" fill="none" stroke="${RIM}" stroke-width="1.8" opacity=".85"/>
+<path d="M50 28V50" stroke="${RIM}" stroke-width="1" opacity=".5"/>
+${eye(35, 46, p.eyes)}${eye(65, 46, p.eyes)}
+<path d="M50 46Q43 52 46.600 62Q50 ${68 + beakOpen} 53.400 62Q57 52 50 46z" fill="#E4D6B0" stroke="${INK}" stroke-width="1.200" stroke-linejoin="round"/><path d="M47 60q3 3 6 0" stroke="${INK}" stroke-width=".9" fill="none"/>
+</g></g></g></svg>`;
 }

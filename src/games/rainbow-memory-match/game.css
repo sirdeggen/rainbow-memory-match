@@ -17,6 +17,8 @@
 .figure .pony { animation: pony 1.2s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 10% 10%; }
 .figure .lid { animation: blink 4.6s infinite; }
 .figure .eye { animation: none; }
+.wick .head-sway { transform-origin: 50px 78px; animation: wturn 9s ease-in-out infinite; }
+@keyframes wturn { 0%, 55%, 100% { transform: rotate(0deg); } 62%, 78% { transform: rotate(-4deg); } 88% { transform: rotate(3deg); } }
 .wick .eye { animation: wblink 5.2s infinite; transform-box: fill-box; transform-origin: 50% 50%; }
 .figure.turn { filter: drop-shadow(0 0 14px rgba(255, 220, 140, 0.55)); }
 @keyframes breathe { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.2px); } }
@@ -25,7 +27,7 @@
 @keyframes wblink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.08); } }
 body.page-hidden *, body.page-hidden *::before, body.page-hidden *::after { animation-play-state: paused !important; }
 @media (prefers-reduced-motion: reduce) {
-  .figure .breathe, .figure .pony, .figure .lid, .wick .eye { animation: none; }
+  .figure .breathe, .figure .pony, .figure .lid, .wick .eye, .wick .head-sway { animation: none; }
   * { transition-duration: 0.01ms !important; }
 }
 .perch { position: absolute; width: 90px; z-index: 3; }
