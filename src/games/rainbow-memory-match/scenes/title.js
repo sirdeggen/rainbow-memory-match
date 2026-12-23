@@ -6,6 +6,8 @@ import { kind } from '../logic/layout.js';
 import { CHAPTER } from '../logic/data.js';
 import { text } from '../logic/story.js';
 import { createAtmosphere } from '../art/atmosphere.js';
+import { drawerState } from './cabinet.js';
+import { RIBBON, CHAPTERS } from '../logic/data.js';
 
 export function placeName(save) {
   const cur = save.current;
@@ -25,18 +27,30 @@ export function mount(ctx) {
   const L = titleLayout(vp.w, vp.h, vp.w > vp.h);
   const atm = createAtmosphere(el, 'little', vp);
   const figs = [];
+  // the cabinet shows what she has done: a finished drawer stands ajar with warm light, a started one is pulled out a little
+  CHAPTERS.forEach((c, i) => {
+    const st = drawerState(save, c.id);
+    if (st === 'shut') return;
+    const r = L.drawers[i];
+    const d = h('div', `dfront ${st === 'open' ? 'ajar lit' : 'ajar'} end`, { 'aria-hidden': 'true' });
+    placeBox(d, r.x, r.y, r.w, r.h);
+    d.style.setProperty('--ribbon', RIBBON[c.ribbon]);
+    d.innerHTML = `${st === 'open' ? '<span class="peek"><i></i><i></i><i></i></span>' : ''}<span class="tab-holder"><i class="enamel"></i></span><span class="handle"></span>`;
+    d.style.pointerEvents = 'none'; d.style.zIndex = '1';
+    el.appendChild(d);
+  });
 
   // people and Wick
   const audH = land ? Math.round(vp.h * 0.4) : phone ? 200 : Math.round(vp.h * 0.32);
   const dy = (vp.w > vp.h ? 0.8 : phone ? 0.66 : 0.78) * vp.h;
   const fy = land || phone ? dy : dy - 96; // portrait: the girls stand clear of the buttons
   const audX = land ? vp.w * 0.755 : vp.w * 0.5 - audH * 0.3;
-  const aud = figure(el, 'audrey', { pose: 'looking', height: audH, x: audX, y: fy - audH + 22, z: 4 });
+  const aud = figure(el, 'audrey', { pose: 'showing', height: audH, x: audX, y: fy - audH + 22, z: 4 });
   const mia = figure(el, 'mia', { pose: 'idle', height: Math.round(audH * 0.9), x: land ? vp.w * 0.655 : vp.w * 0.5 - audH * 0.78, y: fy - audH * 0.9 + 22, z: 3 });
   const wickH = phone ? 96 : land ? 112 : 110;
   const wick = figure(el, 'wick', { pose: 'idle', height: wickH, x: land ? L.cab.x + L.cab.w - wickH * 0.8 - 8 : vp.w / 2 - wickH * 0.4, y: L.plate.y - 8 - wickH + 6, z: 2 });
   figs.push(aud, mia, wick);
-  for (const f of [aud, mia]) { const hh = parseFloat(f.el.firstChild.getAttribute('height')); const cut = parseFloat(f.el.style.top) + hh - (fy - 6); if (cut > 0) f.el.style.clipPath = `inset(-60px -60px ${Math.round(cut)}px -60px)`; }
+  for (const f of [aud, mia]) { const hh = parseFloat(f.el.querySelector('svg').getAttribute('height')); const cut = parseFloat(f.el.style.top) + hh - (fy - 6); if (cut > 0) f.el.style.clipPath = `inset(-60px -60px ${Math.round(cut)}px -60px)`; }
 
   // buttons on the desk
   const row = h('div', 'title-buttons');

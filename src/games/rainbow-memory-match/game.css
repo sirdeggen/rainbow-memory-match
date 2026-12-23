@@ -10,7 +10,8 @@
 /* ---- people and Wick ---------------------------------------------------------------------- */
 .figure { pointer-events: none; }
 .figure.crop svg { overflow: hidden; }
-.figure svg { display: block; overflow: visible; filter: drop-shadow(0 6px 5px rgba(0, 0, 0, 0.45)); }
+.figure .gshadow { position: absolute; left: 6%; right: 6%; bottom: -4px; height: 16px; border-radius: 50%; background: radial-gradient(ellipse at 50% 50%, rgba(0,0,0,.5), rgba(0,0,0,.18) 55%, transparent 72%); pointer-events: none; }
+.figure svg { position: relative; display: block; overflow: visible; filter: drop-shadow(0 6px 5px rgba(0, 0, 0, 0.45)); }
 .figure.flip svg { transform: scaleX(-1); }
 .figure .breathe { animation: breathe 4s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
 .figure .pony { animation: pony 1.2s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 10% 10%; }

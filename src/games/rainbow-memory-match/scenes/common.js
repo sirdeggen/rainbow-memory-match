@@ -21,7 +21,8 @@ export function makeStage(ctx, roomId, { dim = 0 } = {}) {
 /** A person or Wick as a positioned layer. Returns a handle with setPose(). */
 export function figure(parent, who, { pose = 'idle', height = 280, x = 0, y = 0, bottom = null, crop = false, flip = false, z = 3, cls = '' } = {}) {
   const el = h('div', `figure ${who} ${cls}`);
-  const render = (p) => { el.innerHTML = who === 'wick' ? wickSvg({ pose: p, height }) : personSvg(who, { pose: p, crop, height }); };
+  const shadow = who !== 'wick' && !crop ? '<i class="gshadow"></i>' : '';
+  const render = (p) => { el.innerHTML = shadow + (who === 'wick' ? wickSvg({ pose: p, height }) : personSvg(who, { pose: p, crop, height })); };
   render(pose);
   el.style.left = `${Math.round(x)}px`;
   if (bottom !== null) el.style.bottom = `${Math.round(bottom)}px`; else el.style.top = `${Math.round(y)}px`;

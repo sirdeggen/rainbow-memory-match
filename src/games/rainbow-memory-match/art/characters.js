@@ -30,6 +30,7 @@ const POSES = {
   thinking: { l: [24, -60], r: [14, 8], tilt: 8, eyes: 'up', mouth: 'o' },
   carrying: { l: [24, -62], r: [24, -62], tilt: 0, eyes: 'down', mouth: 'smile' },
   looking: { l: [9, 6], r: [50, 148], tilt: 0, eyes: 'open', mouth: 'o', glass: true },
+  showing: { l: [9, 6], r: [40, 85], tilt: -2, eyes: 'open', mouth: 'smile', lens: true },
   pointing: { l: [9, 6], r: [82, -4], tilt: 5, eyes: 'open', mouth: 'open' },
   kneeling: { l: [24, -62], r: [24, -62], tilt: 0, eyes: 'down', mouth: 'smile', kneel: true },
   seated: { l: [9, 6], r: [9, 6], tilt: 0, eyes: 'open', mouth: 'smile', kneel: true },
@@ -123,6 +124,11 @@ function girl(spec, poseName) {
     const [gx, gy] = aR.hand; const lx = cx + 13; const ly = cy + 3;
     head.push(`<path d="M${lx + 8} ${ly + 11}L${r2(gx)} ${r2(gy - 2)}" stroke="#4A3210" stroke-width="5.200" stroke-linecap="round"/><path d="M${lx + 8} ${ly + 11}L${r2(gx)} ${r2(gy - 2)}" stroke="#B8903A" stroke-width="3" stroke-linecap="round"/>`);
     head.push(`<circle cx="${lx}" cy="${ly}" r="15" fill="#F2D0B1"/><ellipse cx="${lx}" cy="${ly}" rx="9" ry="9.600" fill="#fff" stroke="${INK}" stroke-width="1"/>${dot(lx, ly, 6.200)}${dot(lx + 2, ly - 2.200, 1.900, '#fff')}<circle cx="${lx}" cy="${ly}" r="15" fill="#FFF1B4" fill-opacity=".18" stroke="#B8903A" stroke-width="3.400"/><path d="M${lx - 9} ${ly - 8}a12 12 0 0 1 8 -5" stroke="#fff" stroke-width="1.600" fill="none" stroke-linecap="round" opacity=".85"/>`);
+  }
+  if (pose.lens) {
+    // the lens held up beside her, not in front of her face, so both eyes show
+    const [gx, gy] = aR.hand; const cx2 = gx + 6; const cy2 = gy - 26;
+    parts.push(`<path d="M${r2(gx)} ${r2(gy - 3)}L${r2(cx2 - 2)} ${r2(cy2 + 14)}" stroke="#4A3210" stroke-width="5.2" stroke-linecap="round"/><path d="M${r2(gx)} ${r2(gy - 3)}L${r2(cx2 - 2)} ${r2(cy2 + 14)}" stroke="#B8903A" stroke-width="3" stroke-linecap="round"/><circle cx="${r2(cx2)}" cy="${r2(cy2)}" r="16" fill="#D8F0F4" fill-opacity=".35" stroke="#B8903A" stroke-width="3.6"/><circle cx="${r2(cx2)}" cy="${r2(cy2)}" r="16" fill="none" stroke="#4A3210" stroke-width=".8"/><path d="M${r2(cx2 - 9)} ${r2(cy2 - 5)}a10 10 0 0 1 8 -7" stroke="#fff" stroke-opacity=".8" stroke-width="2.4" fill="none" stroke-linecap="round"/>`);
   }
   parts.push(`<g class="head" style="transform-origin:60px 86px;transform:rotate(${pose.tilt}deg) scale(1.16)">${head.join('')}</g>`);
   parts.push('</g>');

@@ -174,6 +174,17 @@ function title(W, H, land) {
   const dy = land ? H * 0.8 : W < 500 ? H * 0.66 : H * 0.78;
   s += `<defs><linearGradient id="dk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2E5A40"/><stop offset="1" stop-color="#162A1E"/></linearGradient></defs>`;
   s += `<rect x="0" y="${r2(dy)}" width="${W}" height="${r2(H - dy)}" fill="url(#dk)"/><rect x="0" y="${r2(dy - 10)}" width="${W}" height="12" fill="#7B3A1F" stroke="#1d0c07" stroke-width="2"/><rect x="0" y="${r2(dy - 10)}" width="${W}" height="4" fill="#B8903A"/>`;
+  // the Keeper's blotter with an open ledger, and a pool of lamplight across the desk (landscape; the portrait desk is under the buttons)
+  if (land) {
+    const bx = W * 0.665; const bw = W * 0.325; const by = dy + 12; const bh = H - dy - 26;
+    s += `<defs><radialGradient id="tbl" cx=".55" cy=".2" r=".8"><stop offset="0" stop-color="#FFE29A" stop-opacity=".4"/><stop offset="1" stop-color="#FFE29A" stop-opacity="0"/></radialGradient></defs>`;
+    s += `<rect x="${r2(bx)}" y="${r2(by)}" width="${r2(bw)}" height="${r2(bh)}" rx="7" fill="#4A1620" stroke="#B8903A" stroke-width="3"/><rect x="${r2(bx + 8)}" y="${r2(by + 8)}" width="${r2(bw - 16)}" height="${r2(bh - 16)}" rx="4" fill="none" stroke="#B8903A" stroke-width="1" opacity=".55"/>`;
+    for (const [cx0, cy0, a, b] of [[bx, by, 1, 1], [bx + bw, by, -1, 1], [bx, by + bh, 1, -1], [bx + bw, by + bh, -1, -1]]) s += `<path d="M${r2(cx0)} ${r2(cy0 + b * 26)}V${r2(cy0)}H${r2(cx0 + a * 26)}" fill="none" stroke="#E2BF63" stroke-width="5"/>`;
+    // an open ledger with ruled lines and a ribbon
+    const lx = bx + 14; const ly = by + 20;
+    s += `<g transform="translate(${r2(lx)} ${r2(ly)}) rotate(-3)"><path d="M0 6L56 0L112 6V70L56 64L0 70z" fill="#EADBB4" stroke="#4A3320" stroke-width="2"/><path d="M56 0V64" stroke="#4A3320" stroke-width="1.6"/>${[0, 1, 2, 3, 4].map((i) => `<path d="M8 ${16 + i * 10}L50 ${12 + i * 10}M62 ${12 + i * 10}L104 ${16 + i * 10}" stroke="#7a5a3a" stroke-width="1" opacity=".7"/>`).join('')}<path d="M52 64q-2 12 -6 20" stroke="#8F2230" stroke-width="3" fill="none"/></g>`;
+    s += `<ellipse cx="${r2(bx + bw * 0.6)}" cy="${r2(by + bh * 0.3)}" rx="${r2(bw * 0.7)}" ry="${r2(bh * 0.9)}" fill="url(#tbl)"/>`;
+  }
   // an open drawer with cards and the key on the desk
   const ox = land ? W * 0.76 : W * 0.5; const oy = dy + 14;
   s += `<g transform="translate(${r2(ox)} ${r2(oy)})"><path d="M0 8L${r2(W * 0.2)} 8L${r2(W * 0.19)} 40L10 40z" fill="#4A2012" stroke="#1d0c07" stroke-width="2.500"/><path d="M8 12h${r2(W * 0.2 - 16)}" stroke="#24402E" stroke-width="10"/>`;
