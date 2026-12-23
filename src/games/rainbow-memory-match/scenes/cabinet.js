@@ -44,7 +44,7 @@ export function mount(ctx) {
   // the garden window
   const returned = Object.keys(save.returns).map((c) => VISITOR_OF[c]);
   const win = h('div', 'garden-win'); placeBox(win, L.win.x, L.win.y, L.win.w, L.win.h);
-  win.innerHTML = gardenSvg(furthestNo(save), returned);
+  win.innerHTML = gardenSvg(furthestNo(save), returned, L.win.w / L.win.h > 1.8);
   el.appendChild(win);
   // the visitors can be touched: each does a small thing and is named
   const vis = [];

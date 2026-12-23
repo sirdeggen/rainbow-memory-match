@@ -19,7 +19,7 @@ export function mount(ctx, args = {}) {
   const returned = CHAPTERS.map((c) => VISITOR_OF[c.id]);
   const top = C.safeT + (phone ? 100 : 112);
   const cabR = land ? { x: 48, y: top + 28, w: Math.round(vp.w * 0.6), h: 270 } : phone ? { x: 8, y: top + 20, w: vp.w - 16, h: 190 } : { x: 36, y: top + 30, w: vp.w - 72, h: 270 };
-  const winR = land ? { x: cabR.x + cabR.w + 36, y: top + 20, w: vp.w - (cabR.x + cabR.w + 36) - 40, h: 290 } : phone ? { x: (vp.w - 300) / 2, y: cabR.y + cabR.h + 22, w: 300, h: 158 } : { x: (vp.w - 440) / 2, y: cabR.y + cabR.h + 34, w: 440, h: 232 };
+  const winR = land ? { x: cabR.x + cabR.w + 36, y: top + 20, w: vp.w - (cabR.x + cabR.w + 36) - 40, h: 290 } : phone ? { x: 14, y: cabR.y + cabR.h + 22, w: vp.w - 28, h: Math.round((vp.w - 28) / 3.2) } : { x: 40, y: cabR.y + cabR.h + 34, w: vp.w - 80, h: Math.round((vp.w - 80) / 3.2) };
   const carcase = h('div', 'end-cab'); placeBox(carcase, cabR.x, cabR.y, cabR.w, cabR.h); el.appendChild(carcase);
   const cols = 3; const rows = 2; const gp = 12; const pd = 14;
   const dw = Math.floor((cabR.w - 2 * pd - (cols - 1) * gp) / cols); const dh = Math.floor((cabR.h - 2 * pd - (rows - 1) * gp) / rows);
@@ -31,7 +31,7 @@ export function mount(ctx, args = {}) {
     el.appendChild(d);
   });
   const gwin = h('div', 'garden-win night end-win'); placeBox(gwin, winR.x, winR.y, winR.w, winR.h);
-  gwin.innerHTML = gardenSvg(5, returned); if (!land) gwin.querySelector('svg')?.setAttribute('viewBox', '0 128 300 158');
+  gwin.innerHTML = gardenSvg(5, returned, !land);
   const frame = h('div', 'end-win-frame'); placeBox(frame, winR.x - 10, winR.y - 10, winR.w + 20, winR.h + 20);
   el.append(frame, gwin);
   const ah = land ? 250 : phone ? 150 : 260;
