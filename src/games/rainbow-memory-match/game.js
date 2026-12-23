@@ -56,6 +56,12 @@ export function mount(root, { audio, onHome }) {
     resetSave() { store.replace(freshKeeping(store.get())); },
   };
 
+  // label plates are spaced by their measured text, so the faces must be loaded before a scene is laid out
+  let fontsOk = null;
+  const fontsReady = () => (fontsOk ||= Promise.race([
+    Promise.all([document.fonts.load('700 18px Andika'), document.fonts.load('18px "Goudy Bookletter 1911"')]).catch(() => {}),
+    new Promise((r) => setTimeout(r, 1500)),
+  ]));
   let token = 0;
   let queued = null;
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -65,6 +71,7 @@ export function mount(root, { audio, onHome }) {
     if (ctx.transitioning) { queued = [name, args, { instant }]; return; }
     ctx.transitioning = true;
     const mine = ++token;
+    await fontsReady();
     ctx.ready = false;
     ctx.busy = true;
     const fade = instant ? 0 : reduced() ? 120 : 180;

@@ -1,5 +1,5 @@
 // The Cabinet: six drawers (five ribbons and the Sorting Table), the garden window, the desk with the journal.
-import { h, disc, placeBox, rectOf, setOn } from '../ui.js';
+import { h, disc, placeBox, rectOf, setOn, widthOf } from '../ui.js';
 import { makeStage, figure, topBar } from './common.js';
 import { cabinetLayout } from '../art/rooms.js';
 import { gardenSvg, VISITOR_OF } from '../art/garden.js';
@@ -36,6 +36,7 @@ export function mount(ctx) {
   const K = kind(vp); const phone = K === 'phone'; const land = K === 'land';
   const save = ctx.save;
   const L = cabinetLayout(vp.w, vp.h, K);
+  const C = chrome(vp);
   const { el, ready } = makeStage(ctx, 'cabinet');
   ctx.update((s) => { s.place = { scene: 'cabinet', drawer: null }; });
   ctx.sound.setDrawer(Math.min(5, furthestNo(save)));
@@ -82,11 +83,10 @@ export function mount(ctx) {
     const r = L.drawers[CHAPTERS.findIndex((c) => c.id === sug)];
     // never under the Back button: on the first drawer he sits further along its top
     figure(el, 'wick', { pose: 'idle', height: wh, x: Math.max(r.x + r.w - wh * 0.9 - 8, r.y < 200 ? 196 : 0), y: r.y - wh + 4, z: 7 });
-  } else figure(el, 'wick', { pose: 'asleep', height: wh, x: phone ? 12 : land ? vp.w * 0.62 : 18, y: phone ? L.deskY + 6 : land ? L.deskY - wh + 20 : L.deskY + 70, z: 7 });
+  } else figure(el, 'wick', { pose: 'asleep', height: wh, x: phone ? 12 : land ? vp.w * 0.62 : 190, y: phone ? L.deskY + 6 : land ? L.deskY - wh + 20 : vp.h - C.safeB - 122 - 12, z: 7 });
 
   // the desk
   const desk = h('div', 'desk-front'); desk.style.top = `${L.deskY - 10}px`; el.appendChild(desk);
-  const C = chrome(vp);
   // keepsake plates on the desk: one oval brass frame for every visitor she has taken home, with the animal engraved in it
   const domes = CHAPTERS.filter((c) => save.returns[c.id]);
   if (land || !phone) {
@@ -99,7 +99,7 @@ export function mount(ctx) {
     el.appendChild(blot);
   }
   if (domes.length && !phone) {
-    const kw = land ? 92 : 64; const gapK = land ? 10 : 6;
+    const kw = land ? 92 : 80; const gapK = land ? 10 : 12;
     const x0 = land ? 214 : vp.w - 18 - domes.length * (kw + gapK);
     const y0 = land ? L.deskY + 22 : L.deskY + 30;
     const g = h('div', 'keeps', { 'aria-hidden': 'true' }); placeBox(g, x0, y0, domes.length * (kw + gapK), kw * 1.25 + 40);
@@ -108,8 +108,8 @@ export function mount(ctx) {
     el.appendChild(g);
   }
   const crop = true;
-  const ah = phone ? 0 : land ? 275 : 172;
-  const ax = land ? vp.w - 2 * 150 - 40 : vp.w * 0.07;
+  const ah = phone ? 0 : land ? 275 : 156;
+  const ax = land ? vp.w - 2 * 150 - 40 : 8;
   if (!phone) {
     if (land) {
       // full length, standing in front of the desk on the floor of the room
@@ -132,13 +132,14 @@ export function mount(ctx) {
   const sBtn = disc({ name: 'sound', glyph: 'bell', label: 'SOUND', size, toggle: true, onPress: () => { const n = (ctx.save.sound + 2) % 3; ctx.update((s) => { s.sound = n; }); ctx.sound.setMode(n); ctx.sound.play('tick'); paint(); } });
   const vBtn = disc({ name: 'voice', glyph: 'mouth', label: 'VOICE', size, toggle: true, onPress: () => { const on = !ctx.save.voice; ctx.update((s) => { s.voice = on; }); ctx.speech.setOn(on); ctx.sound.play('tick'); paint(); } });
   const tBtn = disc({ name: 'together', glyph: 'together', label: 'TOGETHER', size: phone ? 64 : 84, toggle: true, onPress: () => { const on = !ctx.save.together; ctx.update((s) => { s.together = on; }); ctx.sound.play('tick'); paint(); } });
+  let gu = null;
+  if (!phone) { gu = disc({ name: 'grownups', glyph: 'keyhole', label: 'GROWN-UPS', size, onPress: () => { ctx.sound.play('tick'); ctx.go('grownups', { from: 'cabinet' }); } }); gu.style.right = '24px'; gu.style.top = `${24 + 4}px`; el.appendChild(gu); }
   const gap = phone ? 10 : 22;
   let rx = vp.w - (phone ? 8 : 28);
-  if (land) rx = vp.w - 24 - 140;
-  for (const b of [tBtn, vBtn, sBtn]) { const w = b === tBtn ? Math.max(phone ? 64 : 84, 102) : Math.max(size, 74); rx -= w; placeBox(b, rx, land ? C.safeT + 4 : dy - 6); rx -= gap; el.appendChild(b); }
+  if (land) rx = vp.w - 24 - widthOf(gu) - gap;
+  for (const b of [tBtn, vBtn, sBtn]) { el.appendChild(b); rx -= widthOf(b); placeBox(b, rx, land ? C.safeT + 4 : dy - 6); rx -= gap; }
   const paint = () => { setOn(sBtn, ctx.save.sound === 2); sBtn.classList.toggle('muted', ctx.save.sound === 0); setOn(vBtn, ctx.save.voice); setOn(tBtn, ctx.save.together); };
   paint();
-  if (!phone) { const gu = disc({ name: 'grownups', glyph: 'keyhole', label: 'GROWN-UPS', size, onPress: () => { ctx.sound.play('tick'); ctx.go('grownups', { from: 'cabinet' }); } }); gu.style.right = '24px'; gu.style.top = `${24 + 4}px`; el.appendChild(gu); }
 
   return {
     ready,

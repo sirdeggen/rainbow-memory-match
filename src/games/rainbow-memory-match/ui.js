@@ -53,6 +53,11 @@ export function plaque({ name, glyph: g, label, sub = '', w = 260, hgt = 96, onP
   return b;
 }
 
+/** The laid-out width of a control (disc or its label plate, whichever is wider), so rows are spaced by real text. */
+export function widthOf(btn, fallback = 72) {
+  return btn.offsetWidth || fallback;
+}
+
 export function placeBox(el, x, y, w, hh) {
   el.style.left = `${Math.round(x)}px`;
   el.style.top = `${Math.round(y)}px`;

@@ -1,5 +1,5 @@
 // The puzzle scene: the drawer, the cards, the threads, the hint ladder, the stage bench, and take-turns.
-import { h, disc, setGlyph, setLabel, setDisabled, placeBox, rectOf } from '../ui.js';
+import { h, disc, setGlyph, setLabel, setDisabled, placeBox, rectOf, widthOf } from '../ui.js';
 import { makeStage, figure, topBar, makeCaption } from './common.js';
 import { PUZZLE, CHAPTER, RIBBON, setKey as keyOf, expandSets } from '../logic/data.js';
 import { gridFor, boardRects, chrome, kind } from '../logic/layout.js';
@@ -161,17 +161,17 @@ export function mount(ctx, args = {}) {
   const bar = topBar(ctx, el, { back: () => leave() });
   const y0 = C.safeT + 4;
   let right = vp.w - C.side;
-  const place = (b, w) => { right -= w; placeBox(b, right, y0); right -= phone ? 9 : 14; };
+  const place = (b, w = widthOf(b)) => { right -= w; placeBox(b, right, y0); right -= phone ? 9 : 14; };
   const hintBtn = disc({ name: 'hint', glyph: 'hint', label: 'HINT', size: big, onPress: () => hint() });
   const pips = h('span', 'pips', {}, '<i></i><i></i><i></i>'); hintBtn.querySelector('.disc').appendChild(pips);
-  el.appendChild(hintBtn); place(hintBtn, Math.max(big, 59));
+  el.appendChild(hintBtn); place(hintBtn);
   let lookBtn = null;
   if (puzzle.mode === 'memory') {
     lookBtn = disc({ name: 'look', glyph: 'close', label: 'CLOSE', size: big, onPress: () => primary() });
-    el.appendChild(lookBtn); place(lookBtn, phone ? 72 : 128);
+    el.appendChild(lookBtn); setLabel(lookBtn, phone ? 'AGAIN' : 'LOOK AGAIN'); const lookW = widthOf(lookBtn); setLabel(lookBtn, 'CLOSE'); place(lookBtn, lookW);
   }
   const undoBtn = disc({ name: 'undo', glyph: 'undo', label: 'UNDO', size, repeat: true, onPress: () => undo() });
-  el.appendChild(undoBtn); place(undoBtn, Math.max(size, 64));
+  el.appendChild(undoBtn); place(undoBtn);
   if (land) {
     const plate = h('div', 'name-plate', {}, `<span>${ch ? ch.drawer : 'The Sorting Table'}</span>`);
     plate.style.left = `${C.side + 72 * 2 + 18 * 2 + 12}px`; plate.style.top = `${y0 + 18}px`;

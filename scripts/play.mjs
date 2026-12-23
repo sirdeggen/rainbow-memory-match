@@ -19,6 +19,27 @@ export async function play({ page, shot, reload, assert, tap, drag }) {
     if (scene) await idle(scene);
   };
   const settle = () => until((s) => s.ready && !s.busy, 'settled');
+  // every brass label: 15 px or more of type, whole inside its plate and the screen, and 6 px clear of every other label
+  const plates = async (where) => {
+    const bad = await page.evaluate(() => {
+      const W = innerWidth; const H = innerHeight; const out = [];
+      const rs = [...document.querySelectorAll('.plate,.dplate,.name-plate,.stitle,.home-label,.ktag,.pencil')]
+        .filter((e) => { const s = getComputedStyle(e); const q = e.getBoundingClientRect(); return q.width > 0 && s.visibility !== 'hidden' && +s.opacity > 0.2 && !e.closest('[hidden]'); })
+        .map((e) => ({ e, q: e.getBoundingClientRect(), t: (e.textContent || '').trim().slice(0, 14) }));
+      for (const r of rs) {
+        if (r.q.left < 2 || r.q.right > W - 2 || r.q.top < 0 || r.q.bottom > H) out.push(`${r.t} leaves the screen`);
+        if (r.e.scrollWidth > r.e.clientWidth + 1) out.push(`${r.t} is cut by its plate`);
+        if (parseFloat(getComputedStyle(r.e).fontSize) < 15.5) out.push(`${r.t} is under 15 px`);
+      }
+      for (let i = 0; i < rs.length; i += 1) for (let j = i + 1; j < rs.length; j += 1) {
+        const a = rs[i].q; const b = rs[j].q;
+        const gx = Math.max(a.left, b.left) - Math.min(a.right, b.right); const gy = Math.max(a.top, b.top) - Math.min(a.bottom, b.bottom);
+        if (gx < 6 && gy < 6 && !rs[i].e.contains(rs[j].e) && !rs[j].e.contains(rs[i].e)) out.push(`${rs[i].t} touches ${rs[j].t}`);
+      }
+      return out;
+    });
+    assert(bad.length === 0, `label plates on ${where}: ${bad.join('; ')}`);
+  };
   const stepAll = async (n, first = false) => {
     for (let i = 0; i < n.steps.length; i += 1) {
       const p = n.steps[i];
@@ -42,6 +63,7 @@ export async function play({ page, shot, reload, assert, tap, drag }) {
   // 1. title, fresh storage
   let s = await idle('title');
   await shot('title');
+  await plates('the title');
   assert(s.buttons.begin, 'Begin is missing');
   assert(!s.buttons.continue, 'Continue should not exist without a save');
   // 2. opening
@@ -52,6 +74,7 @@ export async function play({ page, shot, reload, assert, tap, drag }) {
   assert(painted > 100, `the opening room is not painted (${painted} of 121 samples)`);
   await press('skip', 'cabinet');
   await shot('cabinet');
+  await plates('the cabinet');
   // every drawer's centre must hit that drawer (no invisible hit-box may sit on top)
   s = await state();
   for (const [name, r] of Object.entries(s.buttons).filter(([n]) => n.startsWith('drawer-'))) {
@@ -64,6 +87,7 @@ export async function play({ page, shot, reload, assert, tap, drag }) {
   if (s.intro) { await shot('intro'); await press('skip'); await page.waitForTimeout(200); }
   s = await until((x) => x.scene === 'drawer' && x.ready && !x.busy && x.sheets, 'drawer interior');
   await shot('drawer');
+  await plates('the drawer');
   await press('sheet-little-1', 'puzzle');
   // 4. puzzle one (open): the first pair by drag, the rest by tap
   s = await solveAll(true);
@@ -84,6 +108,7 @@ export async function play({ page, shot, reload, assert, tap, drag }) {
   const wrong = [pairs[0][0], pairs[1][0]];
   for (const id of wrong) { await tap(by[id].rect.x, by[id].rect.y); await settle(); }
   await shot('miss');
+  await plates('a puzzle');
   s = await state();
   assert(s.puzzle.loose.length === 2, 'a wrong pair stays face up');
   // tap the felt: both go back down
@@ -130,6 +155,7 @@ export async function play({ page, shot, reload, assert, tap, drag }) {
   const clipped = await page.evaluate(() => { const bad = []; for (const b of document.querySelectorAll('[data-btn^=spec-]')) { const pg = b.closest('.jpage').getBoundingClientRect(); const q = b.getBoundingClientRect(); if (q.bottom > pg.bottom + 1 || q.right > pg.right + 1) bad.push(b.dataset.btn); } return bad; });
   assert(clipped.length === 0, `journal plates are cut off: ${clipped.join(', ')}`);
   await shot('journal');
+  await plates('the journal');
   await press('back', 'cabinet');
   await press('back', 'title');
   await press('newGame', 'confirm');

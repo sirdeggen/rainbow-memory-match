@@ -1,6 +1,6 @@
 // The Sorting Table: the maker mode. She lays two specimens together; a thread tightens if the pair is true and
 // hangs slack if the table does not know it. Pairs become a memory drawer of her own, which she can save.
-import { h, disc, placeBox, rectOf, setOn, setDisabled } from '../ui.js';
+import { h, disc, placeBox, rectOf, setOn, setDisabled, widthOf } from '../ui.js';
 import { makeStage, figure, topBar, makeCaption } from './common.js';
 import { CHAPTERS, RIBBON, RIBBONS } from '../logic/data.js';
 import { kind, chrome } from '../logic/layout.js';
@@ -91,22 +91,23 @@ export function mount(ctx, args = {}) {
   const saveB = disc({ name: 'save', glyph: 'save', label: 'SAVE', size: bigS, onPress: () => openSave() });
   const playB = disc({ name: 'play', glyph: 'play', label: 'PLAY', size: bigS, onPress: () => playBoard() });
   const ctrl = [undoB, clearB, togB, saveB, playB];
-  const wOf = (b) => (b === togB ? 102 : Math.max(parseInt(b.style.getPropertyValue('--d'), 10), 72));
+  for (const b of ctrl) el.appendChild(b);
+  const wOf = (b) => widthOf(b);
   if (land) {
     const total = ctrl.reduce((a, b) => a + wOf(b), 0) + 4 * 14;
     let x = vp.w - C.side - total;
-    for (const b of ctrl) { placeBox(b, x + (wOf(b) - parseInt(b.style.getPropertyValue('--d'), 10)) / 2, C.safeT + 4); el.appendChild(b); x += wOf(b) + 14; }
+    for (const b of ctrl) { placeBox(b, x, C.safeT + 4); x += wOf(b) + 14; }
   } else {
     const y = vp.h - C.safeB - capH - shelfGap - ctrlH - 6;
     let row = ctrl;
     if (phone) {
-      placeBox(undoB, 8 + 2 * 74, C.safeT + 4); el.appendChild(undoB);
+      placeBox(undoB, 8 + 2 * 74, C.safeT + 4);
       row = [clearB, togB, saveB, playB];
     }
     const total = row.reduce((a, b) => a + wOf(b), 0);
     const gap = Math.max(4, (vp.w - 2 * C.side - total) / (row.length - 1));
     let x = C.side;
-    for (const b of row) { placeBox(b, x, y); el.appendChild(b); x += wOf(b) + gap; }
+    for (const b of row) { placeBox(b, x, y); x += wOf(b) + gap; }
   }
   setOn(togB, ctx.save.together);
 
