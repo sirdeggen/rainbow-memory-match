@@ -1713,7 +1713,7 @@ Available from the first minute (a title button and the sixth drawer). It is the
 - **PLAY** (84): enabled once at least two true pairs are on the table (up to six). It makes a memory puzzle: the cards of her pairs, dealt with `gentleOrder`, `mode: memory`, allowed sets all `pairFacts` pairs among those cards, survey then play as in a drawer, and plays with the same rules, hints and Together. When it is solved she is returned to the table.
 - **SAVE** (84): saves the board as one of **Audrey's drawers**: she chooses one of eight engraved stamps (moth, shell, leaf, feather, key, acorn, bee, snail) and one of six ribbon colours, then taps SAVE. No typing. Up to 12 are kept; a 13th replaces nothing and the button says "FULL" with a small picture of a full cabinet, never an error.
 - **My drawers**: a row of small drawer fronts (72 px) above the table. Tap one to load it on the table (and PLAY works at once). Remove by pressing and holding 700 ms (a ring fills; a picture and voice confirm once).
-- **CLEAR** (72), **TOGETHER** (84), Home, Back.
+- **UNDO** (72, undoes the last placing, pairing or removal; unlimited), **CLEAR** (72), **TOGETHER** (84), Home, Back.
 - The table autosaves her current arrangement (`table.slots`) so she can leave and return.
 
 ### 5.6 Visiting
