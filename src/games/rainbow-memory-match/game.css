@@ -249,7 +249,7 @@ body.page-hidden *, body.page-hidden *::before, body.page-hidden *::after { anim
 .jpage { position: relative; flex: 1; min-width: 0; padding: 18px 20px; overflow: hidden; background: repeating-linear-gradient(#F4EAD0 0 33px, #E4D3A8 33px 34px); color: #3a2a1c; border-radius: 3px; }
 .book.two .jpage:first-child { border-right: 0; box-shadow: inset -16px 0 18px -10px rgba(0,0,0,.35); }
 .book.two .jpage.right { box-shadow: inset 16px 0 18px -10px rgba(0,0,0,.35); }
-.jh { margin: 0 0 8px; font: 400 28px/1.1 var(--font-display); color: #4A0F14; border-bottom: 2px solid var(--ribbon); padding-bottom: 4px; }
+.jh { display: flow-root; margin: 0 0 8px; font: 400 28px/1.1 var(--font-display); color: #4A0F14; border-bottom: 2px solid var(--ribbon); padding-bottom: 4px; }
 .jh small { float: right; font: 400 20px/1.6 var(--font-display); color: #7a5a3c; }
 .jgrid { display: flex; flex-wrap: wrap; gap: 8px 10px; justify-content: center; }
 .jspec { display: flex; flex-direction: column; align-items: center; text-align: center; }
