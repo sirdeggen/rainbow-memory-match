@@ -80,6 +80,7 @@ What works and I keep the idea of: the spring-and-bounce card turn (`flip.js`) f
 
 ### 2.1 Who and where
 
+- **Where.** An English market town. The plants and animals are those of a northern-European garden and its zoo cases: the robin is the European robin, the ladybird is a ladybird, the badger, fox, otter and hedgehog are the local ones. Region words match: "ladybird", "hedgehog".
 - **The Old Oak Museum.** A small natural-history museum named for the great oak that leans over its roof. It has just moved into a new building. The movers shook the cabinet and every drawer got mixed.
 - **Audrey** (golden blonde ponytail, about five) is the Keeper's helper. She is the player. She speaks a few lines in her own voice (`who: "audrey"`).
 - **Mia** (long black hair) is her friend. She appears in chapter scenes and is the second player in take-turns mode (`who: "mia"`).
@@ -117,7 +118,7 @@ Attention and care for living things. Never told in a lecture; always a choice, 
 - Every line is 12 words or fewer. The verifier (`scripts/verify-puzzles.mjs`) checks this for every line in the data blocks, and that every speaker id is a `SPEAKERS` id.
 - Praise names the effect, never the child: "Those two fit together", "The ladybird opens its wings". No "good job", no "smart".
 - A miss is never graded: "Those two do not fit together." / "Not a pair, but now you know them."
-- All facts are checked (section 4 lists species and Latin names; every claim in a `say` line is true for the named species).
+- Facts: every claim in a `say`, `react`, `done` or `settled` line is a standard natural-history fact for the named species (section 4.3 lists species and Latin names). They were written from established knowledge and are **not yet checked line by line against references**: before release a reviewer confirms each of them (all lines are in the two data blocks). Where a fact is only usually true the line says what is usual ("many moths spin a cocoon") and the engineer must not strengthen a claim.
 - Lines are shown on screen in the caption plate at 26 px (24 px minimum) and spoken through `createVoice`. Hard words use `respell` from the block below.
 
 ### 2.5 Script, in final wording
@@ -279,7 +280,7 @@ Everything spoken outside the puzzle data is in this block. Puzzle instructions 
     "id": "stag",
     "setup": [
      {"who":"narrator","text":"A stag beetle has wandered into the glasshouse."},
-     {"who":"audrey","text":"Its big jaws are only for show."},
+     {"who":"audrey","text":"Those big jaws are for wrestling rivals."},
      {"who":"mia","text":"Where does a stag beetle live?"}
     ],
     "homes": [
@@ -421,6 +422,7 @@ Everything spoken outside the puzzle data is in this block. Puzzle instructions 
  },
  "pause": [{"who":"narrator","text":"Wick yawns. The museum will keep until next time."}],
  "system": {
+  "notLink": [{"who":"narrator","text":"That is not a link in this ring. Try another."}],
   "miss": [
    {"who":"narrator","text":"Those two do not fit together."},
    {"who":"narrator","text":"Not a pair, but now you know them."},
@@ -452,31 +454,17 @@ Everything spoken outside the puzzle data is in this block. Puzzle instructions 
   "drawerDone": [{"who":"narrator","text":"This drawer is finished. Stay, or choose where next."}]
  },
  "respell": {
-  "cygnet": "SIG-net",
-  "leveret": "LEV-er-it",
-  "chrysalis": "KRIS-uh-lis",
-  "arachnid": "uh-RAK-nid",
-  "crustacean": "kruss-TAY-shun",
-  "ginkgo": "GINK-oh",
+  "cygnet": "signet",
+  "leveret": "leverit",
+  "chrysalis": "krissalis",
+  "arachnid": "uh rack nid",
+  "crustacean": "kruss tay shun",
+  "ginkgo": "ginko",
   "yew": "you",
-  "sycamore": "SICK-uh-more",
-  "stickleback": "STICK-ul-back",
-  "deciduous": "dih-SID-yoo-us",
-  "rosettes": "roh-ZETS",
-  "froglet": "FROG-let",
-  "hawthorn": "HAW-thorn",
-  "haws": "hawz",
-  "haw": "haw",
-  "aphids": "AY-fidz",
-  "honeysuckle": "HUN-ee-suk-ul",
-  "larch": "larch",
-  "leopard": "LEP-erd",
-  "badger": "BAJ-er",
-  "heron": "HERR-un",
-  "otter": "OTT-er",
-  "ladybird": "LAY-dee-burd",
-  "hedgehog": "HEJ-hog",
-  "moth": "moth"
+  "sycamore": "sickamore",
+  "deciduous": "dessid joo us",
+  "rosettes": "roazets",
+  "aphids": "ayfids"
  }
 }
 ```
@@ -490,7 +478,7 @@ After the last visitor is home the Great Hall dissolves to night. Windows are op
 - **What this teaches**: sorting by relation (young and adult, animal and trace, part and whole, seed and tree, stage and stage), true names (cygnet, chrysalis, deciduous), counting evidence, and remembering where things are.
 - **A question to talk about**: "Which two cards belong together, and how do you know?"
 - **Away from the screen**: "Go outside and find one footprint, leaf, feather or shell. Who or what does it belong to?"
-- **Credits**: engravings, paintings and sounds are made in code for this game; fonts Goudy Bookletter 1911 (Barry Schwartz) and Andika (SIL), both under the SIL Open Font License; the voice line `VOICE_CREDIT` from `src/sound.js`; the facts were checked against standard references.
+- **Credits**: engravings, paintings and sounds are made in code for this game; fonts Goudy Bookletter 1911 (Barry Schwartz) and Andika (SIL), both under the SIL Open Font License; the voice line `VOICE_CREDIT` from `src/sound.js`; the facts are standard natural-history knowledge for a northern-European garden.
 
 ## 3. Core interaction
 
@@ -499,25 +487,41 @@ One verb, two tools. She **lifts** a card (it turns over and stays up) and she *
 ### 3.1 The puzzle screen, anatomy
 
 ```
-landscape 1024x768                      portrait 768x1024                  phone 390x844
-+--------------------------------+      +------------------------+        +----------------+
-| (H) [drawer plate]  (U)(L)(?)  | 96   | (H) [plate]  (U)(L)(?) | 96     | H plate  U L ? | 84
-|  +--------------------------+  |      |  +------------------+  |        | +------------+ |
-|  |   drawer: felt, slots    |  |      |  |  drawer: felt    |  |        | |  drawer    | |
-|  |   cards in a grid        |  |      |  |  cards in a grid |  |        | |            | |
-|  |                          |  |      |  |                  |  |        | |            | |
-|  +--------------------------+  |      |  |                  |  |        | +------------+ |
-| Audrey  [ caption plate ] Wick |170   |  +------------------+  |        | A [caption] W  | 150
-+--------------------------------+      | Audrey [caption] Wick  | 220    +----------------+
-                                        +------------------------+
+tablet landscape 1024x768                  tablet portrait 768x1024            phone 390x844
++------------------------------------+     +---------------------------+     +-----------------+
+|(H)(B) [drawer plate]  (U) (L) (HINT)| 124 |(H)(B) [plate]  (U)(L)(HINT)| 124 |H B  U AGAIN HINT| 96
+|   room strip: wall, window, weather |     |   room strip, grows if    |     +-----------------+
+| Audrey   +--------------+   Wick    |     |   the drawer is short     |     |  drawer, tall   |
+| full     | drawer: felt |   on a    |     |  +---------------------+  |     |  grid, 2 or 3   |
+| figure   |  cards grid  |   perch   |     |  | drawer: felt, cards |  |     |  columns        |
+| 300 px   |              | (Mia in   |     |  +---------------------+  |     |                 |
+|          +--------------+ Together) |     |                           |     |                 |
+|          [ caption plate  ]         | 96  | Audrey  [caption]   Wick  | 200 +-----------------+
++------------------------------------+     +---------------------------+     | [caption plate] | 158
+                                                                              | Audrey/Wick peek|
+                                                                              +-----------------+
 ```
 
-- **Top bar**: Home (72 px brass disc, always top-left, same place in every scene; it leaves the game through `onHome`), then **Back** (72, returns one scene: puzzle to drawer, drawer to cabinet), then the drawer name plate (engraved brass, 18 px Goudy, uppercase, letter-spacing 0.12em), then on the right: **Undo** (72), **Look again / Close the drawer** (84, the primary action in memory puzzles), **Hint** (84). Each control is a brass-ringed enamel disc with an engraved glyph and a **label plate** under it in Goudy 15 px uppercase: HOME, BACK, UNDO, LOOK AGAIN (CLOSE in survey), HINT. The label plate has 8 px of brass around the text; no two plates touch (minimum gap 10 px). On the phone (390 wide) discs are 64 (Look 72), the name plate is dropped (the title is the caption's first line) and LOOK AGAIN is shortened to AGAIN so the five labels fit with their gaps. A Playwright check measures label boxes at every viewport (section 9.4).
-- **Drawer**: an open mahogany drawer seen from slightly above. Felt lining is `#24402E` with grain. Inner padding 14 px (10 px on phone). Slots are shallow recesses in the felt in a grid. Brass slot numbers (1, 2, 3...) sit at the lower left of every slot (Goudy 14 px, brass `#D9B65A`; decorative, not a button, and hidden below 480 px wide). The grid for every puzzle is fixed in `layout` (landscape and portrait grids; the phone uses portrait).
-- **Bottom band**: the front of the drawer (mahogany panel with a brass pull) with, standing behind its edge, **Audrey** waist-up on the left (210 px tall landscape, 250 portrait, 170 phone; she overlaps the felt's bottom rim by about 40 px) and **Wick** on a perch on the right (130 px). Between them the **caption plate**: a brass-edged oxblood panel with cream text at 26 px Andika Bold (24 px minimum; the plate grows to two lines, never an ellipsis). Tap the plate or the small speaker disc (64 px) on its left to hear the line again.
-- In take-turns mode the band shows **Audrey** and **Mia** as the two figures (Wick moves to the drawer's top corner), with a brass lamp in front of whoever's turn it is.
+**Chrome constants** (the verifier's `cardWidth` uses exactly these; `logic/layout.js` must export the same numbers):
 
-Card size: 4:5 portrait, `cardW = min(boardW - gaps)/cols, boardH-gaps)/rows * 0.8, 190)`. The numbers in section 4's verifier output are computed with exactly the chrome above (side 24, pad 14, gap 14; phone side 12, pad 10, gap 10). Minimum card width: 104 px at 1024x768 and 1366x1024, 84 px at 768x1024 and 744x1133, 64 px at 390x844. Every one of the 16 puzzles passes (verifier prints the figures).
+| | tablet landscape | tablet portrait | phone (width under 500) |
+|---|---|---|---|
+| safe areas top / bottom | 24 / 20 | 24 / 20 | 47 / 34 |
+| top bar | 124 | 124 | 96 |
+| side margin | 24 | 24 | 8 |
+| figure columns | left 20.5 percent of the width, right 14.6 percent | none | none |
+| bottom | caption plate 96 | band 200 (caption plate plus figures) | band 158 (caption plate 106 plus 52 of figures peeking over it) |
+| drawer padding and gap | 14 and 14 | 14 and 14 | 8 and 8 |
+| grid used | `wide` (columns at least rows) | `wide` | `tall` (columns at most rows) |
+
+- **Top bar**: Home (72 px brass disc, always top-left, same place in every scene; it leaves the game through `onHome`), then **Back** (72, returns one scene: puzzle to drawer, drawer to cabinet), then, on tablets, the drawer name plate (engraved brass, Goudy 18 px, uppercase), then on the right: **Undo** (72), **Look again / Close the drawer** (84, the primary action in memory puzzles), **Hint** (84). Every control is a brass-ringed enamel disc with an engraved glyph and a **label plate** under it: Andika Bold 15 px uppercase, letter-spacing 0.06em, padding 3 by 8: HOME, BACK, UNDO, LOOK AGAIN (CLOSE in survey), HINT. The bar is 124 px so an 84 px disc, a 6 px gap and a 28 px plate fit with margin. **Phone**: all five discs are 64 (the one place the 84 px main-action size gives way), the name plate is dropped (the drawer name is the first caption line) and LOOK AGAIN is shortened to AGAIN.
+- Label widths measured in Chrome with the real woff2 files (px, plate included): HOME 64, BACK 61, UNDO 64, HINT 59, CLOSE 68, AGAIN 72, LOOK AGAIN 121, STAY 59, NEXT 59, NEXT DRAWER 136, TABLE 68, TOGETHER 102, SORTING TABLE 148, GROWN-UPS 119, KEEP PLAYING 137, BEGIN AGAIN 130, PLAY AGAIN 119, UNPIN 71, SOUND 74, VOICE 69, PLAY 58, SAVE 59, CLEAR 69, REST 57, SKIP 56. Phone top bar: each control takes the wider of its disc and plate (64, 64, 64, 72, 64 = 328) plus four 9 px gaps and two 8 px margins = 380 of 390; plates never touch (9 px apart or more). Tablet top-bar plates are 12 px or more apart.
+- **Drawer**: an open mahogany drawer seen from slightly above. Felt lining `#24402E` with grain. Slots are shallow recesses in the felt in a grid; the drawer is exactly as big as its grid (it hugs the board; the room shows around it). Brass slot numbers (1, 2, 3...) at the lower left of each slot (Goudy 14 px, brass; decorative, not a button; hidden under 480 px width). The grids are fixed in each puzzle's `layout`.
+- **Figures**: tablet landscape: Audrey stands full length at the left (300 to 330 px tall, about 40 percent of the screen height), Wick on a perch at the right (130 px) and Mia beside him in Together mode. Tablet portrait: Audrey waist-up at the left of the bottom band (250 px; she may rise above the band into the room beside the drawer when the drawer is short), Wick at the right. Phone: Audrey and Wick are small busts (about 110 px) peeking over the top edge of the caption plate, standing on the felt rim, never covering a card or the text.
+- **Caption plate**: an oxblood panel with a brass edge, cream text Andika Bold **26 px** (24 px on the phone), padding 12 by 16. The longest line in the game ("Ginkgo and Sycamore are deciduous. They drop their leaves in autumn.", 68 characters) measured with the real fonts: 2 lines in 560 px at 26 px (89 px high, inside the 96 px plate), 4 lines in 358 px at 24 px (106 px). Never an ellipsis: the plate grows to the stated heights. Tap the plate or the 64 px speaker disc at its left to hear the line again.
+- In take-turns mode Audrey and Mia are the two figures, with a brass lamp in front of whoever's turn it is; Wick moves to the drawer's top corner.
+
+Card: 4 wide to 5 high, `cardW = min( (boardW - (cols - 1) * gap) / cols, 0.8 * (boardH - (rows - 1) * gap) / rows, 190 )` with `boardW = W - 2*side - left - right - 2*pad` and `boardH = H - safeTop - top - bottom - safeBottom - 16 - 2*pad` (12 instead of 16 on the phone). Verifier output (section 4.5) lists the card widths. The smallest of the sixteen puzzles are close-2 and last-2 (ten and fifteen cards): 106 px at 1024x768, 151 at 1366x1024, 127 at 768x1024, 122 at 744x1133, 72 at 390x844. Minimums enforced: 100, 100, 110, 110 and 64 px.
 
 ### 3.2 States of a card
 
@@ -537,7 +541,7 @@ Memory puzzles have two phases:
 - **Hold to look closer**: press and hold a face-up card for 350 ms without moving more than 8 px. A lens appears: the card scales to 2.0x (up to 300 px wide, clamped fully inside the screen) with a brass rim and a shadow, above all other cards. Release shrinks it back. A hold does not lift or lay anything. Works in survey, on `up` and `mounted` cards, and on open cards.
 - Two fingers: the first finger acts, a second finger that lands within 350 ms is ignored (`press.js` already does this for buttons; cards use the same lock).
 - Tapping the felt (not a card) puts loose cards back down. Tapping a `mounted` card shows a brass **UNPIN** button (72 px with label plate) near it; tapping UNPIN takes the whole group apart. Tapping elsewhere hides UNPIN.
-- Keyboard and switch access: cards are buttons with `aria-label` "Card 3, fox track, face down" and arrow-key navigation; Enter lifts; Escape puts back. Hold-to-look is also on the L key.
+- Keyboard and switch access: cards are buttons with `aria-label` "Card 3, face down" (the name is added only once the card is face up, so the label never gives the answer away; "Card 3, fox track, face up") and arrow-key navigation; Enter lifts; Escape puts back. Hold-to-look is also on the L key.
 
 ### 3.4 Rules (this is the whole puzzle model; implement as a pure reducer in `logic/model.js`)
 
@@ -557,7 +561,7 @@ State: `{ phase, cards: {id: 'down'|'up'|'mounted'}, groups: [{cards:[ids], setK
 **undo**: pop `history` (a snapshot is pushed before every lift, put back, mount, unpin). Undo is unlimited and works across reloads (history is saved, capped at 40 snapshots).
 **Many answers**: any exact cover of the cards by allowed sets is a win. The stored `solution` is only the hint's default; the hint recomputes from the current state (3.8). The solver is a 20-line exact-cover search (`logic/solver.js`); at most 15 cards and 17 sets, instant.
 
-A solved board records *the way she found* (`puzzles[id].ways`, a list of sorted group keys) so the drawer scene shows her own arrangement and the journal lists the true facts of her pairs.
+A solved board records *the way she found* (`puzzles[id].found`, the list of groups she mounted) so the drawer scene shows her own arrangement and the journal lists the true facts of her pairs.
 
 ### 3.5 Feedback for every event
 
@@ -567,7 +571,7 @@ A solved board records *the way she found* (`puzzles[id].ways`, a list of sorted
 | hold to look | lens grows over 160 ms | `glass` tiny ring | none |
 | match (complete set) | thread tightens with a damped spring (overshoot 8 percent), a brass pin snaps in each card's top corner, a diagonal glint crosses the cards, the cards take a brass frame and a ribbon-colour tab, Wick fluffs | `tighten` pluck plus `pin` tinks plus the pair's chord | the set's `say` line, in the caption |
 | partial group (a pair inside a set of 3) | thread tightens; small beads on the thread show filled (present) and hollow (still to find) | `tighten` plus the first two notes of the set's chord | none |
-| miss | the thread between the two cards hangs slack (sag 34 px) and sways for about 1.2 s; both cards stay up; Wick tilts his head | `slack` (a soft muted pluck sliding down a semitone; never a buzzer) | the next line of `system.miss` (rotating, so lines do not repeat twice in a row) |
+| miss | the thread between the two cards hangs slack (sag 34 px) and sways for about 1.2 s; both cards stay up; Wick tilts his head | `slack` (a soft muted pluck sliding down a semitone; never a buzzer) | the next line of `system.miss` (rotating, so lines do not repeat twice in a row); in ring puzzles (`ring: true`) the line `system.notLink`, which says only that the pair is not a link in this ring and never calls it untrue |
 | put back | both cards turn down together | `whisk` | none |
 | unpin | pins pop, thread falls slack then fades, cards turn down | `unpin` | none |
 | undo | the last move plays backwards at 1.5x | `whisk` | none |
@@ -582,7 +586,7 @@ She drags a card to a nest or taps a card then a nest (tap-tap); occupied nests 
 ### 3.7 Control of error
 
 1. **The thread is the material's own answer.** Taut means they belong, slack means they do not. The silk is the chapter's ribbon colour when taut and dull umber when slack.
-2. **Partial groups show their gaps** with hollow beads.
+2. **Partial groups show their gaps** with hollow beads. In the three ring puzzles a pair she tries that is not one of the ring's links hangs slack with the line "That is not a link in this ring. Try another.": the ring is a puzzle about the listed links, so the game never says a true fact about nature does not fit.
 3. **Stuck is shown, not announced as failure.** In the puzzles where a plausible pair can leave one card with no partner (`last-3` and `last-4`, and the two-way rings), after each mount the solver checks whether the remaining cards can still be covered. If not, the board is *stuck*: the narrator says "These pairs fit, but one card is left alone." then "Take a pair apart and try again." The group whose removal restores solvability glows UNPIN. Both are kind, true, and tell her what to do.
 4. **Nothing is lost.** A pair that is wrong or stuck is always mendable by UNPIN or Undo; mending is a good act, and the lines never say wrong, fail or sorry.
 
@@ -603,7 +607,7 @@ A toggle (two small portraits, 84 px) in the drawer scene and Sorting Table sets
 
 ### 3.10 The Return (living visitors)
 
-Scene (section 6.9): the visitor sits on a leaf on the drawer front in the foreground. Three small **homes** are drawn across the scene as lit vignettes (each at least 190 px wide, with a label plate in Goudy 16 px). A prompt line "Carry it to a home. Gently." is spoken once.
+Scene (section 6.5, The Return): the visitor sits on a leaf on the drawer front in the foreground. Three small **homes** are drawn across the scene as lit vignettes (each at least 190 px wide, with a label plate in Andika Bold 15 px). A prompt line "Carry it to a home. Gently." is spoken once.
 
 - **Drag the leaf** or **tap the leaf, then tap a home**. The leaf follows the finger on a spring (stiffness 90, damping 14), so it lags 100 to 150 ms and cannot be flung; if she moves faster than 700 px/s the visitor shifts its feet and holds on (a small wobble, no penalty).
 - Drop within a home's box plus 24 px of slop to choose it. A tap on a home with the leaf lifted chooses it.
@@ -627,7 +631,8 @@ A puzzle is a set of cards and the **allowed sets** (pairs, triples, or the pair
 - `cliques`: every two cards of the clique are an allowed pair; the `say` template uses `{a}` and `{b}` for the two labels.
 - `solution`: the stored way (a list of groups) used as the hint's default and by tests.
 - `ways`: how many exact covers exist, found by the verifier (not typed by hand). `traps`: allowed sets that belong to no solution (pairs that look right and leave a card alone). `deadEnds`: partial boards from which nothing can be completed (reachable by choosing allowed sets). The verifier recomputes all three and fails if the data disagrees.
-- `layout`: one `order` (reading order of card ids) plus a landscape grid `land` `[cols, rows]` and a portrait grid `port`. The same order is read into both grids, so rotating the iPad keeps each card in a sensible place. In memory puzzles of eight or more cards, no stored pair touches side by side or above and below in either grid; in smaller ones (six cards) no pair touches in landscape. Open puzzles and cliques are exempt.
+- `layout`: one `order` (reading order of card ids) plus two grids: `wide` `[cols, rows]` with columns at least rows (tablets, both orientations) and `tall` with columns at most rows (phones). The same order is read into both grids, so rotating the iPad keeps every card where it was, and the phone reads the same order in a taller grid. In memory puzzles of eight or more cards no stored pair touches side by side or above and below in either grid; in smaller ones (six cards) no pair touches in the wide grid. Open puzzles, rings and cliques are exempt.
+- `ring`: true for the three ring puzzles (they have dead ends by design, and use the not-a-link line). The verifier requires `ring` on any puzzle with dead ends.
 - `mode`: `open` (all faces always visible: a reasoning puzzle) or `memory` (survey, then the drawer closes).
 - `face`: `picture` (engraved view named by `art`), `word` (type on a card), `number` (a numeral with that many small dots).
 - `label`: what the card is called, at most three words; it is spoken when lifted and used as the accessible name.
@@ -661,13 +666,14 @@ Notes the engineer needs:
 - **change-3 ways** (2): `hawthorn+haw, blackbird+worm, soil+leaf` or `haw+blackbird, worm+soil, leaf+hawthorn`. No traps; three partial boards are dead ends: after one edge, choosing the wrong next edge strands two cards. The stuck line and UNPIN handle it.
 - **last-3 ways** (2): `pondweed+tadpole, frog+heron, stickleback+dragonfly nymph` or `tadpole+frog, heron+stickleback, nymph+pondweed`. The trap is `nymph+tadpole`.
 - **last-4 ways** (5): the four combinations of the two rings' two ways, and a fifth that uses the trap and both bridges: `haw+blackbird, leaf+hawthorn, heron+stickleback, nymph+tadpole, frog+worm, pondweed+soil`.
+- True things that are not links: in the rings she may try `hawthorn + blackbird` (blackbirds nest in hawthorn), `worm + leaf` (worms drag leaves underground) or `stickleback + tadpole`. They are true but not links of that ring, so the game answers "That is not a link in this ring." and nothing worse.
 - Hints on the ring puzzles follow whatever she has mounted: the solver picks a completion that contains her current groups; when none exists the hint points at the group to unpin.
 - The look-and-hold lens matters in close-2 and close-3. Make the toes of the tracks at least 6 px wide at the smallest card width so the hold gives a real second look.
 
 ### 4.3 Species and what to engrave
 
 Every `art` view in the puzzles belongs to one of these species. The Latin names are the true binomials; tap a specimen in the journal to hear the common name (the Latin is shown, not spoken).
-Visitors (ladybird, hedgehog, stag beetle, moth; the frog is also a card) are drawn as characters (section 6.7).
+Visitors (ladybird, hedgehog, stag beetle, moth; the frog is also a card) are drawn as characters (section 6.6).
 
 | id | name | Latin name | engrave these marks |
 |---|---|---|---|
@@ -704,7 +710,7 @@ Visitors (ladybird, hedgehog, stag beetle, moth; the frog is also a card) are dr
 | `sycamore` | Sycamore | *Acer pseudoplatanus* | Five-lobed leaf; winged keys in pairs; broad dome. |
 | `thrush` | Song thrush | *Turdus philomelos* | Brown back, cream chest with dark spots; egg bright blue with black spots. |
 | `blackbird` | Blackbird | *Turdus merula* | Male: glossy black, orange-yellow bill and eye ring; egg blue-green, brown freckles. |
-| `robin` | Robin | *Erithacus rubecula* | Orange-red breast, brown back, round; egg white with red-brown speckles. |
+| `robin` | European robin | *Erithacus rubecula* | European robin: orange-red breast, brown back, round; egg white with red-brown speckles. |
 | `owl` | Barn owl | *Tyto alba* | Heart-shaped white face, golden-buff back, white below; egg plain white, nearly round. |
 | `monarch` | Monarch butterfly | *Danaus plexippus* | Orange wings with black veins, white-dotted black border; caterpillar banded yellow, white, black with long tentacles; chrysalis jade green with gold dots. |
 | `silkmoth` | Silk moth | *Bombyx mori* | Cream moth, feathery antennae; silkworm cream with a small tail horn; oval white silk cocoon. |
@@ -713,7 +719,7 @@ Visitors (ladybird, hedgehog, stag beetle, moth; the frog is also a card) are dr
 | `worm` | Earthworm | *Lumbricus terrestris* | Pink-brown, ringed segments, pale saddle band. |
 | `bee` | Honey bee | *Apis mellifera* | Gold and brown bands, fuzzy thorax, wings, six legs clearly drawn. |
 | `spider` | Garden spider | *Araneus diadematus* | Round abdomen with a pale cross, eight legs clearly drawn, on a thread. |
-| `crab` | Brown crab | *Cancer pagurus* | Oval shell with pie-crust edge, two big black-tipped claws, eight walking legs. |
+| `crab` | Brown crab | *Cancer pagurus* | Oval shell with pie-crust edge, two big black-tipped claws and eight walking legs: ten legs in all, claws as the front pair. |
 | `pondweed` | Floating pondweed | *Potamogeton natans* | Floating oval leaves on long stems, a small flower spike. |
 | `stickleback` | Three-spined stickleback | *Gasterosteus aculeatus* | Small silver fish, three dorsal spines, red belly. |
 | `dragonfly` | Emperor dragonfly | *Anax imperator* | The nymph: brown, stocky, six legs, folded jaw, no wings, climbing a stem. |
@@ -761,7 +767,7 @@ The `kind` of each view tells the artist which recipe in section 6.4 to use. Vie
   "sycamore": {"name":"Sycamore","latin":"Acer pseudoplatanus"},
   "thrush": {"name":"Song thrush","latin":"Turdus philomelos"},
   "blackbird": {"name":"Blackbird","latin":"Turdus merula"},
-  "robin": {"name":"Robin","latin":"Erithacus rubecula"},
+  "robin": {"name":"European robin","latin":"Erithacus rubecula"},
   "owl": {"name":"Barn owl","latin":"Tyto alba"},
   "monarch": {"name":"Monarch butterfly","latin":"Danaus plexippus"},
   "silkmoth": {"name":"Silk moth","latin":"Bombyx mori"},
@@ -905,7 +911,7 @@ This block is the source of truth. Copy it verbatim to `src/games/rainbow-memory
    "ways": 1,
    "traps": 0,
    "deadEnds": 0,
-   "layout": {"order":["duck","chick","hen","duckling"],"land":[2,2],"port":[2,2]},
+   "layout": {"order":["duck","chick","hen","duckling"],"wide":[2,2],"tall":[2,2]},
    "done": "Two families, side by side again."
   },
   {
@@ -933,7 +939,7 @@ This block is the source of truth. Copy it verbatim to `src/games/rainbow-memory
    "ways": 1,
    "traps": 0,
    "deadEnds": 0,
-   "layout": {"order":["lamb","kitten","calf","cat","cow","sheep"],"land":[3,2],"port":[2,3]},
+   "layout": {"order":["lamb","kitten","calf","cat","cow","sheep"],"wide":[3,2],"tall":[2,3]},
    "done": "Three grown-ups found their little ones."
   },
   {
@@ -966,8 +972,8 @@ This block is the source of truth. Copy it verbatim to `src/games/rainbow-memory
    "deadEnds": 0,
    "layout": {
     "order": ["cygnet-p","foal-p","joey-p","leveret-w","foal-w","cygnet-w","leveret-p","joey-w"],
-    "land": [4,2],
-    "port": [2,4]
+    "wide": [4,2],
+    "tall": [2,4]
    },
    "done": "Four new names, and each one fits."
   },
@@ -999,7 +1005,7 @@ This block is the source of truth. Copy it verbatim to `src/games/rainbow-memory
    "ways": 1,
    "traps": 0,
    "deadEnds": 0,
-   "layout": {"order":["cat","dog","duck","track-deer","track-dog","track-cat","deer","track-duck"],"land":[4,2],"port":[2,4]},
+   "layout": {"order":["cat","dog","duck","track-deer","track-dog","track-cat","deer","track-duck"],"wide":[4,2],"tall":[2,4]},
    "done": "Four animals, four footprints."
   },
   {
@@ -1041,8 +1047,8 @@ This block is the source of truth. Copy it verbatim to `src/games/rainbow-memory
    "deadEnds": 0,
    "layout": {
     "order": ["track-badger","rabbit","fox","badger","track-otter","track-fox","heron","otter","track-rabbit","track-heron"],
-    "land": [5,2],
-    "port": [2,5]
+    "wide": [5,2],
+    "tall": [2,5]
    },
    "done": "Small clues told big stories."
   },
@@ -1072,7 +1078,7 @@ This block is the source of truth. Copy it verbatim to `src/games/rainbow-memory
     {"cards":["part-zebra","zebra"],"say":"No two zebras have the same stripes."},
     {"cards":["part-tiger","tiger"],"say":"A tiger's skin is striped under its fur, too."},
     {"cards":["part-giraffe","giraffe"],"say":"Every giraffe has its own pattern of patches."},
-    {"cards":["part-peacock","peacock"],"say":"A peacock's eye-spots shine on its long tail feathers."},
+    {"cards":["part-peacock","peacock"],"say":"A peacock's eye-spots shine on the feathers of its train."},
     {"cards":["part-cheetah","cheetah"],"say":"A cheetah has small, solid black spots."},
     {"cards":["part-leopard","leopard"],"say":"A leopard's spots form rings called rosettes."}
    ],
@@ -1102,8 +1108,8 @@ This block is the source of truth. Copy it verbatim to `src/games/rainbow-memory
      "part-tiger",
      "cheetah"
     ],
-    "land": [4,3],
-    "port": [3,4]
+    "wide": [4,3],
+    "tall": [3,4]
    },
    "done": "Stripes, spots and feathers, all matched."
   },
@@ -1137,8 +1143,8 @@ This block is the source of truth. Copy it verbatim to `src/games/rainbow-memory
    "deadEnds": 0,
    "layout": {
     "order": ["tree-ginkgo","tree-pine","leaf-holly","leaf-oak","leaf-pine","leaf-ginkgo","tree-oak","tree-holly"],
-    "land": [4,2],
-    "port": [2,4]
+    "wide": [4,2],
+    "tall": [2,4]
    },
    "done": "Every leaf is back on its own tree."
   },
@@ -1191,8 +1197,8 @@ This block is the source of truth. Copy it verbatim to `src/games/rainbow-memory
      "winter-pine",
      "winter-holly"
     ],
-    "land": [4,2],
-    "port": [2,4]
+    "wide": [4,2],
+    "tall": [2,4]
    },
    "done": "Even the larch, a cone tree, drops its needles."
   },
@@ -1242,8 +1248,8 @@ This block is the source of truth. Copy it verbatim to `src/games/rainbow-memory
    "deadEnds": 0,
    "layout": {
     "order": ["acorn","tree-pine","leaf-oak","cone-pine","key-sycamore","leaf-pine","leaf-sycamore","tree-oak","tree-sycamore"],
-    "land": [3,3],
-    "port": [3,3]
+    "wide": [3,3],
+    "tall": [3,3]
    },
    "done": "Three families, each with a leaf, a seed and a tree."
   },
@@ -1268,8 +1274,8 @@ This block is the source of truth. Copy it verbatim to `src/games/rainbow-memory
    "sets": [
     {"cards":["egg-thrush","thrush"],"say":"A song thrush lays bright blue eggs with black spots."},
     {"cards":["egg-blackbird","blackbird"],"say":"Blackbird eggs are blue-green with soft brown freckles."},
-    {"cards":["egg-robin","robin"],"say":"A robin's eggs are white with red-brown speckles."},
-    {"cards":["egg-owl","owl"],"say":"Barn owl eggs are white and nearly round."}
+    {"cards":["egg-robin","robin"],"say":"A European robin's eggs are white with red-brown speckles."},
+    {"cards":["egg-owl","owl"],"say":"Barn owl eggs are plain white."}
    ],
    "solution": [["egg-thrush","thrush"],["egg-blackbird","blackbird"],["egg-robin","robin"],["egg-owl","owl"]],
    "ways": 1,
@@ -1277,8 +1283,8 @@ This block is the source of truth. Copy it verbatim to `src/games/rainbow-memory
    "deadEnds": 0,
    "layout": {
     "order": ["robin","owl","blackbird","egg-robin","egg-thrush","egg-blackbird","egg-owl","thrush"],
-    "land": [4,2],
-    "port": [2,4]
+    "wide": [4,2],
+    "tall": [2,4]
    },
    "done": "Four nests, four different eggs."
   },
@@ -1327,8 +1333,8 @@ This block is the source of truth. Copy it verbatim to `src/games/rainbow-memory
    "deadEnds": 0,
    "layout": {
     "order": ["frog","monarch","tadpole","monarch-cat","cocoon","chrysalis","silkmoth","froglet","silkworm"],
-    "land": [3,3],
-    "port": [3,3]
+    "wide": [3,3],
+    "tall": [3,3]
    },
    "done": "Butterflies make a chrysalis. Many moths spin a cocoon."
   },
@@ -1339,7 +1345,7 @@ This block is the source of truth. Copy it verbatim to `src/games/rainbow-memory
    "d": 7,
    "mode": "open",
    "idea": "Each card fits two neighbours. Pick one, and the rest follows.",
-   "instr": "Each card fits two others. Find a way to pair them all.",
+   "instr": "Each card has two links in the ring. Pair them all.",
    "cards": [
     {"id":"hawthorn","art":"hawthorn","face":"picture","label":"Hawthorn"},
     {"id":"haw","art":"haw","face":"picture","label":"Haw"},
@@ -1361,7 +1367,8 @@ This block is the source of truth. Copy it verbatim to `src/games/rainbow-memory
    "traps": 0,
    "deadEnds": 3,
    "noAdjacency": true,
-   "layout": {"order":["worm","hawthorn","haw","blackbird","soil","leaf-hawthorn"],"land":[3,2],"port":[2,3]},
+   "layout": {"order":["worm","hawthorn","haw","blackbird","soil","leaf-hawthorn"],"wide":[3,2],"tall":[2,3]},
+   "ring": true,
    "done": "There is a second way round, too."
   },
   {
@@ -1391,8 +1398,8 @@ This block is the source of truth. Copy it verbatim to `src/games/rainbow-memory
     {"cards":["badger","track-badger"],"say":"A badger's print has five toes and long claws."},
     {"cards":["leaf-oak","tree-oak"],"say":"An oak leaf has soft, rounded lobes."},
     {"cards":["leaf-holly","tree-holly"],"say":"Holly leaves are shiny and spiky."},
-    {"cards":["egg-robin","robin"],"say":"A robin's eggs are white with red-brown speckles."},
-    {"cards":["egg-owl","owl"],"say":"Barn owl eggs are white and nearly round."}
+    {"cards":["egg-robin","robin"],"say":"A European robin's eggs are white with red-brown speckles."},
+    {"cards":["egg-owl","owl"],"say":"Barn owl eggs are plain white."}
    ],
    "solution": [
     ["fox","track-fox"],
@@ -1420,8 +1427,8 @@ This block is the source of truth. Copy it verbatim to `src/games/rainbow-memory
      "track-fox",
      "egg-robin"
     ],
-    "land": [4,3],
-    "port": [3,4]
+    "wide": [4,3],
+    "tall": [3,4]
    },
    "done": "You found three rules, with no label."
   },
@@ -1505,8 +1512,8 @@ This block is the source of truth. Copy it verbatim to `src/games/rainbow-memory
      "w-crustacean",
      "n4"
     ],
-    "land": [5,3],
-    "port": [3,5]
+    "wide": [5,3],
+    "tall": [3,5]
    },
    "done": "Legs, and the families that share them."
   },
@@ -1517,7 +1524,7 @@ This block is the source of truth. Copy it verbatim to `src/games/rainbow-memory
    "d": 9,
    "mode": "open",
    "idea": "One pair looks right but leaves a card alone. Take it apart and try again.",
-   "instr": "Pair every card. If one is left alone, take a pair apart.",
+   "instr": "Use the ring's links to pair every card.",
    "cards": [
     {"id":"pondweed","art":"pondweed","face":"picture","label":"Pondweed"},
     {"id":"tadpole","art":"tadpole","face":"picture","label":"Tadpole"},
@@ -1532,7 +1539,7 @@ This block is the source of truth. Copy it verbatim to `src/games/rainbow-memory
     {"cards":["frog","heron"],"say":"A heron stands still and waits for a frog."},
     {"cards":["heron","stickleback"],"say":"A heron also spears small fish, like sticklebacks."},
     {"cards":["stickleback","dragonfly"],"say":"A dragonfly nymph can catch a young stickleback."},
-    {"cards":["dragonfly","pondweed"],"say":"A dragonfly nymph climbs pondweed to become a dragonfly."},
+    {"cards":["dragonfly","pondweed"],"say":"A dragonfly nymph climbs a stem to become a dragonfly."},
     {"cards":["dragonfly","tadpole"],"say":"A dragonfly nymph also eats tadpoles."}
    ],
    "solution": [["pondweed","tadpole"],["frog","heron"],["stickleback","dragonfly"]],
@@ -1540,7 +1547,8 @@ This block is the source of truth. Copy it verbatim to `src/games/rainbow-memory
    "traps": 1,
    "deadEnds": 6,
    "noAdjacency": true,
-   "layout": {"order":["stickleback","tadpole","frog","dragonfly","pondweed","heron"],"land":[3,2],"port":[2,3]},
+   "layout": {"order":["stickleback","tadpole","frog","dragonfly","pondweed","heron"],"wide":[3,2],"tall":[2,3]},
+   "ring": true,
    "done": "The pond holds together, one link at a time."
   },
   {
@@ -1550,7 +1558,7 @@ This block is the source of truth. Copy it verbatim to `src/games/rainbow-memory
    "d": 10,
    "mode": "open",
    "idea": "Two rings, two bridges. Some pairs only work together.",
-   "instr": "Two rings and two bridges. Pair every card.",
+   "instr": "Two rings and two bridges. Use the links to pair every card.",
    "cards": [
     {"id":"hawthorn","art":"hawthorn","face":"picture","label":"Hawthorn"},
     {"id":"haw","art":"haw","face":"picture","label":"Haw"},
@@ -1577,7 +1585,7 @@ This block is the source of truth. Copy it verbatim to `src/games/rainbow-memory
     {"cards":["frog","heron"],"say":"A heron stands still and waits for a frog."},
     {"cards":["heron","stickleback"],"say":"A heron also spears small fish, like sticklebacks."},
     {"cards":["stickleback","dragonfly"],"say":"A dragonfly nymph can catch a young stickleback."},
-    {"cards":["dragonfly","pondweed"],"say":"A dragonfly nymph climbs pondweed to become a dragonfly."},
+    {"cards":["dragonfly","pondweed"],"say":"A dragonfly nymph climbs a stem to become a dragonfly."},
     {"cards":["dragonfly","tadpole"],"say":"A dragonfly nymph also eats tadpoles."},
     {"cards":["frog","worm"],"say":"Frogs gobble worms in damp grass."},
     {"cards":["pondweed","soil"],"say":"Pondweed roots in the soil at the bottom."}
@@ -1609,9 +1617,10 @@ This block is the source of truth. Copy it verbatim to `src/games/rainbow-memory
      "worm",
      "leaf-hawthorn"
     ],
-    "land": [4,3],
-    "port": [3,4]
+    "wide": [4,3],
+    "tall": [3,4]
    },
+   "ring": true,
    "done": "Hedge and pond, joined in one ring."
   }
  ]
@@ -1626,30 +1635,30 @@ This block is the source of truth. Copy it verbatim to `src/games/rainbow-memory
 - every card has a known view, a label of at most three words, and is in at least one allowed set;
 - the stored `solution` is an exact cover by allowed sets, ordered sets in stage order;
 - `ways`, `traps` and `deadEnds` match an exhaustive search (exact cover for the ways, a walk over every partial board for the dead ends);
-- layout: `order` is a permutation, the grids multiply to the card count, no stored pair touches in the stated grids;
-- card width at 1024x768, 1366x1024, 768x1024, 744x1133 and 390x844 meets the minimum (104, 104, 84, 84, 64 px) using the chrome in section 3.1;
+- layout: `order` is a permutation, the `wide` and `tall` grids multiply to the card count and have the right shape, no stored pair touches in the stated grids;
+- card width at 1024x768, 1366x1024, 768x1024, 744x1133 and 390x844 meets the minimum (100, 100, 110, 110, 64 px) using the chrome constants in section 3.1;
 - every line of the story block and every `instr`, `done` and expanded `say` is at most 12 words, has no ellipsis or emoji, and is spoken by a valid `SPEAKERS` id.
 
 Output of `node scripts/verify-puzzles.mjs` on this document (card px is the card width at 1024x768 / 768x1024 / 390x844):
 
 ```
-little-1  d1  open   cards 4  sets 2  ways 1  traps 0 deadEnds 0    card px 1024x768 178 / 768x1024 190 / 390x844 168
-little-2  d2  memory cards 6  sets 3  ways 1  traps 0 deadEnds 0    card px 1024x768 178 / 768x1024 170 / 390x844 148
-little-3  d3  memory cards 8  sets 4  ways 1  traps 0 deadEnds 0    card px 1024x768 178 / 768x1024 124 / 390x844 109
-close-1   d3  memory cards 8  sets 4  ways 1  traps 0 deadEnds 0    card px 1024x768 178 / 768x1024 124 / 390x844 109
-close-2   d5  memory cards 10 sets 5  ways 1  traps 0 deadEnds 0    card px 1024x768 178 / 768x1024 97 / 390x844 85
-close-3   d6  memory cards 12 sets 6  ways 1  traps 0 deadEnds 0    card px 1024x768 115 / 768x1024 124 / 390x844 109
-trees-1   d4  memory cards 8  sets 4  ways 1  traps 0 deadEnds 0    card px 1024x768 178 / 768x1024 124 / 390x844 109
-trees-2   d5  memory cards 8  sets 12 ways 9  traps 0 deadEnds 0    card px 1024x768 178 / 768x1024 124 / 390x844 109
-trees-3   d7  memory cards 9  sets 3  ways 1  traps 0 deadEnds 0    card px 1024x768 115 / 768x1024 170 / 390x844 109
-change-1  d6  memory cards 8  sets 4  ways 1  traps 0 deadEnds 0    card px 1024x768 178 / 768x1024 124 / 390x844 109
-change-2  d7  memory cards 9  sets 3  ways 1  traps 0 deadEnds 0    card px 1024x768 115 / 768x1024 170 / 390x844 109
-change-3  d7  open   cards 6  sets 6  ways 2  traps 0 deadEnds 3    card px 1024x768 178 / 768x1024 170 / 390x844 148
-last-1    d8  memory cards 12 sets 6  ways 1  traps 0 deadEnds 0    card px 1024x768 115 / 768x1024 124 / 390x844 109
-last-2    d8  open   cards 15 sets 5  ways 1  traps 0 deadEnds 0    card px 1024x768 115 / 768x1024 97 / 390x844 85
-last-3    d9  open   cards 6  sets 7  ways 2  traps 1 deadEnds 6    card px 1024x768 178 / 768x1024 170 / 390x844 148
-last-4    d10 open   cards 12 sets 15 ways 5  traps 0 deadEnds 234  card px 1024x768 115 / 768x1024 124 / 390x844 109
-16 puzzles, 5 chapters, 261 lines checked
+little-1  d1  open   cards 4  sets 2  ways 1  traps 0 deadEnds 0    card px 1024x768 178 / 768x1024 190 / 390x844 175
+little-2  d2  memory cards 6  sets 3  ways 1  traps 0 deadEnds 0    card px 1024x768 178 / 768x1024 190 / 390x844 124
+little-3  d3  memory cards 8  sets 4  ways 1  traps 0 deadEnds 0    card px 1024x768 137 / 768x1024 163 / 390x844 91
+close-1   d3  memory cards 8  sets 4  ways 1  traps 0 deadEnds 0    card px 1024x768 137 / 768x1024 163 / 390x844 91
+close-2   d5  memory cards 10 sets 5  ways 1  traps 0 deadEnds 0    card px 1024x768 106 / 768x1024 127 / 390x844 72
+close-3   d6  memory cards 12 sets 6  ways 1  traps 0 deadEnds 0    card px 1024x768 115 / 768x1024 156 / 390x844 91
+trees-1   d4  memory cards 8  sets 4  ways 1  traps 0 deadEnds 0    card px 1024x768 137 / 768x1024 163 / 390x844 91
+trees-2   d5  memory cards 8  sets 12 ways 9  traps 0 deadEnds 0    card px 1024x768 137 / 768x1024 163 / 390x844 91
+trees-3   d7  memory cards 9  sets 3  ways 1  traps 0 deadEnds 0    card px 1024x768 115 / 768x1024 156 / 390x844 114
+change-1  d6  memory cards 8  sets 4  ways 1  traps 0 deadEnds 0    card px 1024x768 137 / 768x1024 163 / 390x844 91
+change-2  d7  memory cards 9  sets 3  ways 1  traps 0 deadEnds 0    card px 1024x768 115 / 768x1024 156 / 390x844 114
+change-3  d7  open   cards 6  sets 6  ways 2  traps 0 deadEnds 3    card px 1024x768 178 / 768x1024 190 / 390x844 124
+last-1    d8  memory cards 12 sets 6  ways 1  traps 0 deadEnds 0    card px 1024x768 115 / 768x1024 156 / 390x844 91
+last-2    d8  open   cards 15 sets 5  ways 1  traps 0 deadEnds 0    card px 1024x768 106 / 768x1024 127 / 390x844 72
+last-3    d9  open   cards 6  sets 7  ways 2  traps 1 deadEnds 6    card px 1024x768 178 / 768x1024 190 / 390x844 124
+last-4    d10 open   cards 12 sets 15 ways 5  traps 0 deadEnds 234  card px 1024x768 115 / 768x1024 156 / 390x844 91
+16 puzzles, 5 chapters, 262 lines checked
 OK
 ```
 
@@ -1665,7 +1674,7 @@ The **cabinet** and everything in it. Nothing is a score. Everything is a thing 
 |---|---|---|---|
 | A mounted sheet | solving a puzzle | a small velvet board with her pairs and groups laid out as she found them, threads in the ribbon colour, brass corners | `puzzles[id].found`: the groups she mounted (a list of card-id lists), exactly as she built them, for multi-answer puzzles too |
 | An open drawer | finishing all its puzzles | the drawer front slides out 28 px and warm light spills from it (14 px when started but not finished, shut when untouched) | derived from `puzzles` |
-| A visitor at home | the Return | a tiny living animal in the garden window of the Cabinet, with idle motion (section 6.8) | `returns[chapterId] = { home, tries }` |
+| A visitor at home | the Return | a tiny living animal in the garden window of the Cabinet, with idle motion (section 6.6) | `returns[chapterId] = { home }` |
 | A journal spread | any puzzle or Return done | the species she met, engraved and tinted with name and Latin name, and the visitor's portrait with where it went | derived from `puzzles` and `returns` |
 | Audrey's Drawer | making and saving a board at the Sorting Table | a small drawer front with an engraved stamp and a ribbon colour | `mine[]` |
 
@@ -1684,7 +1693,7 @@ Opens when a drawer is tapped. First time only: the chapter intro (its `intro` l
 
 - The drawer interior from above in the chapter's light. The puzzles lie in it as **sheets**: three or four (drawer 5 has four). Untouched: a closed card folder with a brass clasp and the title on a plate, with a card back peeking out. Solved: the velvet sheet with her mounted pairs in miniature (cards about 64 px wide, tinted). One sheet is slightly raised and lit when it is the next suggested puzzle (no lock; every sheet is tappable).
 - The **jar** (the visitor): a glass specimen dish with the creature in it, on the drawer's right. It lights softly when the drawer's puzzles are all done. Tap it to start the Return. Once returned, the dish is empty with a small leaf in it and a pencil label "returned to <home>".
-- Tapping a solved sheet lifts it into a **viewer** (cards at 1.6x, each tappable: name, then its fact line) with PLAY AGAIN (84, a reshuffled replay) and CLOSE (72). Play again never erases the found groups; it adds the new way if different.
+- Tapping a solved sheet lifts it into a **viewer** (cards at 1.6x, each tappable: name, then its fact line) with PLAY AGAIN (84, a reshuffled replay) and CLOSE (72). Play again keeps the old arrangement on the sheet while she plays; when she solves it again, `found` becomes the new arrangement (the latest way).
 - Bottom buttons, equal in size and weight (84 px discs with label plates): **STAY** (an eye; fills the screen with the viewer-style exhibit of the whole drawer), **NEXT DRAWER** (an arrow in a drawer), **TABLE** (the Sorting Table). Back and Home as usual.
 - When the last item of the drawer is first completed the `rest` lines play (narrator then Audrey) and, in the third chapter finished in one sitting, the `pause` line follows once.
 
@@ -1693,7 +1702,7 @@ Opens when a drawer is tapped. First time only: the chapter intro (its `intro` l
 A bound book with a brown cloth cover, brass corners and a ribbon bookmark. It is a scene, not a menu.
 
 - Landscape: a double-page spread. Portrait and phone: one page with a ribbon tab at the top edge; arrows below.
-- Six spreads: one per drawer, then **Audrey's Drawer**. Each drawer spread: left page, **Specimens**: the species she has mounted in that drawer, each a small engraved, tinted drawing (at least 96 px wide, up to 12), common name in Andika Bold 18 px and Latin name in Goudy 16 px beneath. Tapping one speaks its common name and the fact line of the pair or group she mounted it in. Right page: the **visitor**: its portrait (the character art, 200 px), "Returned to the <home>" in a pencil hand (Goudy), and the chapter's `settled` line. If the visitor is not yet returned: the page holds the pencil frame and the system line `journalEmpty`.
+- Six spreads: one per drawer, then **Audrey's Drawer**. Each drawer spread: left page, **Specimens**: the species she has mounted in that drawer, each a small engraved, tinted drawing (at least 96 px wide, up to 12), common name in Andika Bold 18 px and Latin name in Andika 16 px beneath. Tapping one speaks its common name and the fact line of the pair or group she mounted it in. Right page: the **visitor**: its portrait (the character art, 200 px), "Returned to the <home>" in a pencil hand (Goudy), and the chapter's `settled` line. If the visitor is not yet returned: the page holds the pencil frame and the system line `journalEmpty`.
 - A drawer with no puzzles done yet shows blank ruled pages with the drawer's name and ribbon, and the same line. Nothing is greyed or counted.
 - The spread for the last drawer has a **Read the Keeper's note** button (84) once the ending has played.
 - Page turn: the leaf rotates on Y over 500 ms; as on `flip.js` cards, one face is shown at a time (swap the content at 90 degrees) because old iPads drop `backface-visibility` children. Reduced motion: cross-fade.
@@ -1705,7 +1714,7 @@ Available from the first minute (a title button and the sixth drawer). It is the
 **Specimens available.** Every specimen that appears in any puzzle: `key = art` for pictures, `face:label` for words and numbers. About 100 cards in all, grouped by the drawer where each first appears. There is no unlocking; seeing a specimen on the shelf teases nothing because all are present.
 **Pairs she can make** (the `pairFacts` table, built at start from the puzzle data): every 2-set, every clique pair, every ring edge, and every two cards inside a triple (using its `pairSay`). When two specimens are laid together and the pair is in the table the thread tightens and the fact line is spoken; otherwise the thread hangs slack and the line `tableUnknown` is spoken. No other judgement.
 
-**Screen** (composition in section 6.10):
+**Screen** (composition in section 6.5, Sorting Table):
 
 - Centre: the **table**, a green baize top with six pair spots in a 3x2 grid (landscape) or 2x3 (portrait, phone). Each pair spot is two card recesses (each at least 92 px wide in landscape, 78 in portrait, 64 on the phone) with a thread groove between.
 - Bottom: the **specimen shelf**: six cards at a time in a mahogany rack, drawer tabs (five ribbons, 72 px each with the drawer number) and page arrows (72) to move through the specimens of a drawer; at most five pages. Cards on the shelf are face up.
@@ -1769,7 +1778,7 @@ cd "$(mktemp -d)" && npm pack @fontsource/andika @fontsource/goudy-bookletter-19
 
 - Delete `public/fonts/fredoka-700.woff2` and `public/fonts/OFL.txt`; delete the Fredoka `@font-face` in `src/style.css`; in `public/sw.js` replace the `'/fonts/fredoka-700.woff2'` line in `REQUIRED` with the three new paths (`/fonts/goudy-bookletter-1911-latin-400-normal.woff2`, `/fonts/andika-latin-400-normal.woff2`, `/fonts/andika-latin-700-normal.woff2`). A test checks each `REQUIRED` entry that is a static file exists in `public/` (section 9).
 - `@font-face` with `font-display: swap`; `font-synthesis: none` (Goudy has one weight: never fake bold). Add `<link rel="preload" as="font" type="font/woff2" crossorigin>` for Goudy and Andika 400 in `index.html`.
-- Sizes: story, captions and instructions Andika Bold **26 px** (24 minimum, never smaller); journal and note body Andika 400 22 px; names under specimens Andika Bold 18 px; every control label Goudy uppercase **16 px** (15 minimum), `letter-spacing: 0.12em`; scene titles Goudy 44 to 84 px; the game name on the title plate is cut into the brass (Goudy, 1 line landscape and 2 lines portrait, size chosen so the longest line fills 78 percent of the plate).
+- Sizes: story, captions and instructions Andika Bold **26 px** (24 minimum, never smaller); journal and note body Andika 400 22 px; names under specimens Andika Bold 18 px; every control label Andika Bold uppercase **15 px**, `letter-spacing: 0.06em` (the brief keeps the display face for titles and large labels; Goudy is used for the name plates, plaques, scene titles and the cornice); scene titles Goudy 44 to 84 px; the game name on the title plate is cut into the brass (Goudy, 1 line landscape and 2 lines portrait, size chosen so the longest line fills 78 percent of the plate).
 
 ### 6.3 Rendering technique, with tested code
 
@@ -1853,7 +1862,7 @@ function engrave(shape,fill,opts={}){ const over=opts.over||''; // shape: path d
   <g filter="url(#ink)"><path d="${shape}" fill="none" stroke="${INK}" stroke-width=".9" stroke-linejoin="round"/>${opts.lines||''}</g>`}
 ```
 
-**Performance rule (binding):** SVG filters are expensive on an iPad. Never leave filtered SVG in the live DOM for a visible card. `renderSpecimen(view, cssWidth)` builds the SVG, loads it as an `Image` from a Blob URL, `await img.decode()`, draws it into a `<canvas>` of `cssWidth x cssWidth*1.25` times `min(devicePixelRatio, 2)`, and the card shows that canvas. Cache by `view@width` in an LRU of 48 canvases; release everything when a scene is left. A paper-coloured placeholder card is shown until decoding ends (under 80 ms per card on an iPad, rendered in the survey's first frames; the scene may stagger them 30 ms apart so the drawer "fills"). The three big texture canvases (mahogany, felt, brass) are made once at 512 px and reused as CSS backgrounds through `canvas.toDataURL` stored in custom properties.
+**Performance rule (binding):** SVG filters are expensive on an iPad. Never leave filtered SVG in the live DOM for a visible card. `renderSpecimen(view, cssWidth)` builds the SVG, loads it as an `Image` from a Blob URL, `await img.decode()`, draws it into a `<canvas>` of `cssWidth x cssWidth*1.25` times `min(devicePixelRatio, 2)`, and the card shows that canvas. Cache by `view@width` in an LRU of 48 canvases; release everything when a scene is left. The path (SVG text to `Blob`, `Image`, `decode()`, `drawImage` to canvas) was tested in Chrome and WebKit with these filters and renders the same engraving. An SVG loaded as an image **cannot use the page's fonts**, so the word faces and number faces are never drawn in the SVG: the card paper and frame come from the canvas, and the word or numeral is drawn on the canvas with `fillText` after `document.fonts.load` (Andika Bold for words, Goudy for numerals). A paper-coloured placeholder card is shown until decoding ends (under 80 ms per card on an iPad, rendered in the survey's first frames; the scene may stagger them 30 ms apart so the drawer "fills"). The three big texture canvases (mahogany, felt, brass) are made once at 512 px and reused as CSS backgrounds through `canvas.toDataURL` stored in custom properties.
 
 **Furniture textures** (canvas 2D, seeded, once per session):
 
@@ -1864,7 +1873,7 @@ function engrave(shape,fill,opts={}){ const over=opts.over||''; // shape: path d
 - **Glass**: a thin brass rim, an inner gradient (white 0.18 to 0), one white highlight arc at the upper left, and a faint reflection of the room (`mix-blend-mode: screen`).
 - **Light**: each room has a beam (a skewed polygon, `linear-gradient` to transparent, `mix-blend-mode: screen`, 0.18 opacity), a colour grade (the light colour at 0.08 with `multiply`), dust or weather loops on a single 2D canvas at 30 fps, paused when hidden.
 
-**Buttons, plates, thread** (tested CSS; see also 6.8):
+**Buttons, plates, thread** (tested CSS; see also 6.7):
 
 ```css
 .disc{position:absolute;width:84px;height:84px;border-radius:50%;
@@ -1872,7 +1881,7 @@ function engrave(shape,fill,opts={}){ const over=opts.over||''; // shape: path d
  box-shadow:0 5px 0 #4a3210, 0 9px 10px rgba(0,0,0,.55), inset 0 1px 1px rgba(255,255,220,.8);}
 .disc::before{content:'';position:absolute;inset:9px;border-radius:50%;background:radial-gradient(circle at 40% 30%, #8f2230, #6e1520 55%, #4a0f14);box-shadow:inset 0 3px 6px rgba(0,0,0,.6), 0 1px 1px rgba(255,235,170,.7)}
 .disc svg{position:absolute;inset:22px;width:40px;height:40px}
-.plate{position:absolute;padding:3px 10px;font:400 16px/1.1 'Goudy Bookletter 1911',Georgia,serif;letter-spacing:.12em;color:#3a2a0c;text-transform:uppercase;
+.plate{position:absolute;padding:3px 8px;font:700 15px/1.1 Andika,Georgia,serif;letter-spacing:.06em;color:#3a2a0c;text-transform:uppercase;
  background:linear-gradient(#e8cb7c,#c29a45 55%,#a37d2e);border-radius:3px;box-shadow:0 2px 0 #4a3210,0 4px 6px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,220,.7);text-shadow:0 1px 0 rgba(255,240,190,.6)}
 ```
 
@@ -1958,7 +1967,7 @@ landscape                                              portrait
                                                        +--------------------------+
 ```
 
-- Drawer fronts are 200 by 124 px in landscape (portrait 220 by 120, phone 168 by 100): raised moulding, a brass drop handle, an enamelled ribbon tab (name and number cut into a brass plate under it, Goudy 16 px, two lines allowed). Ajar and open states described in 5.1.
+- Drawer fronts are 200 by 124 px in landscape (portrait 220 by 120, phone 168 by 100): raised moulding, a brass drop handle, an enamelled ribbon tab (name and number cut into a brass plate under it, Andika Bold 15 px, two lines allowed). Ajar and open states described in 5.1.
 - Window: the garden at the chapter's cumulative time of day (it follows her furthest chapter: morning to night). It shows the rose bush, hedge, leaf pile, log pile, pond and honeysuckle as the places visitors went; returned visitors are alive there.
 - Desk: green leather top with brass edge, the Field Journal (a cloth book, 100 px), the brass lamp, the toggles (72 px each, labels SOUND, VOICE, TOGETHER).
 - Atmosphere: the light of the furthest chapter reached (beam, rain, or lamp), dust motes always.
@@ -1992,7 +2001,7 @@ landscape                                         portrait
 - The drawer interior from above with felt in the chapter's light. Sheets 150 by 190 px (phone 120 by 150), the jar a glass dish 180 px. When she has just finished the drawer, warm light rises from the felt and Wick fluffs.
 - The three buttons are the same 84 px size and the same enamel, labelled STAY (eye), NEXT DRAWER (arrow), TABLE (a baize square). On the phone the labels are STAY, NEXT, TABLE.
 
-**Puzzle scene.** Anatomy and card sizes are in 3.1. The room strip (top 96 px) and the figures' band (bottom 170 px landscape, 220 portrait, 150 phone) are the **chapter's room** (above), not plain panels: the strip is wall and window with the chapter's weather; the band is the floor and furniture behind the drawer's front lip with the figures standing in it. The drawer is lit by the chapter's light: a pool across the felt from the side where the light is, a faint coloured reflection in the brass, and the ribbon colour on the rim.
+**Puzzle scene.** Anatomy and card sizes are in 3.1. The room strip (top 124 px, more on a tall tablet when the drawer is short) and everything round the drawer (the figure columns in landscape, the bottom band in portrait and on the phone) are the **chapter's room** (above), not plain panels: the strip is wall and window with the chapter's weather; the rest is floor, furniture and light behind the drawer, with the figures standing in it. The drawer hugs its grid, so the room is always visible on both sides of it. The drawer is lit by the chapter's light: a pool across the felt from the side where the light is, a faint coloured reflection in the brass, and the ribbon colour on the rim.
 
 **Stage bench** (change-2). A brass-edged tray sliding over the top 38 percent of the drawer: three numbered nests (each 1.15 times a card), arrows between, the three cards sitting below them to be dragged up. Portrait: the tray runs across the top, nests of 110 px; phone 84 px.
 
@@ -2012,7 +2021,7 @@ landscape                                                portrait
 ```
 
 - Each home is a lit **vignette** (a framed window onto the habitat), 300 by 330 in landscape, 230 by 300 portrait, 114 by 180 on the phone (labels two lines, 15 px). Contents: rose bush with aphids and a pink bloom; pond with a lily pad and ripples; stone path with a crack; leaf pile under a hedge; road with a kerb and a car's wheel track; sunny paving slab; log pile with fungus; bare path; the pond again; pond's edge with reeds; sandy path; a tree top; honeysuckle in the dusk with a pale flower; a bright lamp on a wall with its halo; a sunny stone. The right home is always the warmest and most inviting in colour, not by a sign, so a careful look chooses well.
-- Audrey kneels at the lower left with the leaf in her cupped hands (carrying pose), 280 px tall landscape. The visitor sits on the leaf (see 6.7). The chapter's light and weather fall on the whole scene (rain in chapter 2, dusk in chapter 5).
+- Audrey kneels at the lower left with the leaf in her cupped hands (carrying pose), 280 px tall landscape. The visitor sits on the leaf (see 6.6). The chapter's light and weather fall on the whole scene (rain in chapter 2, dusk in chapter 5).
 
 **Field Journal**
 
@@ -2093,7 +2102,7 @@ In the garden window each does one small thing every 6 to 10 s (ladybird crawls 
 ### 6.7 Buttons, plates, frames
 
 - **Brass disc button** (72 px; main actions 84; phone 64 and 72): the tested CSS above: brass body, an oxblood enamel face inset 9 px, a glyph engraved in `#F3DC8E` (stroke 2.6 in a 40-unit box, round caps). **Pressed**: translateY 3 px, the lower shadow shrinks from 5 to 2 px, the highlight dims, 90 ms; sound `tick`. **Focus**: a cream dashed ring 3 px outside the rim. **Disabled**: enamel `#4A2A2E`, glyph at 40 percent (still readable, never hidden). **Selected toggle**: enamel lit `#B8323F` with a small brass pip at 2 o'clock.
-- **Label plate** (under every disc): brass, Goudy uppercase 16 px, 3 px of padding above and below and 10 px at the sides, a 2 px cast edge. Plates are measured against their discs and neighbours (9.4); the disc is made wider than the plate or the plate is shortened by the phone word list, never the type size.
+- **Label plate** (under every disc): brass, Andika Bold uppercase 15 px, letter-spacing 0.06em, 3 px of padding above and below and 8 px at the sides, a 2 px cast edge. Widths are measured in 3.1. Plates are checked against their discs and neighbours (9.5); a plate is shortened by the phone word list (AGAIN, NEXT), never by shrinking the type.
 - **Plaque** (title buttons and the New game choice): oxblood panel `#6E1520` with a 5 px brass rim, an engraved picture at the left (open drawer, closed drawer, baize table), the label in Goudy 22 px to its right, `#F1E6C6` on oxblood.
 - **Caption plate**: oxblood panel with a 4 px brass edge, inner shadow, cream text; **name plate**: brass with dark engraved text; **ribbon tab**: a brass holder with an enamel ribbon of the drawer colour.
 - **The drawer** is the only large frame: a mahogany rim 18 px wide with a 4 px lighter bevel, then the felt inset. Scenes themselves have no decorative frame; they run to the screen edge.
@@ -2195,7 +2204,7 @@ One drawer at a time, summed gain never above 0.012; ducked to 40 percent over 1
 `createVoice({ audio, game: 'rainbow-memory-match' })` from `src/sound.js`; `speak(text, { who, respell })` never rejects, is never awaited by game logic.
 
 - `who`: `narrator`, `audrey`, `mia` only. Add the `NARRATORS` entry (2.1). Every caption line is spoken; the caption shows the same words; tapping the caption plate or the speaker disc repeats the line.
-- `respell`: pass only the words of the line that appear in the story block's `respell` map.
+- `respell`: the voice takes `{ word: 'spoken form' }`, whole words, case-insensitive (`src/voice/text.js`). Pass only the entries whose word occurs in the line, from the story block's `respell` map. The forms are plain lowercase syllables with no capitals or hyphens (the model reads them as words, not letter by letter) and must be listened to in the voice lab (`src/voice/lab.html`) and adjusted by ear before commit. Words the voice already says well are not respelled.
 - On a card lift: `voice.cancel()` unless an instruction, a `say` line or a story line is being read; then `speak(card.label)`. Labels are short ("Fox track").
 - `voice.prepare([...])` at the entry to a drawer scene: the drawer's puzzle `instr`, `done` and every `say` line, and the labels of its cards, lowest priority. `voice.cancel()` on every scene change and on Home.
 - Voice off: lines are still shown; nothing is spoken; labels are not spoken.
@@ -2217,8 +2226,8 @@ const STORAGE_KEY = 'sparkle-games:rainbow-memory-match';
  "together": false, "sound": 1, "voice": true,
  "place": { "scene": "drawer", "drawer": "close" },
  "story": { "opening": true, "intros": ["little"], "rests": ["little"], "ending": false },
- "puzzles": { "little-1": { "done": true, "found": [["hen","chick"],["duck","duckling"]], "plays": 1 } },
- "returns": { "little": { "home": "rosebush", "tries": 1 } },
+ "puzzles": { "little-1": { "done": true, "found": [["hen","chick"],["duck","duckling"]] } },
+ "returns": { "little": { "home": "rosebush" } },
  "current": {
    "puzzle": "little-2", "seed": 0, "order": ["cow","sheep","kitten","calf","cat","lamb"],
    "phase": "play", "again": false,
@@ -2234,7 +2243,7 @@ const STORAGE_KEY = 'sparkle-games:rainbow-memory-match';
 
 - `sound`: 0 off, 1 effects, 2 effects and ambience. `voice`: boolean. `together`: boolean.
 - `place`: where Continue goes. `scene` is one of `cabinet`, `drawer`, `puzzle`, `table`, `journal`; `drawer` a drawer id (needed for `drawer` and `puzzle`). Continue is labelled with the place name ("Drawer 2, Close Looks"). If `current` exists, Continue opens that puzzle.
-- `puzzles[id].found`: the groups she mounted when she solved it (card ids, ordered sets in stage order); the latest way if she replayed. `plays` counts solved plays (not shown anywhere).
+- `puzzles[id].found`: the groups she mounted when she solved it (card ids, ordered sets in stage order); the latest way if she replayed. Nothing is counted: no plays, no tries.
 - `current` is autosaved after every lift, put back, mount, unpin, undo, close or look again, bench move and hint; `history` holds at most 40 snapshots of `{up, groups, seen, turn, phase}`. `bench` is `{ "group": [ids], "slots": [id|null, id|null, id|null] }` while the bench is open.
 - `mine` holds at most 12; `table.slots` is six pairs of specimen keys (`art`, or `face:label`) or null.
 - `legacy` only ever holds what v1 saved (below). Nothing reads it except the welcome line.
@@ -2250,7 +2259,7 @@ const STORAGE_KEY = 'sparkle-games:rainbow-memory-match';
    - `place.scene` must be in the allowed list and `place.drawer` a known drawer id; otherwise `cabinet`.
    - `story.*`: arrays filtered to known drawer ids; `opening`, `ending` booleans.
    - `puzzles`: keys filtered to known puzzle ids; `found` kept only if it is a list of lists of ids of that puzzle's cards, each list an allowed set (order-insensitive), disjoint, and covering every card; otherwise `done` is kept true but `found` falls back to the stored `solution`. `plays` a non-negative integer.
-   - `returns`: known drawer id, `home` one of that drawer's homes (its `right` home), `tries` a non-negative integer.
+   - `returns`: known drawer id, `home` the id of that drawer's right home (the only value that can be saved).
    - `current`: the puzzle must exist; `order` must be a permutation of its card ids; `up`, `seen`, every group card must be ids of that puzzle; groups must be allowed sets (complete) or subsets of one (partial); `up.length` at most 2; `phase` in `survey` or `play` and `survey` only for memory puzzles; `turn` in `audrey` or `mia`. If anything is invalid, **drop `current`** (the puzzle simply restarts when chosen); if only `history` is invalid, drop it.
    - `mine`: at most 12; unique ids; stamp and ribbon from the lists; pairs must be pairs in `pairFacts`.
    - `table.slots`: six slots, each two keys that exist as specimens or null.
@@ -2261,7 +2270,7 @@ const STORAGE_KEY = 'sparkle-games:rainbow-memory-match';
    - Everything else is the default. The first autosave writes version 3 in place under the same key, keeping `legacy`.
    - `hasSave` is **false** for a legacy-only save: the title shows BEGIN, not CONTINUE, and Wick's first line is `welcomeBack` ("Welcome back, Audrey.") if `legacy.done` is not empty.
 5. A save from a newer version (`v` greater than 3) is read the same way: only fields that validate are used; the next save writes `v: 3`.
-6. `hasSave` is true when any of these hold: `story.opening`, any `puzzles` entry, any `returns` entry, `current`, or `mine` not empty.
+6. `hasSave` is true when any of these hold: `story.opening`, any `puzzles` entry, any `returns` entry, `current` (`mine` alone does not count: New game keeps it, and a title that shows Continue after Begin again would be wrong).
 
 The two junk values the gate writes must load cleanly (and are in the tests):
 
@@ -2351,7 +2360,7 @@ window.__sparkleTest = {
 }
 ```
 
-When `navigator.webdriver` is true the scene-transition and stagger durations are divided by four so the gate finishes in time; gameplay rules, the 350 ms hold, the 25 s idle and all logic are unchanged.
+There is no test-only speed-up: the game runs at the speed she sees. `busy` is true only while an input-blocking animation (scene change, card turn, bench slide, visitor walk) runs; those never exceed 700 ms, so the gate's script waits on `busy` and stays inside its limits.
 
 ### 9.3 `scripts/play.mjs` (the gate's contract)
 
@@ -2366,7 +2375,7 @@ When `navigator.webdriver` is true the scene-transition and stagger durations ar
 7. Navigate `back` to the title. Tap `newGame`; in `confirm` assert the two plaques; tap `keepPlaying`; assert `save.puzzlesDone.length === 2`. Tap `newGame` again; tap `beginAgain`; wait for `title`; assert `save.hasSave === false` and `buttons.begin` exists (**reset** proven).
 8. Return `{ solved: 2, continued: true, reset: true }`.
 
-Time budget: under 90 s per cell with four cells running in parallel; no step may need a sleep over 600 ms. Screens captured by `shot` land in `sparkle-studio/shots/rainbow-memory-match/`.
+Time budget: under 90 s per cell with four cells running in parallel (a 6-minute cap for the whole gate); poll `state()` every 100 ms instead of sleeping, so the script is as fast as the game allows. Screens captured by `shot` land in `sparkle-studio/shots/rainbow-memory-match/`.
 
 ### 9.4 Tests (`npm test`, Node's runner)
 
@@ -2377,7 +2386,7 @@ Time budget: under 90 s per cell with four cells running in parallel; no step ma
 | `solver.test.js` | ways, traps and dead ends equal the data for all 16; `nextTarget` never proposes a group that breaks solvability; stuck boards propose the right unpin |
 | `layout.test.js` | `cardWidth` at the five viewports meets the minimums for every puzzle; the Table board sizes at 6, 8, 10, 12 cards |
 | `save.test.js` | the two gate junk strings; v1 migration (turns becomes together, done kept in `legacy`, welcome flag); a v99 object; storage that throws on get, set and remove; sanitising rules of 8.2 case by case; round trip of a mid-puzzle state (8.3) |
-| `story.test.js` | every line at most 12 words, valid speaker, no ellipsis, no emoji; every word of the `respell` map occurs in some line; every hard word in the data (`cygnet`, `leveret`, `chrysalis`, `arachnid`, `crustacean`, `deciduous`, `rosettes`, `stickleback`, `ginkgo`, `sycamore`, `yew`) has a respelling |
+| `story.test.js` | every line at most 12 words, valid speaker, no ellipsis, no emoji; every word of the `respell` map occurs in some line; every hard word listed in the test (`cygnet`, `leveret`, `chrysalis`, `arachnid`, `crustacean`, `deciduous`, `rosettes`, `ginkgo`, `sycamore`, `yew`, `aphids`) has a respelling |
 | `art.test.js` | every view in the catalogue returns non-empty SVG markup with a viewBox and unique ids; markup contains no `http` URLs, no `<image>`, no emoji; characters expose all poses; glyph set has 24 members |
 | `sound.test.js` | every phrase's gain is at most `MAX_GAIN`; polyphony and retrigger rules; scales have 10 ascending notes; chords are deterministic per set key |
 | `flip.test.js`, `hit.test.js` | the card-turn physics and the slop hit test (moved out of `memory-feel.test.js`) |

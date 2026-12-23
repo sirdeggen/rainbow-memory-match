@@ -7,10 +7,10 @@ import { fileURLToPath } from 'node:url';
 
 export const SPEAKERS = ['narrator', 'audrey', 'mommy', 'daddy', 'mia', 'olivia', 'bella', 'hugh', 'luke', 'tristan'];
 export const VIEWPORTS = [
-  { id: '1024x768', w: 1024, h: 768, min: 104 },
-  { id: '1366x1024', w: 1366, h: 1024, min: 104 },
-  { id: '768x1024', w: 768, h: 1024, min: 84 },
-  { id: '744x1133', w: 744, h: 1133, min: 84 },
+  { id: '1024x768', w: 1024, h: 768, min: 100 },
+  { id: '1366x1024', w: 1366, h: 1024, min: 100 },
+  { id: '768x1024', w: 768, h: 1024, min: 110 },
+  { id: '744x1133', w: 744, h: 1133, min: 110 },
   { id: '390x844', w: 390, h: 844, min: 64 },
 ];
 
@@ -89,18 +89,30 @@ export function analyse(p) {
   return { ways: found.length, traps, deadEnds, setCount: sets.length, solved };
 }
 
+/**
+ * Card width in CSS px at a viewport, with the chrome of docs/DESIGN.md 3.1.
+ * Phones use the tall grid, tablets the wide grid. Safe areas: tablets 24 top and 20 bottom, phone 47 and 34.
+ * Landscape tablet: top bar 124, caption 96, figure columns left 20.5 and right 14.6 percent of the width.
+ * Portrait tablet: top bar 124, bottom band 200 (more when the drawer is short).
+ * Phone: top bar 96, bottom band 158 (caption plate 106 plus 52 of figures peeking over it).
+ * Card: 4 wide to 5 high, at most 190 wide.
+ */
 export function cardWidth(p, vp) {
-  const land = vp.w > vp.h;
-  const [cols, rows] = land ? p.layout.land : p.layout.port;
   const phone = vp.w < 500;
-  const top = phone ? 84 : 96;
-  const band = land ? 170 : phone ? 150 : 220;
-  const side = phone ? 12 : 24;
-  const pad = phone ? 10 : 14;
-  const gap = phone ? 10 : 14;
-  const bw = vp.w - 2 * side - 2 * pad;
-  const bh = vp.h - top - band - 16 - 2 * pad;
-  return Math.min((bw - (cols - 1) * gap) / cols, ((bh - (rows - 1) * gap) / rows) * 0.8, 190);
+  const land = !phone && vp.w > vp.h;
+  const [cols, rows] = phone ? p.layout.tall : p.layout.wide;
+  const safeT = phone ? 47 : 24;
+  const safeB = phone ? 34 : 20;
+  const top = phone ? 96 : 124;
+  const side = phone ? 8 : 24;
+  const pad = phone ? 8 : 14;
+  const gap = phone ? 8 : 14;
+  const left = land ? Math.round(vp.w * 0.205) : 0;
+  const right = land ? Math.round(vp.w * 0.146) : 0;
+  const bottom = phone ? 158 : land ? 96 : 200;
+  const bw = vp.w - 2 * side - left - right - 2 * pad;
+  const bh = vp.h - safeT - top - bottom - safeB - (phone ? 12 : 16) - 2 * pad;
+  return Math.min((bw - (cols - 1) * gap) / cols, (0.8 * (bh - (rows - 1) * gap)) / rows, 190);
 }
 
 const words = (t) => t.trim().split(/\s+/).length;
@@ -160,18 +172,19 @@ export function verify({ puzzles, story, species, views }) {
     if (used.length !== cardIds.length || new Set(used).size !== cardIds.length) err(`${tag}: stored solution does not cover each card once`);
     if (p.ways === 1 && p.cliques) err(`${tag}: cliques cannot be single-answer`);
     // layout
-    const { order, land, port } = p.layout;
+    const { order, wide, tall } = p.layout;
     if (order.length !== cardIds.length || key(order) !== key(cardIds)) err(`${tag}: layout order is not a permutation`);
-    if (land[0] * land[1] !== cardIds.length || port[0] * port[1] !== cardIds.length) err(`${tag}: grid size`);
-    if (land[0] < land[1] || port[0] > port[1]) err(`${tag}: land must be wide and port tall`);
+    if (wide[0] * wide[1] !== cardIds.length || tall[0] * tall[1] !== cardIds.length) err(`${tag}: grid size`);
+    if (wide[0] < wide[1] || tall[0] > tall[1]) err(`${tag}: wide needs cols >= rows, tall needs cols <= rows`);
+    if (p.deadEnds > 0 && !p.ring) err(`${tag}: a puzzle with dead ends must be flagged ring (it uses the not-a-link line)`);
     const pairsOf = p.solution.flatMap((g) => g.flatMap((x, i) => g.slice(i + 1).map((y) => [x, y])));
     const touch = (cols) => pairsOf.filter(([x, y]) => {
       const i = order.indexOf(x); const j = order.indexOf(y);
       return (Math.floor(i / cols) === Math.floor(j / cols) && Math.abs(i - j) === 1) || (i % cols === j % cols && Math.abs(i - j) === cols);
     }).length;
     const mustSeparate = p.d >= 2 && !p.cliques && !p.noAdjacency && p.mode === 'memory';
-    if (mustSeparate && touch(land[0])) err(`${tag}: a stored pair touches in landscape`);
-    if (mustSeparate && cardIds.length >= 8 && touch(port[0])) err(`${tag}: a stored pair touches in portrait`);
+    if (mustSeparate && touch(wide[0])) err(`${tag}: a stored pair touches in the wide grid`);
+    if (mustSeparate && cardIds.length >= 8 && touch(tall[0])) err(`${tag}: a stored pair touches in the tall grid`);
     for (const vp of VIEWPORTS) {
       const w = cardWidth(p, vp);
       if (w < vp.min) err(`${tag}: card ${Math.round(w)}px at ${vp.id}, need ${vp.min}`);
