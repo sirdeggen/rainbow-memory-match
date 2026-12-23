@@ -1654,3 +1654,70 @@ OK
 ```
 
 The same module becomes `test/puzzles.test.js` once `data/*.json` exist (section 9): load the three JSON files, call `verify`, assert no errors.
+
+## 5. What she builds, how it is kept and visited, free play
+
+### 5.1 What she builds
+
+The **cabinet** and everything in it. Nothing is a score. Everything is a thing she did, shown as the thing.
+
+| Thing | Made by | Looks like | Kept as |
+|---|---|---|---|
+| A mounted sheet | solving a puzzle | a small velvet board with her pairs and groups laid out as she found them, threads in the ribbon colour, brass corners | `puzzles[id].found`: the groups she mounted (a list of card-id lists), exactly as she built them, for multi-answer puzzles too |
+| An open drawer | finishing all its puzzles | the drawer front slides out 28 px and warm light spills from it (14 px when started but not finished, shut when untouched) | derived from `puzzles` |
+| A visitor at home | the Return | a tiny living animal in the garden window of the Cabinet, with idle motion (section 6.8) | `returns[chapterId] = { home, tries }` |
+| A journal spread | any puzzle or Return done | the species she met, engraved and tinted with name and Latin name, and the visitor's portrait with where it went | derived from `puzzles` and `returns` |
+| Audrey's Drawer | making and saving a board at the Sorting Table | a small drawer front with an engraved stamp and a ribbon colour | `mine[]` |
+
+### 5.2 The Cabinet (the place she visits)
+
+Her home base between puzzles. Composition in section 6.5. What it does:
+
+- Six drawer fronts: five ribbons and orange (the Sorting Table). All of them respond to a tap. A drawer she has not touched is shut; one she started is ajar; one she finished is open with light. Wick sits on top of the drawer with the lowest-numbered unfinished puzzle (a suggestion, never a lock). If all five are finished he is asleep on the desk.
+- The **garden window** shows each returned visitor alive. Tapping a visitor makes it do a small thing and the narrator says its name ("A hedgehog."). No other function.
+- The **desk** has the **Field Journal** (a book, 100 px) and the **brass lamp**. The sound toggle (a bell) and voice toggle (a mouth) sit on the desk's right edge, each 72 px with label plates SOUND and VOICE.
+- Top bar: Home (72) and Back-to-title (72). Together toggle (Audrey and Mia portraits) lives on the desk as well, 84 px, label TOGETHER.
+
+### 5.3 The drawer scene (also the resting scene)
+
+Opens when a drawer is tapped. First time only: the chapter intro (its `intro` lines over the chapter's own scene, tap anywhere to move on, skip button at the corner, 72 px). Then:
+
+- The drawer interior from above in the chapter's light. The puzzles lie in it as **sheets**: three or four (drawer 5 has four). Untouched: a closed card folder with a brass clasp and the title on a plate, with a card back peeking out. Solved: the velvet sheet with her mounted pairs in miniature (cards about 64 px wide, tinted). One sheet is slightly raised and lit when it is the next suggested puzzle (no lock; every sheet is tappable).
+- The **jar** (the visitor): a glass specimen dish with the creature in it, on the drawer's right. It lights softly when the drawer's puzzles are all done. Tap it to start the Return. Once returned, the dish is empty with a small leaf in it and a pencil label "returned to <home>".
+- Tapping a solved sheet lifts it into a **viewer** (cards at 1.6x, each tappable: name, then its fact line) with PLAY AGAIN (84, a reshuffled replay) and CLOSE (72). Play again never erases the found groups; it adds the new way if different.
+- Bottom buttons, equal in size and weight (84 px discs with label plates): **STAY** (an eye; fills the screen with the viewer-style exhibit of the whole drawer), **NEXT DRAWER** (an arrow in a drawer), **TABLE** (the Sorting Table). Back and Home as usual.
+- When the last item of the drawer is first completed the `rest` lines play (narrator then Audrey) and, in the third chapter finished in one sitting, the `pause` line follows once.
+
+### 5.4 The Field Journal
+
+A bound book with a brown cloth cover, brass corners and a ribbon bookmark. It is a scene, not a menu.
+
+- Landscape: a double-page spread. Portrait and phone: one page with a ribbon tab at the top edge; arrows below.
+- Six spreads: one per drawer, then **Audrey's Drawer**. Each drawer spread: left page, **Specimens**: the species she has mounted in that drawer, each a small engraved, tinted drawing (at least 96 px wide, up to 12), common name in Andika Bold 18 px and Latin name in Goudy 16 px beneath. Tapping one speaks its common name and the fact line of the pair or group she mounted it in. Right page: the **visitor**: its portrait (the character art, 200 px), "Returned to the <home>" in a pencil hand (Goudy), and the chapter's `settled` line. If the visitor is not yet returned: the page holds the pencil frame and the system line `journalEmpty`.
+- A drawer with no puzzles done yet shows blank ruled pages with the drawer's name and ribbon, and the same line. Nothing is greyed or counted.
+- The spread for the last drawer has a **Read the Keeper's note** button (84) once the ending has played.
+- Page turn: the leaf rotates on Y over 500 ms; as on `flip.js` cards, one face is shown at a time (swap the content at 90 degrees) because old iPads drop `backface-visibility` children. Reduced motion: cross-fade.
+
+### 5.5 Free play: the Sorting Table (orange drawer)
+
+Available from the first minute (a title button and the sixth drawer). It is the maker mode: she builds her own memory drawer out of true pairs and saves it.
+
+**Specimens available.** Every specimen that appears in any puzzle: `key = art` for pictures, `face:label` for words and numbers. About 100 cards in all, grouped by the drawer where each first appears. There is no unlocking; seeing a specimen on the shelf teases nothing because all are present.
+**Pairs she can make** (the `pairFacts` table, built at start from the puzzle data): every 2-set, every clique pair, every ring edge, and every two cards inside a triple (using its `pairSay`). When two specimens are laid together and the pair is in the table the thread tightens and the fact line is spoken; otherwise the thread hangs slack and the line `tableUnknown` is spoken. No other judgement.
+
+**Screen** (composition in section 6.10):
+
+- Centre: the **table**, a green baize top with six pair spots in a 3x2 grid (landscape) or 2x3 (portrait, phone). Each pair spot is two card recesses (each at least 92 px wide in landscape, 78 in portrait, 64 on the phone) with a thread groove between.
+- Bottom: the **specimen shelf**: six cards at a time in a mahogany rack, drawer tabs (five ribbons, 72 px each with the drawer number) and page arrows (72) to move through the specimens of a drawer; at most five pages. Cards on the shelf are face up.
+- **Placing**: drag a specimen to a recess, or tap a specimen then tap a recess. Tap a placed card to return it to the shelf. Drag one placed card onto another recess to move it. Two filled recesses are a pair and are judged at once.
+- **PLAY** (84): enabled once at least two true pairs are on the table (up to six). It makes a memory puzzle: the cards of her pairs, dealt with `gentleOrder`, `mode: memory`, allowed sets all `pairFacts` pairs among those cards, survey then play as in a drawer, and plays with the same rules, hints and Together. When it is solved she is returned to the table.
+- **SAVE** (84): saves the board as one of **Audrey's drawers**: she chooses one of eight engraved stamps (moth, shell, leaf, feather, key, acorn, bee, snail) and one of six ribbon colours, then taps SAVE. No typing. Up to 12 are kept; a 13th replaces nothing and the button says "FULL" with a small picture of a full cabinet, never an error.
+- **My drawers**: a row of small drawer fronts (72 px) above the table. Tap one to load it on the table (and PLAY works at once). Remove by pressing and holding 700 ms (a ring fills; a picture and voice confirm once).
+- **CLEAR** (72), **TOGETHER** (84), Home, Back.
+- The table autosaves her current arrangement (`table.slots`) so she can leave and return.
+
+### 5.6 Visiting
+
+- Home (hub) leaves the game; opening the game later returns to the title and Continue takes her to the Cabinet (or to the puzzle she was in).
+- From the Cabinet she can open any drawer at any time, any sheet, the journal, the table, her drawers, the Keeper's note.
+- Nothing she has built can be lost by playing: Play again adds; only New game (confirmed once, with a picture of full drawers and one of empty drawers, and the line `newGame`) replaces progress. New game keeps `mine` (her own drawers) and the voice and sound settings; she may delete her drawers one by one.
