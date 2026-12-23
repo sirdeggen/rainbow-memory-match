@@ -49,7 +49,7 @@ export function mount(ctx, args = {}) {
     } else {
       girl('audrey', 'looking', land ? 270 : phone ? 200 : 280, land ? vp.w * 0.07 : vp.w * 0.05, base);
       girl('mia', 'thinking', land ? 250 : phone ? 190 : 260, land ? vp.w * 0.07 + 180 : vp.w * 0.05 + 190, base);
-      const w = figure(el, 'wick', { pose: 'idle', height: land ? 170 : 150, x: land ? vp.w * 0.7 : vp.w * 0.4, y: land ? vp.h * 0.12 : vp.h * 0.1, z: 3 });
+      const w = figure(el, 'wick', { pose: 'idle', height: land ? 170 : 150, x: land ? vp.w * 0.7 : vp.w * 0.4, y: (land ? vp.h * 0.3 : vp.h * 0.22) - (land ? 170 : 150) + 20, z: 3 });
       setTimeout(() => !destroyed && w.setPose('thinking'), 1500);
     }
     // controls and caption are re-made per beat so they sit above the picture

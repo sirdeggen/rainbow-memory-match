@@ -393,11 +393,28 @@ function letterRoom(W, H) {
 }
 
 function rafters(W, H, land) {
-  let s = rg('rf', 0, 0, 0, H, [[0, '#120a08'], [1, '#2a1a12']]) + rect(0, 0, W, H, 'url(#rf)');
-  for (let i = -3; i <= 3; i += 1) s += `<path d="M${r2(W / 2 + i * W * 0.04)} 0L${r2(W / 2 + i * W * 0.4)} ${H}" stroke="#4a2a18" stroke-width="${12 + Math.abs(i) * 2}" opacity=".55"/>`;
-  for (let k = 0; k < 4; k += 1) { const y = H * (0.12 + k * 0.2); s += `<rect x="0" y="${r2(y)}" width="${W}" height="${r2(H * 0.05)}" fill="#3a2214" stroke="#1d0c07" stroke-width="3"/><image href="${WOOD()}" x="0" y="${r2(y)}" width="${W}" height="${r2(H * 0.05)}" preserveAspectRatio="none" opacity=".6"/>`; }
-  s += beam(land ? W * 0.74 : W * 0.5, 0, land ? W * 0.3 : W * 0.2, H, W * 0.07, W * 0.2, '#FFE7A8', 0.34, 'br');
-  s += `<rect x="${r2(land ? W * 0.58 : W * 0.28)}" y="${r2(land ? H * 0.3 : H * 0.24)}" width="${r2(W * 0.3)}" height="16" rx="4" fill="#5E2A17" stroke="#1d0c07" stroke-width="3"/>`;
+  let s = rg('rf', 0, 0, 0, H, [[0, '#0c0605'], [0.6, '#1d120c'], [1, '#2a1a12']]) + rect(0, 0, W, H, 'url(#rf)');
+  const fl = H * 0.86;
+  // the A-frame of the roof: two rafters from the ridge, collar beams, a king post
+  const tim = (x1, y1, x2, y2, w) => `<path d="M${r2(x1)} ${r2(y1)}L${r2(x2)} ${r2(y2)}" stroke="#1a0c06" stroke-width="${w + 6}" stroke-linecap="butt"/><path d="M${r2(x1)} ${r2(y1)}L${r2(x2)} ${r2(y2)}" stroke="#5a3418" stroke-width="${w}" stroke-linecap="butt"/><path d="M${r2(x1)} ${r2(y1)}L${r2(x2)} ${r2(y2)}" stroke="rgba(255,190,120,.16)" stroke-width="3" transform="translate(-${r2(w * 0.28)} 0)"/>`;
+  for (const k of [-1, 1]) { s += tim(W / 2, -10, W / 2 + k * W * 0.62, fl, W * 0.035); s += tim(W / 2 + k * W * 0.08, -10, W / 2 + k * W * 0.7, fl, W * 0.018); }
+  s += tim(W * 0.2, H * 0.34, W * 0.8, H * 0.34, 20) + tim(W * 0.06, H * 0.6, W * 0.94, H * 0.6, 22);
+  s += tim(W / 2, 0, W / 2, H * 0.6, 18);
+  // slats between the rafters
+  for (let i = 0; i < 9; i += 1) s += `<path d="M${r2(W * (0.04 + i * 0.115))} ${r2(H * (0.02 + (i % 3) * 0.02))}l${r2(i % 2 ? 14 : -14)} ${r2(H * 0.8)}" stroke="rgba(0,0,0,.35)" stroke-width="3"/>`;
+  // the round attic window and its beam
+  const wx = land ? W * 0.2 : W * 0.24; const wy = H * 0.26; const wr = Math.min(W, H) * 0.1;
+  s += `<circle cx="${r2(wx)}" cy="${r2(wy)}" r="${r2(wr + 12)}" fill="#3a2214" stroke="#1d0c07" stroke-width="4"/><circle cx="${r2(wx)}" cy="${r2(wy)}" r="${r2(wr)}" fill="#FFE7A8"/><path d="M${r2(wx - wr)} ${r2(wy)}H${r2(wx + wr)}M${r2(wx)} ${r2(wy - wr)}V${r2(wy + wr)}" stroke="#3a2214" stroke-width="6"/><circle cx="${r2(wx)}" cy="${r2(wy)}" r="${r2(wr * 2.4)}" fill="#FFE7A8" opacity=".14"/>`;
+  s += beam(wx, wy, land ? W * 0.62 : W * 0.55, H * 0.98, wr * 0.8, wr * 2.2, '#FFE7A8', 0.36, 'br');
+  // the beam where Wick sits, and the floor with old trunks
+  const bx = land ? W * 0.56 : W * 0.24; const by = land ? H * 0.3 : H * 0.22;
+  s += `<rect x="${r2(bx)}" y="${r2(by)}" width="${r2(W * 0.36)}" height="22" rx="5" fill="#5E2A17" stroke="#1d0c07" stroke-width="4"/><rect x="${r2(bx)}" y="${r2(by)}" width="${r2(W * 0.36)}" height="6" fill="rgba(255,190,120,.3)"/>`;
+  s += `<rect x="0" y="${r2(fl)}" width="${W}" height="${r2(H - fl)}" fill="#2a1a12"/><path d="M0 ${r2(fl)}H${W}" stroke="#7a4a28" stroke-width="3"/>`;
+  for (let i = 0; i < 12; i += 1) s += `<path d="M${r2(i * W / 11)} ${r2(fl)}L${r2(W / 2 + (i - 5.5) * W * 0.5)} ${H}" stroke="rgba(0,0,0,.4)" stroke-width="3"/>`;
+  s += `<g transform="translate(${r2(W * 0.06)} ${r2(fl - 40)})"><rect width="120" height="64" rx="6" fill="#3a2214" stroke="#1d0c07" stroke-width="4"/><path d="M0 22H120M16 0V64M104 0V64" stroke="#B8903A" stroke-width="5" opacity=".7"/><rect x="40" y="26" width="40" height="16" fill="#B8903A" opacity=".7"/></g>`;
+  s += `<g transform="translate(${r2(W * (land ? 0.8 : 0.78))} ${r2(fl - 70)})"><rect width="70" height="70" rx="4" fill="#4a2c1a" stroke="#1d0c07" stroke-width="4"/><path d="M0 35H70M35 0V70" stroke="#2a1608" stroke-width="3"/></g>`;
+  // a cobweb in the corner
+  s += `<g stroke="rgba(240,235,220,.45)" stroke-width="1.200" fill="none"><path d="M0 0L${r2(W * 0.14)} ${r2(H * 0.2)}M0 0L${r2(W * 0.2)} ${r2(H * 0.1)}M0 0L${r2(W * 0.06)} ${r2(H * 0.26)}"/><path d="M${r2(W * 0.05)} ${r2(H * 0.075)}Q${r2(W * 0.08)} ${r2(H * 0.06)} ${r2(W * 0.1)} ${r2(H * 0.04)}M${r2(W * 0.1)} ${r2(H * 0.15)}Q${r2(W * 0.14)} ${r2(H * 0.1)} ${r2(W * 0.16)} ${r2(H * 0.07)}"/></g>`;
   return s;
 }
 
