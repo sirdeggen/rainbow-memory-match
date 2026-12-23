@@ -328,3 +328,6 @@ body.page-hidden *, body.page-hidden *::before, body.page-hidden *::after { anim
 .mine-row { overflow-x: auto; overflow-y: hidden; touch-action: pan-x; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
 .mine-row::-webkit-scrollbar { display: none; }
 .mine-row .mine { flex: none; }
+
+.leaf.pulse { animation: leafpulse 1.2s ease-in-out 2; }
+@keyframes leafpulse { 0%, 100% { filter: none; } 50% { filter: drop-shadow(0 0 16px #FFF1B4) drop-shadow(0 0 6px #FFF1B4); } }
