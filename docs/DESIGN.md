@@ -527,7 +527,7 @@ In **open** puzzles `down` is drawn face up and flat in its slot; "lifting" only
 Memory puzzles have two phases:
 
 1. **Survey**: all cards face up. She may tap a card to hear its name (no lifting), hold one to look closer, and take as long as she wants. No timer. The primary button reads CLOSE and has a drawer-shut glyph. Pressing it turns all cards down with a 40 ms stagger, a soft slide sound and the line "The drawer is closed. Remember where each card is."
-2. **Play**: cards are down. The primary button now reads LOOK AGAIN (an eye glyph). Pressing it puts any loose cards down and turns every `down` card face up again (mounted ones stay); the button becomes CLOSE. This may be used as often as she likes. It is the memory exercise she chooses, not a penalty and not a cheat; the grown-ups note says so.
+2. **Play**: cards are down. The primary button now reads LOOK AGAIN (an open-drawer glyph). Pressing it puts any loose cards down and turns every `down` card face up again (mounted ones stay); the button becomes CLOSE. This may be used as often as she likes. It is the memory exercise she chooses, not a penalty and not a cheat; the grown-ups note says so.
 
 ### 3.3 Input
 
@@ -1911,7 +1911,7 @@ Percentages are of the screen. "Audrey" is always about a quarter of the screen 
 ```
 landscape                                                portrait
 +----------------------------------------------+         +------------------------+
-|(H)                       window  \\\\ beam     (G)|         |(H)    cornice plate    (G)|
+|(H)                       window  //// beam     (G)|         |(H)    cornice plate    (G)|
 |   +--[ RAINBOW  MEMORY  MATCH ]--+  /////       |         |  [ RAINBOW MEMORY ]    |
 |   | o-o-o-o-o-o  ribbon tabs     |  ////  Wick  |         |  [     MATCH      ]    |
 |   | drawer drawer drawer         |  ///   (130) |         |  | drawers 3 x 2   |    |
@@ -2044,3 +2044,91 @@ The table is a green baize top in a mahogany frame with six pair spots (two rece
 - **New game confirm**: Audrey holds up two small pictures: a cabinet with full open drawers (left) and one with empty shut drawers (right); two large plaques: **KEEP PLAYING** (brass, the left picture) and **BEGIN AGAIN** (oxblood, the right picture). The narrator says `newGame` once. Neither button is red; both are the same size. Begin again keeps her own drawers (5.6).
 - **Ending**: described in 2.6; the Great Hall at night with the five visitors outdoors; the note on the desk; the new plate "Audrey's Drawer".
 - **Pause**: the same Rest scene with the lamp dimmed to 55 percent and Wick's eyes half closed; a moon disc button (REST, 72) goes to the title with the lamp low.
+
+### 6.6 Characters
+
+Drawn in SVG as rigs (named groups with joints) in the same engraved-and-tinted language as the cards, but larger, with a softer wash and the same ink line (0.9 units at 100). They are not peg dolls: they have faces, hands, necks and clothes with folds. All people wear ordinary fully covering clothes. Faces are natural children's faces: round eyes without eyelashes, no lipstick, rounder cheeks, a short neck. Skin is `SKIN` from `src/cast.js`.
+
+**Face recipe** (units of the head diameter D): head a slightly wide circle; eyes at (+/-0.19D, +0.04D), ink dots of radius 0.05D with a 0.016D white catchlight and no eye colour; brows 0.12D wide arcs 0.1D above the eyes; nose a 0.04D arc; mouth an ink arc 0.18D wide, 0.06D below the nose, no lip colour; cheeks rose madder discs r 0.07D at (+/-0.28D, +0.17D) at 0.35 opacity; a small ear half hidden by hair; neck 0.12D long.
+
+**Audrey** (the same girl everywhere, about five, round face): golden blonde `#E2BD5F` ponytail, high, tied with an oxblood ribbon bow, with three hatched strands and a swept fringe; cream long-sleeved blouse `#EFE3C8` with a round collar; teal dungarees `#2F5D50` with two brass buttons and full-length legs; brown lace-up boots `#4A2A1A`; the brass key on an oxblood ribbon at her neck. Height proportions: head 1 / 4.2 of the figure (a child's), short arms, small hands with four visible fingers and a thumb.
+**Mia**: long straight black `#211B19` hair with a mustard hairband, mustard cardigan `#C58A2B` over a cream shirt, navy trousers `#2B3552`, dark boots; slightly taller than Audrey.
+**Joints** (both): head (pivot at the neck), torso (lean +/-4 degrees), upper arm and forearm each side, hair groups (ponytail with a 2-segment sway), eyelids (a skin-coloured arc that slides to blink), mouth (3 shapes: smile, open smile, small o).
+
+| State | Head | Arms | Eyes and mouth | Motion |
+|---|---|---|---|---|
+| idle | upright | relaxed, 8 degrees | open; blink every 3 to 6 s (120 ms) / small smile | breathing +/-1 px at 0.25 Hz; ponytail sways 2 degrees over 1.2 s |
+| glad | back 4 degrees | both raised, 140 and 150 degrees | ^ ^ arcs or wide / open smile | one 10 px hop, ponytail swings 12 degrees |
+| thinking | tilted 8 degrees, eyes up and left | one at 20, other hand to chin | looking up / small o | none |
+| carrying | looking down at what she holds | forward 60 degrees, hands cupped (leaf, tray or jar) | down / gentle smile | a 1 px step bob |
+| looking (Audrey) | forward | one hand holds the brass magnifier to the right eye; the lens shows a 1.8 times larger eye | small o | the lens glints |
+| pointing | 5 degrees toward the thing | one arm forward 80 degrees, finger out | open / smile | none |
+
+Audrey uses all six states; Mia uses idle, glad, thinking, carrying and pointing. In the puzzle scene they appear waist-up behind the drawer lip (the rig is cropped at the belt; the legs are drawn for the other scenes).
+
+**Wick** (barn owl): heart-shaped facial disc `#F6EBD0` with a `#B9873C` rim, round black eyes (radius 0.1 of the disc) with a catchlight, a small pale beak `#D9C9A0`, golden-buff back `#D9A24A` with grey-brown speckles `#8A6A45`, white front, pale talons. He is 130 px high when perched.
+
+| State | Pose |
+|---|---|
+| idle | still, fluff breathing 0.5 px; blink every 3 to 6 s; a head turn of 20 degrees every 7 to 12 s |
+| glad | fluffed 6 percent, wings half open 20 degrees, a hop of 8 px |
+| thinking | head tilted 35 degrees, one eye narrowed |
+| pointing | head turned to the target, near wing stretched out toward it |
+| watching | head turned 70 degrees to the side (take-turns), eyes follow the active player |
+| asleep | eyes closed, head sunk; used on the desk after all is done and in the Pause |
+| hooting | beak open, chest puffed 8 percent (only in chapter 5's intro and the ending; sound `hoot`) |
+
+**Visitors** (characters in the Return, the jar, the journal and the garden window), each with a 4-state rig:
+
+| Visitor | Size | States |
+|---|---|---|
+| seven-spot ladybird | 90 px on the leaf | walk (tripod legs 2.4 Hz), tuck (legs in, 0.3 s), fly (wing cases open, hind wings blurred), settle (small wiggle) |
+| hedgehog | 200 px | sniff (nose twitch), walk (waddle 1.6 Hz), curl (a ball in 0.6 s), snuffle into leaves |
+| stag beetle | 150 px | walk, wave antennae and jaws, clamp on the leaf (when she moves fast), climb |
+| common frog | 130 px | sit (throat pulses at 1 Hz, blink), hop (0.5 s arc), plop into water with ripples |
+| large yellow underwing moth | 140 px | rest (wings flat), flutter (8 Hz small amplitude), drift to the flower, fold |
+
+In the garden window each does one small thing every 6 to 10 s (ladybird crawls 20 px along a stem, hedgehog's snout twitches, beetle climbs a log, the frog's throat pulses with a ripple, the moth flutters a slow loop round the honeysuckle).
+
+### 6.7 Buttons, plates, frames
+
+- **Brass disc button** (72 px; main actions 84; phone 64 and 72): the tested CSS above: brass body, an oxblood enamel face inset 9 px, a glyph engraved in `#F3DC8E` (stroke 2.6 in a 40-unit box, round caps). **Pressed**: translateY 3 px, the lower shadow shrinks from 5 to 2 px, the highlight dims, 90 ms; sound `tick`. **Focus**: a cream dashed ring 3 px outside the rim. **Disabled**: enamel `#4A2A2E`, glyph at 40 percent (still readable, never hidden). **Selected toggle**: enamel lit `#B8323F` with a small brass pip at 2 o'clock.
+- **Label plate** (under every disc): brass, Goudy uppercase 16 px, 3 px of padding above and below and 10 px at the sides, a 2 px cast edge. Plates are measured against their discs and neighbours (9.4); the disc is made wider than the plate or the plate is shortened by the phone word list, never the type size.
+- **Plaque** (title buttons and the New game choice): oxblood panel `#6E1520` with a 5 px brass rim, an engraved picture at the left (open drawer, closed drawer, baize table), the label in Goudy 22 px to its right, `#F1E6C6` on oxblood.
+- **Caption plate**: oxblood panel with a 4 px brass edge, inner shadow, cream text; **name plate**: brass with dark engraved text; **ribbon tab**: a brass holder with an enamel ribbon of the drawer colour.
+- **The drawer** is the only large frame: a mahogany rim 18 px wide with a 4 px lighter bevel, then the felt inset. Scenes themselves have no decorative frame; they run to the screen edge.
+- **Glyph set** (24, each an original line drawing): home (a door in an arch), back (a curled arrow), undo (a hooked arrow), hint (a lens), look again (an open drawer), close (a shut drawer), unpin (a pin with an arrow), speaker, bell (sound), mouth (voice), together (two heads), journal (a book), play (a card with a triangle), save (a key), clear (a cloth wiping), previous and next (arrows), stay (an eye), next drawer (a drawer with an arrow), table (a baize square with two cards), moon (rest), key-hole (grown-ups), skip (a forward arrow), close dialog (a cross).
+
+### 6.8 Motion list
+
+| Name | What | Time and curve | Reduced motion |
+|---|---|---|---|
+| card turn | `flip.js` spring turn with lift, tilt and a soft bounce; `SPRING` 120, `DAMP` 12 | about 420 ms to settle | 120 ms cross-fade |
+| card lift out of slot | y -14 px, tilt up to 3 degrees, shadow grows | with the turn | none |
+| thread tighten | quadratic curve sag 34 to 4 px with a damped spring (k 320, c 18), 8 percent overshoot, colour dull to ribbon | 420 ms | cross-fade of state |
+| thread slack | sag 34 px, sways at 3 Hz with decaying amplitude | 1.2 s | static |
+| pin snap | brass domes scale 1.3 to 1 | 120 ms | none |
+| glint | a diagonal highlight band across the two cards | 500 ms ease-out | none |
+| put back | both cards turn down, 60 ms apart | 260 ms | fade |
+| close or open drawer (survey) | all cards turn, staggered 40 ms by reading order | 40 ms per card plus 420 | fade together |
+| stage bench | tray slides down from the top | 450 ms `cubic-bezier(.2,.8,.2,1)` | fade |
+| hold lens | the card scales to 2.0 with a brass rim | 160 ms | fade |
+| hint lens | glides to its target on a spring (k 90, c 14), ring pulses 3 times then holds | 700 ms | ring appears |
+| Wick idle | blink, head turn, rare hoot | see 6.6 | held pose |
+| Audrey and Mia idle | breathing, blink, ponytail | see 6.6 | held pose |
+| drawer slide | a drawer front moves 28 px toward her | 500 ms ease-in-out | fade |
+| page turn | leaf rotates on Y, content swapped at 90 degrees | 500 ms | fade |
+| visitor behaviours | per 6.6 | per state | held pose |
+| button press | 3 px down | 90 ms | same |
+| ambience loops | dust, rain, leaves, petals, fireflies on one canvas at 30 fps | continuous | off |
+
+**Transitions between scenes**: the default is a "drawer close": the old scene dims into mahogany-4 over 180 ms and the new one rises from it over 180 ms. Title to Cabinet: the camera pushes in (scale 1.0 to 1.06 over 700 ms) while fading. Opening beats: a 600 ms cross-dissolve with a very slow drift (4 percent scale over 12 s). A drawer opening: the drawer front slides toward her for 500 ms, then the drawer scene fades in. The ending dissolves from the hall's dusk to night over 3 s. None of these auto-advances the story: each waits for a tap on the caption plate or the NEXT disc after its lines.
+
+### 6.9 Icons, favicon and tile
+
+- **App icon source** `scripts/icon.svg` (1024 viewBox): an oxblood rounded square (`#6E1520`, a fine diagonal damask in `#8F2230` at 0.35) with a thick brass magnifier ring (stroke 70, brass gradient) at the centre-left, its handle running to the lower right; inside the lens a cream paper disc with an engraved seven-spot ladybird (carmine `#B8323F` with ink spots, hatched); across the bottom a band of six small enamel ribbons in the six ribbon colours.
+- `scripts/make-icons.mjs` is rewritten to render `scripts/icon.svg` with `sharp` (add `sharp` as a **devDependency**; it is only used by `npm run icons`) into `public/icons/icon-192.png`, `icon-512.png`, `icon-maskable-512.png` (the artwork scaled to 80 percent on a full-bleed oxblood field) and `public/apple-touch-icon.png` (180). Delete the hand-written PNG encoder and every wooden colour (`PAPER`, `BIRCH`, `OAK`, `WALNUT`, `SAGE`, `OCHRE`) it contains.
+- `public/favicon.svg`: a simplified 64 viewBox version: oxblood rounded square, brass ring, ladybird (no damask, no ribbon band).
+- `public/manifest.webmanifest`: `name` "Rainbow Memory Match", `short_name` "Memory", `description` "A cabinet of wonders to put in order: pair engraved specimens and take living visitors home.", `background_color` `#2A1410`, `theme_color` `#4A2012`.
+- `index.html`: `<meta name="theme-color" content="#4A2012">`, the same description, `html, body { background: #2A1410 }`, title unchanged ("Rainbow Memory Match").
+- **Hub tile** (`meta.js`, 160 by 150 viewBox, `hue: '#6E1520'`, `name: 'Memory Cabinet'`): a mahogany drawer front (110 by 62 at x 25, y 78) with a brass drop pull and a rainbow ribbon label (six 5 px stripes in a brass holder); a cream card (56 by 70, tilted -6 degrees) rising from the drawer with a red ladybird engraved on it; a brass magnifier ring (r 24 at (114, 52), handle to (142, 84)) over the card's corner showing the ladybird enlarged; a soft beam from the upper right. No beige.
