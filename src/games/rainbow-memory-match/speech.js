@@ -1,48 +1,25 @@
-// Short lines for the table. They name what happened. They never grade it,
-// and they are never awaited: speak() settles on its own if the iPad is quiet.
-
+// Every line is shown and spoken. speak() never rejects and is never awaited by the game's logic (docs 7.4).
 import { createVoice } from '../../sound.js';
-
-export const LINES = Object.freeze({
-  look: 'Take a look.',
-  more: 'One more look.',
-  together: 'All together.',
-  next: 'This one next.',
-});
+import { respellFor } from './logic/story.js';
 
 export function createSpeech(audio) {
   const voice = createVoice({ audio, game: 'rainbow-memory-match' });
+  let on = true;
   return {
-    look() {
-      voice.speak(LINES.look, { who: 'mommy' });
+    get on() { return on; },
+    setOn(v) { on = !!v; if (!on) voice.cancel(); },
+    /** line: { who, text } */
+    say(line) {
+      if (!on || !line?.text) return;
+      voice.speak(line.text, { who: line.who || 'narrator', respell: respellFor(line.text) });
     },
-    more() {
-      voice.speak(LINES.more, { who: 'audrey' });
-    },
-    together() {
-      voice.speak(LINES.together, { who: 'mommy' });
-    },
-    next() {
-      voice.speak(LINES.next, { who: 'daddy' });
-    },
-    /** The toy's name, spoken as a label. */
-    name(text) {
-      if (text) voice.speak(text, { who: 'audrey' });
-    },
-    prepare(names) {
-      const items = [
-        { text: LINES.look, who: 'mommy' },
-        { text: LINES.more, who: 'audrey' },
-        { text: LINES.together, who: 'mommy' },
-        { text: LINES.next, who: 'daddy' },
-      ];
-      for (const text of names || []) {
-        if (text) items.push({ text, who: 'audrey' });
-      }
-      voice.prepare(items);
-    },
-    destroy() {
-      voice.destroy();
+    /** A card's name, quietly, unless something important is being read. */
+    label(text) { if (on && text) voice.speak(text, { who: 'audrey', respell: respellFor(text) }); },
+    cancel() { voice.cancel(); },
+    destroy() { voice.destroy(); },
+    prepare(lines) {
+      if (!on) return;
+      voice.prepare((lines || []).filter(Boolean).map((l) => ({ text: l.text, who: l.who || 'narrator', respell: respellFor(l.text) })));
     },
   };
 }

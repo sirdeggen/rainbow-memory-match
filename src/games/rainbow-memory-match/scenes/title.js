@@ -1,0 +1,85 @@
+// The title: the cabinet with the name cut into brass, Audrey with her glass, Mia, Wick; buttons on the desk.
+import { h, disc, plaque, placeBox } from '../ui.js';
+import { makeStage, figure } from './common.js';
+import { titleLayout } from '../art/rooms.js';
+import { kind } from '../logic/layout.js';
+import { CHAPTER } from '../logic/data.js';
+import { text } from '../logic/story.js';
+
+export function placeName(save) {
+  const cur = save.current;
+  const d = (cur && cur.puzzle !== 'table' ? null : null) || save.place?.drawer;
+  const id = cur ? (cur.puzzle === 'table' ? null : cur.puzzle.split('-')[0]) : d;
+  const ch = id && CHAPTER[id];
+  if (cur?.puzzle === 'table' || (!cur && save.place?.scene === 'table')) return 'The Sorting Table';
+  return ch ? `Drawer ${ch.no}, ${ch.name}` : 'The Cabinet';
+}
+
+export function mount(ctx) {
+  const { vp } = ctx;
+  const k = kind(vp);
+  const land = k === 'land'; const phone = k === 'phone';
+  const { el, ready } = makeStage(ctx, 'title');
+  const save = ctx.save;
+  const L = titleLayout(vp.w, vp.h, vp.w > vp.h);
+  const figs = [];
+
+  // people and Wick
+  const audH = land ? Math.round(vp.h * 0.4) : phone ? 240 : Math.round(vp.h * 0.32);
+  const dy = (vp.w > vp.h ? 0.8 : 0.84) * vp.h;
+  const audX = land ? vp.w * 0.755 : vp.w * 0.5 - audH * 0.3;
+  const aud = figure(el, 'audrey', { pose: 'looking', height: audH, x: audX, y: dy - audH + 22, z: 4 });
+  const mia = figure(el, 'mia', { pose: 'idle', height: Math.round(audH * 0.9), x: land ? vp.w * 0.655 : vp.w * 0.5 - audH * 0.78, y: dy - audH * 0.9 + 22, z: 3 });
+  const wickH = phone ? 96 : land ? 112 : 110;
+  const wick = figure(el, 'wick', { pose: 'idle', height: wickH, x: land ? L.cab.x + L.cab.w - wickH * 0.8 - 8 : vp.w - wickH * 0.8 - 26, y: L.plate.y - 8 - wickH + 6, z: 2 });
+  figs.push(aud, mia, wick);
+  for (const f of [aud, mia]) { const hh = parseFloat(f.el.firstChild.getAttribute('height')); const cut = parseFloat(f.el.style.top) + hh - (dy - 6); if (cut > 0) f.el.style.clipPath = `inset(-60px -60px ${Math.round(cut)}px -60px)`; }
+
+  // buttons on the desk
+  const row = h('div', 'title-buttons');
+  el.appendChild(row);
+  const pad = Math.max(vp.h * 0.03, 14);
+  if (save.hasSave) {
+    row.appendChild(plaque({ name: 'continue', glyph: 'look', label: 'CONTINUE', sub: placeName(save), w: phone ? 300 : 280, hgt: 96, onPress: () => { ctx.sound.play('tick'); continueGame(); } }));
+    row.appendChild(plaque({ name: 'newGame', glyph: 'clear', label: 'NEW GAME', w: phone ? 300 : 200, hgt: phone ? 76 : 84, tone: 'brass', onPress: () => { ctx.sound.play('tick'); ctx.go('confirm'); } }));
+  } else {
+    row.appendChild(plaque({ name: 'begin', glyph: 'look', label: 'BEGIN', w: phone ? 300 : 260, hgt: 96, onPress: () => { ctx.sound.play('drawer'); ctx.go('opening'); } }));
+  }
+  row.appendChild(plaque({ name: 'table', glyph: 'table', label: phone ? 'SORTING TABLE' : 'SORTING TABLE', w: phone ? 300 : 244, hgt: phone ? 76 : 84, tone: 'brass wide', onPress: () => { ctx.sound.play('tick'); ctx.go('table'); } }));
+  row.dataset.mode = k;
+  const rowH = land ? 96 : 0;
+  void rowH; void pad;
+
+  // home and grown-ups
+  const top = disc({ name: 'home', glyph: 'home', label: 'HOME', size: phone ? 64 : 72, onPress: () => { ctx.sound.play('tick'); ctx.speech.cancel(); ctx.onHome(); } });
+  placeBox(top, phone ? 8 : 24, (phone ? 47 : 24) + 4);
+  const gu = disc({ name: 'grownups', glyph: 'keyhole', label: 'GROWN-UPS', size: phone ? 64 : 72, onPress: () => { ctx.sound.play('tick'); ctx.go('grownups', { from: 'title' }); } });
+  gu.style.right = `${phone ? 8 : 24}px`; gu.style.top = `${(phone ? 47 : 24) + 4}px`;
+  el.append(top, gu);
+
+  if (save.welcomeBack && !ctx.sitting.welcomed) {
+    ctx.sitting.welcomed = true;
+    const note = h('div', 'title-note', {}, `<span>${text('welcomeBack')}</span>`);
+    el.appendChild(note);
+    ctx.captionText = text('welcomeBack');
+    setTimeout(() => ctx.speech.say({ who: 'narrator', text: text('welcomeBack') }), 600);
+  }
+
+  function continueGame() {
+    const s = ctx.save;
+    if (s.current) { ctx.go('puzzle', { resume: true }); return; }
+    const sc = s.place.scene;
+    if (sc === 'drawer' && s.place.drawer) ctx.go('drawer', { drawer: s.place.drawer });
+    else if (sc === 'table') ctx.go('table');
+    else if (sc === 'journal') ctx.go('journal');
+    else ctx.go('cabinet');
+  }
+
+  return {
+    ready,
+    destroy() {},
+    state() { return {}; },
+    pause() {},
+    resume() {},
+  };
+}

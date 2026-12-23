@@ -1,0 +1,133 @@
+// Plays the game with real pointer input, for the acceptance gate (docs/DESIGN.md 9.3).
+// export async function play({ page, shot, reload, assert, tap, drag, viewport, browser })
+//   -> { solved, continued, reset }
+export async function play({ page, shot, reload, assert, tap, drag }) {
+  const state = () => page.evaluate(() => window.__sparkleTest.state());
+  const until = async (pred, what, ms = 8000) => {
+    const t0 = Date.now();
+    for (;;) {
+      const s = await state();
+      if (pred(s)) return s;
+      if (Date.now() - t0 > ms) throw new Error(`timed out waiting for ${what}; scene ${s.scene}, ready ${s.ready}, busy ${s.busy}`);
+      await page.waitForTimeout(100);
+    }
+  };
+  const idle = (scene) => until((s) => s.scene === scene && s.ready && !s.busy, `scene ${scene}`);
+  const press = async (name, scene) => {
+    const s = await until((x) => x.ready && !x.busy && x.buttons[name], `button ${name}`);
+    await tap(s.buttons[name].x, s.buttons[name].y);
+    if (scene) await idle(scene);
+  };
+  const settle = () => until((s) => s.ready && !s.busy, 'settled');
+  const stepAll = async (n, first = false) => {
+    for (let i = 0; i < n.steps.length; i += 1) {
+      const p = n.steps[i];
+      if (first && n.steps.length === 2 && i === 0) { await drag(p.x, p.y, n.steps[1].x, n.steps[1].y); i += 1; } else await tap(p.x, p.y);
+      await settle();
+    }
+  };
+  const solveAll = async (first = false) => {
+    let guard = 0; let proved = first;
+    for (;;) {
+      const s = await settle();
+      if (s.puzzle.phase === 'solved') return s;
+      const n = await page.evaluate(() => window.__sparkleTest.next());
+      assert(n, 'next() returned nothing before the puzzle was solved');
+      await stepAll(n, proved);
+      proved = false;
+      assert((guard += 1) < 80, 'puzzle did not finish');
+    }
+  };
+
+  // 1. title, fresh storage
+  let s = await idle('title');
+  await shot('title');
+  assert(s.buttons.begin, 'Begin is missing');
+  assert(!s.buttons.continue, 'Continue should not exist without a save');
+  // 2. opening
+  await press('begin', 'opening');
+  await shot('opening');
+  await press('skip', 'cabinet');
+  await shot('cabinet');
+  // 3. first drawer, first sheet
+  await press('drawer-little', 'drawer');
+  s = await state();
+  if (s.intro) { await shot('intro'); await press('skip'); await page.waitForTimeout(200); }
+  s = await until((x) => x.scene === 'drawer' && x.ready && !x.busy && x.sheets, 'drawer interior');
+  await shot('drawer');
+  await press('sheet-little-1', 'puzzle');
+  // 4. puzzle one (open): the first pair by drag, the rest by tap
+  s = await solveAll(true);
+  await shot('solved-1');
+  assert(s.puzzle.phase === 'solved', 'puzzle 1 is not solved');
+  let solved = 1;
+  // 5. puzzle two (memory)
+  await press('back', 'drawer');
+  await until((x) => x.sheets && x.ready && !x.busy, 'sheets');
+  await press('sheet-little-2', 'puzzle');
+  s = await settle();
+  assert(s.puzzle.phase === 'survey', 'a memory puzzle starts with the survey');
+  await shot('survey');
+  await press('look');
+  s = await until((x) => x.puzzle && x.puzzle.phase === 'play' && !x.busy, 'play phase');
+  const by = Object.fromEntries(s.puzzle.cards.map((c) => [c.id, c]));
+  const pairs = s.puzzle.solution;
+  const wrong = [pairs[0][0], pairs[1][0]];
+  for (const id of wrong) { await tap(by[id].rect.x, by[id].rect.y); await settle(); }
+  await shot('miss');
+  s = await state();
+  assert(s.puzzle.loose.length === 2, 'a wrong pair stays face up');
+  // tap the felt: both go back down
+  const first = s.puzzle.cards[0].rect; const edge = { x: Math.max(6, first.x - first.w), y: first.y };
+  await tap(edge.x - 40 < 4 ? 4 : edge.x - 40, edge.y);
+  s = await until((x) => x.puzzle.loose.length === 0 && !x.busy, 'cards back down');
+  assert(s.puzzle.cards.filter((c) => c.state === 'down').length === s.puzzle.cards.length, 'both cards are face down again');
+  // hold to look closer on a face-up card
+  s = await state();
+  const c0 = s.puzzle.cards.find((c) => c.id === pairs[0][0]).rect;
+  await tap(c0.x, c0.y); await settle();
+  await page.mouse.move(c0.x, c0.y); await page.mouse.down(); await page.waitForTimeout(450);
+  await shot('lens');
+  await page.mouse.up();
+  // put it back and solve all but the last pair
+  await tap(4, c0.y); await settle();
+  for (;;) {
+    s = await settle();
+    const done = s.puzzle.cards.filter((c) => c.state === 'mounted').length;
+    if (done >= s.puzzle.cards.length - 2) break;
+    const n = await page.evaluate(() => window.__sparkleTest.next());
+    await stepAll(n);
+  }
+  s = await settle();
+  const mountedBefore = s.puzzle.cards.filter((c) => c.state === 'mounted').length;
+  assert(mountedBefore === s.puzzle.cards.length - 2, 'exactly one pair is left');
+  // reload in the middle of the puzzle
+  await reload();
+  s = await idle('title');
+  assert(s.buttons.continue, 'Continue is missing after a reload');
+  await shot('title-continue');
+  await press('continue', 'puzzle');
+  s = await settle();
+  assert(s.puzzle.phase === 'play', 'the puzzle is back in play');
+  assert(s.puzzle.cards.filter((c) => c.state === 'mounted').length === mountedBefore, 'the mounted pairs came back');
+  const continued = true;
+  s = await solveAll();
+  await shot('solved-2');
+  solved = 2;
+  // 6. back to the title; New game keeps and replaces
+  await press('back', 'drawer');
+  await press('back', 'cabinet');
+  await press('back', 'title');
+  await press('newGame', 'confirm');
+  s = await state();
+  assert(s.buttons.keepPlaying && s.buttons.beginAgain, 'both choices are on the screen');
+  await shot('confirm');
+  await press('keepPlaying', 'title');
+  s = await state();
+  assert(s.save.puzzlesDone.length === 2, 'Keep playing keeps the drawers');
+  await press('newGame', 'confirm');
+  await press('beginAgain', 'title');
+  s = await state();
+  assert(s.save.hasSave === false && s.buttons.begin, 'Begin again empties the cabinet');
+  return { solved, continued, reset: true };
+}

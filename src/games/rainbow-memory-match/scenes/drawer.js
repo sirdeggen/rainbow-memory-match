@@ -1,0 +1,270 @@
+// A drawer: its first-time intro, then the drawer from above: puzzle sheets, the visitor's jar, and three equal choices.
+import { h, disc, placeBox, rectOf } from '../ui.js';
+import { makeStage, figure, topBar, makeCaption, lineReader } from './common.js';
+import { CHAPTER, CHAPTER_IDS, PUZZLE, RIBBON, STORY, puzzlesOf, expandSets, setKey } from '../logic/data.js';
+import { kind, chrome } from '../logic/layout.js';
+import { text, nextChapter, SYSTEM } from '../logic/story.js';
+import { cardFace } from '../art/cards.js';
+import { visitorSvg } from '../art/visitors.js';
+import { bindPress } from '../../../press.js';
+
+const placeName = (home) => ({ rosebush: 'the rose bush', leafpile: 'the leaf pile', logpile: 'the log pile', pondedge: "the pond's edge", honeysuckle: 'the honeysuckle' }[home] || home);
+
+export function mount(ctx, args = {}) {
+  const { vp } = ctx;
+  const K = kind(vp); const phone = K === 'phone'; const land = K === 'land';
+  const id = args.drawer;
+  const ch = CHAPTER[id];
+  const C = chrome(vp);
+  const { el, ready } = makeStage(ctx, id);
+  ctx.update((s) => { s.place = { scene: 'drawer', drawer: id }; s.current = s.current && s.current.puzzle.startsWith(id) ? s.current : s.current; });
+  ctx.sound.setDrawer(ch.no);
+  const ribbon = RIBBON[ch.ribbon];
+  const puzzles = puzzlesOf(id);
+  const bar = topBar(ctx, el, { back: () => { ctx.speech.cancel(); ctx.go('cabinet'); } });
+  let destroyed = false;
+  const timers = new Set();
+  const later = (fn, ms) => { const t = setTimeout(() => { timers.delete(t); if (!destroyed) fn(); }, ms); timers.add(t); };
+  const safeB = C.safeB;
+  let interior = null; let sheets = []; let jarEl = null; let viewer = null; let caption = null; let introReader = null; let nextBtn = null;
+  const sbtn = phone ? 64 : 84;
+
+  const sheetW = phone ? 120 : 150; const sheetH = phone ? 150 : 190;
+
+  function plateTitle() {
+    if (phone) return;
+    const plate = h('div', 'name-plate big', {}, `<span>${ch.drawer.toUpperCase()}</span>`);
+    plate.style.left = `${C.side + 72 * 2 + 18 * 2 + 12}px`; plate.style.right = `${C.side + 150}px`; plate.style.top = `${C.safeT + 22}px`;
+    el.appendChild(plate);
+  }
+
+  // ------------------------------------------------------------------ intro
+  function intro() {
+    const ah = land ? 280 : phone ? 200 : 300;
+    const a = figure(el, 'audrey', { pose: 'idle', height: ah, x: land ? vp.w * 0.1 : 10, bottom: safeB + 6, z: 3 });
+    const m = figure(el, 'mia', { pose: 'idle', height: ah * 0.94, x: land ? vp.w * 0.1 + ah * 0.55 : 10 + ah * 0.6, bottom: safeB + 6, z: 3 });
+    figure(el, 'wick', { pose: ch.no === 5 ? 'hooting' : 'idle', height: phone ? 90 : 120, x: vp.w - (phone ? 100 : 180), y: land ? vp.h * 0.3 : vp.h * 0.22, z: 3 });
+    void a; void m;
+    plateTitle();
+    caption = makeCaption(ctx, el, { left: phone ? 8 : 24, right: phone ? 8 : land ? 200 : 24, bottom: safeB + (phone ? 6 : 10), minH: phone ? 106 : 96 });
+    nextBtn = disc({ name: 'next', glyph: 'next', label: 'NEXT', size: sbtn, onPress: () => advance() });
+    if (land) { nextBtn.style.right = '24px'; nextBtn.style.bottom = `${safeB + 6}px`; } else { nextBtn.style.right = '12px'; nextBtn.style.bottom = `${safeB + (phone ? 120 : 126)}px`; }
+    const skip = disc({ name: 'skip', glyph: 'skip', label: 'SKIP', size: phone ? 64 : 72, onPress: () => { ctx.sound.play('tick'); endIntro(); } });
+    skip.style.right = `${phone ? 8 : 24}px`; skip.style.top = `${C.safeT + 4}px`;
+    el.append(nextBtn, skip);
+    caption.el.style.zIndex = '8';
+    caption.el.addEventListener('pointerdown', () => advance());
+    introReader = lineReader(caption, ch.intro, endIntro);
+    introReader.start();
+  }
+  function advance() { if (ctx.busy || !introReader) return; ctx.sound.play('page'); introReader.next(); }
+  function endIntro() {
+    if (destroyed) return;
+    ctx.update((s) => { if (!s.story.intros.includes(id)) s.story.intros.push(id); });
+    ctx.speech.cancel();
+    ctx.go('drawer', { drawer: id, skipIntro: true }, { instant: false });
+  }
+
+  // ------------------------------------------------------------------ interior
+  function layoutInterior() {
+    const top = C.safeT + C.top - 4;
+    const bottom = safeB + (phone ? 96 + 30 : 84 + 40 + 20);
+    const x = C.side + (land ? 20 : 0); const w = vp.w - 2 * x;
+    return { x, y: top, w, h: vp.h - top - bottom - (phone ? 0 : 0) };
+  }
+
+  function interiorScene() {
+    const save = ctx.save;
+    plateTitle();
+    const I = layoutInterior();
+    interior = h('div', 'interior'); placeBox(interior, I.x, I.y, I.w, I.h); interior.style.setProperty('--ribbon', ribbon);
+    interior.innerHTML = '<div class="felt"></div><div class="rim-stripe"></div>';
+    el.appendChild(interior);
+    const pad = 36;
+    // jar on the right (landscape) or below (portrait, phone)
+    const jarS = phone ? 130 : land ? 200 : 180;
+    const sheetsArea = land ? { x: I.x + pad, y: I.y + pad, w: I.w - 2 * pad - jarS - 20, h: I.h - 2 * pad } : { x: I.x + pad, y: I.y + pad, w: I.w - 2 * pad, h: I.h - 2 * pad - jarS - 10 };
+    const n = puzzles.length;
+    const cols = land ? n : 2; const rows = Math.ceil(n / cols);
+    const gx = Math.max(10, (sheetsArea.w - cols * sheetW) / (cols + 1)); const gy = Math.max(10, (sheetsArea.h - rows * sheetH) / (rows + 1));
+    const done = puzzles.filter((p) => save.puzzles[p.id]?.done);
+    const next = puzzles.find((p) => !save.puzzles[p.id]?.done);
+    puzzles.forEach((p, i) => {
+      const c = i % cols; const r = Math.floor(i / cols);
+      const solved = !!save.puzzles[p.id]?.done;
+      const b = h('button', `sheet${solved ? ' solved' : ''}${next && next.id === p.id ? ' next' : ''}`, { type: 'button', 'data-btn': `sheet-${p.id}`, 'aria-label': `${p.title}${solved ? ', solved' : ''}` });
+      placeBox(b, sheetsArea.x + gx + c * (sheetW + gx), sheetsArea.y + gy + r * (sheetH + gy), sheetW, sheetH);
+      if (solved) {
+        b.innerHTML = `<span class="velvet"></span><span class="minis"></span><span class="stitle">${p.title}</span>`;
+        fillMinis(b.querySelector('.minis'), p);
+      } else {
+        b.innerHTML = `<span class="folder"><i class="back-card"></i></span><span class="clasp"></span><span class="stitle">${p.title}</span>`;
+      }
+      bindPress(b, () => { ctx.sound.play('page'); if (solved) openViewer(p); else startPuzzle(p); });
+      el.appendChild(b);
+      sheets.push({ id: p.id, el: b, solved });
+    });
+    // the jar
+    const returned = save.returns[id];
+    const ready2 = done.length === puzzles.length;
+    jarEl = h('button', `jar${ready2 && !returned ? ' lit' : ''}${returned ? ' empty' : ''}`, { type: 'button', 'data-btn': 'jar', 'aria-label': returned ? `The ${ch.visitor.id} went home` : `A living visitor, a ${ch.visitor.id}` });
+    const jx = land ? I.x + I.w - pad - jarS : I.x + (I.w - jarS) / 2;
+    const jy = land ? I.y + (I.h - jarS) / 2 : I.y + I.h - pad - jarS;
+    placeBox(jarEl, jx, jy, jarS, jarS);
+    jarEl.innerHTML = returned
+      ? `<span class="dish"></span><span class="leaf-sm"></span><span class="pencil">returned to ${placeName(returned.home)}</span>`
+      : `<span class="dish"></span><span class="creature">${visitorSvg(ch.visitor.id, { pose: 'rest', width: Math.round(jarS * 0.62) })}</span><span class="glass"></span>`;
+    bindPress(jarEl, () => {
+      if (returned) { ctx.sound.play('tick'); return; }
+      if (!ready2) { jarEl.classList.remove('wobble'); void jarEl.offsetWidth; jarEl.classList.add('wobble'); ctx.sound.play('knock'); return; }
+      ctx.sound.play('drawer'); ctx.go('return', { drawer: id });
+    });
+    el.appendChild(jarEl);
+
+    // figures and Wick
+    const ah = land ? 230 : phone ? 150 : 230;
+    figure(el, 'audrey', { pose: done.length === puzzles.length ? 'glad' : 'idle', height: ah, crop: !land, x: land ? 8 : 6, bottom: safeB + 4, z: 4 });
+    if (ctx.save.together) figure(el, 'mia', { pose: 'idle', height: ah * 0.95, crop: !land, x: vp.w - ah * (land ? 0.6 : 0.9), bottom: safeB + 4, z: 4 });
+    const complete = done.length === puzzles.length && !!returned;
+    const wh = phone ? 70 : 100;
+    const wk = figure(el, 'wick', { pose: ctx.sitting.paused && complete ? 'asleep' : complete ? 'glad' : 'idle', height: wh, x: land ? I.x + I.w - wh * 0.8 - 4 : vp.w - wh - 12, y: I.y - wh + 14, z: 7 });
+    void wk;
+    if (complete) interior.classList.add('glow');
+
+    // the three equal choices
+    const row = h('div', 'choices'); el.appendChild(row);
+    const stay = disc({ name: 'stay', glyph: 'stay', label: 'STAY', size: sbtn, onPress: () => { ctx.sound.play('tick'); openViewer(null); } });
+    const nd = disc({ name: 'nextDrawer', glyph: 'nextdrawer', label: phone ? 'NEXT' : 'NEXT DRAWER', size: sbtn, onPress: () => { ctx.sound.play('drawer'); ctx.go('drawer', { drawer: nextChapter(id) }); } });
+    const tb = disc({ name: 'table', glyph: 'table', label: 'TABLE', size: sbtn, onPress: () => { ctx.sound.play('tick'); ctx.go('table'); } });
+    row.append(stay, nd, tb);
+    if (ctx.sitting.paused) {
+      const rest = disc({ name: 'rest', glyph: 'moon', label: 'REST', size: phone ? 64 : 72, onPress: () => { ctx.sound.play('lamp'); ctx.go('title'); } });
+      row.appendChild(rest);
+    }
+    row.style.bottom = `${safeB + 6}px`;
+    // caption
+    caption = makeCaption(ctx, el, { left: land ? 250 : 12, right: land ? 250 : 12, bottom: safeB + (phone ? 96 + 8 : 84 + 40 + 12), minH: 70 });
+    caption.el.classList.add('slim'); caption.el.style.zIndex = '6';
+    caption.el.style.display = 'none';
+
+    // lines for this visit
+    const lines = [];
+    if (complete && !save.story.rests.includes(id)) {
+      ctx.update((s) => { s.story.rests.push(id); });
+      lines.push(...ch.rest);
+      ctx.sitting.finished += 1;
+      if (ctx.sitting.finished === 3 && !ctx.sitting.paused) { ctx.sitting.paused = true; lines.push(...STORY.pause); }
+    } else if (ready2 && !returned && !ctx.sitting.said?.[id]) {
+      ctx.sitting.said = { ...(ctx.sitting.said || {}), [id]: true };
+      lines.push(SYSTEM.drawerDone[0]);
+    }
+    if (lines.length) say(lines);
+    if (lines.length && ctx.sitting.paused) { interior.classList.add('dimmed'); }
+  }
+  function say(lines) {
+    caption.el.style.display = '';
+    let i = 0;
+    const go1 = () => { caption.say(lines[i]); i += 1; if (i < lines.length) later(go1, Math.max(2600, lines[i - 1].text.length * 90)); };
+    go1();
+  }
+
+  function startPuzzle(p) {
+    ctx.speech.cancel();
+    ctx.play = null;
+    ctx.go('puzzle', { puzzleId: p.id, fresh: true });
+  }
+
+  async function fillMinis(host, p) {
+    const found = ctx.save.puzzles[p.id]?.found || p.solution;
+    const ids = found.flat().slice(0, 9);
+    const cols = ids.length > 6 ? 3 : 2;
+    const w = Math.floor((sheetW - 26) / cols) - 6;
+    const label = Object.fromEntries(p.cards.map((c) => [c.id, c]));
+    host.style.setProperty('--cols', cols);
+    for (const cid of ids) {
+      const cv = h('canvas'); const dpr = Math.min(devicePixelRatio || 1, 2);
+      cv.width = Math.round(w * dpr); cv.height = Math.round(w * 1.25 * dpr); cv.style.width = `${w}px`; cv.style.height = `${Math.round(w * 1.25)}px`;
+      host.appendChild(cv);
+      cardFace(label[cid], w).then((src) => { cv.getContext('2d').drawImage(src, 0, 0, cv.width, cv.height); }).catch(() => {});
+    }
+  }
+
+  // ------------------------------------------------------------------ viewer (one sheet) or the whole drawer (STAY)
+  function openViewer(p) {
+    closeViewer();
+    const list = p ? [p] : puzzles.filter((q) => ctx.save.puzzles[q.id]?.done);
+    viewer = h('div', 'viewer'); viewer.dataset.ui = '1';
+    const groups = [];
+    for (const q of list) {
+      const found = ctx.save.puzzles[q.id].found || q.solution;
+      const sets = expandSets(q);
+      for (const g of found) groups.push({ q, ids: g, say: sets.find((s) => s.key === setKey(g))?.say || '' });
+    }
+    const area = { x: 24, y: C.safeT + C.top + 6, w: vp.w - 48, h: vp.h - (C.safeT + C.top + 6) - safeB - 150 };
+    const total = groups.reduce((n, g) => n + g.ids.length, 0);
+    let best = 40;
+    for (let w = (p ? 200 : 150); w >= 44; w -= 2) {
+      const per = Math.max(1, Math.floor((area.w + 12) / (w + 12)));
+      let lines = 1; let used = 0;
+      for (const g of groups) { const need = g.ids.length * (w + 12) + 24; if (used + need > area.w + 12 && used > 0) { lines += 1; used = 0; } used += need; }
+      void per;
+      if (lines * (w * 1.25 + 40) <= area.h) { best = w; break; }
+    }
+    const cw = best;
+    const body = h('div', 'view-body'); placeBox(body, area.x, area.y, area.w, area.h);
+    if (!groups.length) body.innerHTML = `<p class="view-empty">${text('journalEmpty')}</p>`;
+    const cardNodes = [];
+    for (const g of groups) {
+      const box = h('div', 'view-group');
+      for (const cid of g.ids) {
+        const card = g.q.cards.find((c) => c.id === cid);
+        const b = h('button', 'view-card', { type: 'button', 'aria-label': card.label });
+        b.style.width = `${cw}px`; b.style.height = `${Math.round(cw * 1.25)}px`;
+        const cv = h('canvas'); const dpr = Math.min(devicePixelRatio || 1, 2);
+        cv.width = Math.round(cw * dpr); cv.height = Math.round(cw * 1.25 * dpr); cv.style.width = '100%'; cv.style.height = '100%';
+        b.appendChild(cv);
+        cardFace(card, cw).then((src) => cv.getContext('2d').drawImage(src, 0, 0, cv.width, cv.height)).catch(() => {});
+        bindPress(b, () => { ctx.sound.play('glass'); ctx.speech.label(card.label); later(() => { vcap.say({ who: 'narrator', text: g.say }); }, 700); });
+        box.appendChild(b); cardNodes.push(b);
+      }
+      body.appendChild(box);
+    }
+    viewer.appendChild(body);
+    const vcap = makeCaption(ctx, viewer, { left: 12, right: 12, bottom: safeB + (phone ? 96 : 100), minH: 70 });
+    vcap.el.style.zIndex = '55';
+    const btns = h('div', 'view-buttons');
+    if (p) btns.appendChild(disc({ name: 'play', glyph: 'play', label: 'PLAY AGAIN', size: sbtn, onPress: () => { ctx.sound.play('tick'); ctx.play = null; ctx.speech.cancel(); ctx.go('puzzle', { puzzleId: p.id, replay: true, fresh: true }); } }));
+    btns.appendChild(disc({ name: 'closeView', glyph: 'x', label: 'CLOSE', size: phone ? 64 : 72, onPress: () => { ctx.sound.play('tick'); closeViewer(); } }));
+    btns.style.bottom = `${safeB + 6}px`;
+    viewer.appendChild(btns);
+    el.appendChild(viewer);
+    void total;
+  }
+  function closeViewer() { viewer?.remove(); viewer = null; ctx.speech.cancel(); }
+
+  // ------------------------------------------------------------------ start
+  const showIntro = !args.skipIntro && !ctx.save.story.intros.includes(id);
+  if (showIntro) intro(); else interiorScene();
+  ctx.speech.prepare(puzzles.flatMap((p) => [{ who: 'narrator', text: p.instr }, { who: 'narrator', text: p.done }]));
+
+  return {
+    ready,
+    destroy() { destroyed = true; for (const t of timers) clearTimeout(t); },
+    state() {
+      const out = { drawerId: id };
+      if (!showIntro) {
+        out.sheets = sheets.map((s) => ({ id: s.id, rect: rectOf(s.el), solved: s.solved }));
+        out.jar = jarEl ? rectOf(jarEl) : null;
+      } else out.intro = true;
+      return out;
+    },
+    next() {
+      if (showIntro) { const r = rectOf(nextBtn); return { steps: [{ x: r.x, y: r.y }], why: 'next line' }; }
+      const p = puzzles.find((q) => !ctx.save.puzzles[q.id]?.done);
+      if (!p) return null;
+      const s = sheets.find((x) => x.id === p.id); const r = rectOf(s.el);
+      return { steps: [{ x: r.x, y: r.y }], why: 'open the next sheet' };
+    },
+  };
+}
+void CHAPTER_IDS; void PUZZLE;
