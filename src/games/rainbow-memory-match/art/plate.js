@@ -144,7 +144,7 @@ export function plateSvg(body, { seed = 1, size = 100 } = {}) {
  ${spots}
  <rect x="6" y="6" width="88" height="94" fill="none" stroke="${INK}" stroke-width=".4" opacity=".55"/>
  <rect x="7.6" y="7.6" width="84.8" height="90.8" fill="none" stroke="${INK}" stroke-width=".15" opacity=".4"/>
- <path d="M38 113 Q44 108 50 113 Q56 118 62 113 M30 113H37 M63 113H70" fill="none" stroke="${INK}" stroke-width=".45" opacity=".55" stroke-linecap="round"/>
+ <path d="M28 113H45M55 113H72" fill="none" stroke="${INK}" stroke-width=".45" opacity=".55" stroke-linecap="round"/><path d="M50 110.4L52.6 113L50 115.6L47.4 113Z" fill="${INK}" opacity=".55"/><circle cx="43" cy="113" r=".7" fill="${INK}" opacity=".5"/><circle cx="57" cy="113" r=".7" fill="${INK}" opacity=".5"/>
  ${body ? body.svg(p) : ''}
 </svg>`;
 }

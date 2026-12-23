@@ -560,7 +560,7 @@ export function mount(ctx, args = {}) {
       placeHintLens(target.first);
       bands.innerHTML = '';
       wick.setPose('pointing'); later(() => { if (S().hint === 1) wick.setPose('idle'); }, 2500);
-      caption.say(SYSTEM.hint1[0]);
+      caption.say(puzzle.mode === 'memory' ? SYSTEM.hint1m[0] : SYSTEM.hint1[0]); // a memory board also gets a way to remember
     } else if (rung === 2) {
       placeHintLens(target.first);
       const rows = new Set(target.cards.filter((c) => c !== target.first).map((c) => Math.round(slot[c].y)));

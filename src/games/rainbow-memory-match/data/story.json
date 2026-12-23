@@ -641,6 +641,12 @@
     "text": "Look here."
    }
   ],
+  "hint1m": [
+   {
+    "who": "narrator",
+    "text": "Look here. Say its name, then find its partner."
+   }
+  ],
   "hint2": [
    {
     "who": "narrator",

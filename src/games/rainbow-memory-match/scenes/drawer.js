@@ -23,7 +23,7 @@ export function mount(ctx, args = {}) {
   const atm = createAtmosphere(el, id, vp);
   const ribbon = RIBBON[ch.ribbon];
   const puzzles = puzzlesOf(id);
-  const bar = topBar(ctx, el, { back: () => { ctx.speech.cancel(); ctx.go('cabinet'); } });
+  const bar = topBar(ctx, el, { back: () => { ctx.speech.cancel(); if (viewer) { closeViewer(); return; } ctx.go('cabinet'); } });
   let destroyed = false;
   const timers = new Set();
   const later = (fn, ms) => { const t = setTimeout(() => { timers.delete(t); if (!destroyed) fn(); }, ms); timers.add(t); };
@@ -118,7 +118,7 @@ export function mount(ctx, args = {}) {
       ? `<span class="dish"></span><span class="leaf-sm"></span><span class="pencil">returned to ${placeName(returned.home)}</span>`
       : `<span class="dish"></span><span class="creature">${visitorSvg(ch.visitor.id, { pose: 'rest', width: Math.round(jarS * 0.62) })}</span><span class="glass"></span>`;
     bindPress(jarEl, () => {
-      if (returned) { ctx.sound.play('tick'); return; }
+      if (returned) { ctx.sound.play('settle'); caption.el.style.display = ''; caption.say(ch.visitor.settled[0]); return; }
       if (!ready2) { jarEl.classList.remove('wobble'); void jarEl.offsetWidth; jarEl.classList.add('wobble'); ctx.sound.play('knock'); return; }
       ctx.sound.play('drawer'); ctx.go('return', { drawer: id });
     });

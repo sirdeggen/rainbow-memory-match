@@ -23,6 +23,7 @@ async function paperFor(w, dpr) {
   } finally { URL.revokeObjectURL(url); }
 }
 
+const LONGEST = ['crustacean', 'arachnid', 'leveret', 'mammal', 'insect'];
 const NUM = { Two: 2, Four: 4, Six: 6, Eight: 8, Ten: 10 };
 
 async function textFace(card, w, dpr) {
@@ -32,11 +33,13 @@ async function textFace(card, w, dpr) {
   x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = INK;
   if (card.face === 'word') {
     try { await Promise.all([document.fonts.load('700 40px Andika'), document.fonts.load('40px "Goudy Bookletter 1911"')]); } catch { /* use the fallback face */ }
-    let size = 44 * s;
-    const font = (n) => `700 ${n}px Andika, "Trebuchet MS", sans-serif`;
+    // one size for every word on every card, set by the longest word in the game, so no card looks pasted on
+    const font = (n) => `${n}px "Goudy Bookletter 1911", Georgia, serif`;
+    x.font = font(100);
+    const longest = Math.max(...LONGEST.map((w) => x.measureText(w).width));
+    const size = Math.min(28 * s, (74 * s * 100) / longest);
     x.font = font(size);
-    while (x.measureText(card.label).width > 78 * s && size > 13 * s) { size -= s; x.font = font(size); }
-    x.fillText(card.label, 50 * s, 55 * s);
+    x.fillText(card.label, 50 * s, 56 * s);
     x.strokeStyle = INK; x.globalAlpha = 0.6; x.lineWidth = 0.5 * s;
     for (const y of [36, 74]) { x.beginPath(); x.moveTo(20 * s, y * s); x.lineTo(80 * s, y * s); x.stroke(); }
     x.globalAlpha = 0.7; x.beginPath(); x.arc(50 * s, 27 * s, 1.6 * s, 0, 6.3); x.fill();

@@ -437,6 +437,7 @@ Everything spoken outside the puzzle data is in this block. Puzzle instructions 
    {"who":"narrator","text":"Take a pair apart and try again."}
   ],
   "hint1": [{"who":"narrator","text":"Look here."}],
+  "hint1m": [{"who":"narrator","text":"Look here. Say its name, then find its partner."}],
   "hint2": [{"who":"narrator","text":"Its partner is somewhere in this row."}],
   "hint3": [{"who":"narrator","text":"Let me show you."}],
   "returnPrompt": [{"who":"narrator","text":"Carry it to a home. Gently."}],

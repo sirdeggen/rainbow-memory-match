@@ -114,7 +114,8 @@ export function mount(root, { audio, onHome }) {
     if (document.hidden) { sound.pause(); ctx.scene?.pause?.(); store.flush(); } else { sound.resume(); ctx.scene?.resume?.(); }
   };
   document.addEventListener('visibilitychange', onVis);
-  addEventListener('pagehide', () => store.flush());
+  const onHide = () => store.flush();
+  addEventListener('pagehide', onHide);
 
   // The test hook: reads state on demand, never changes the game, adds no listeners or timers (docs 9.2).
   const buttons = () => {
@@ -155,6 +156,7 @@ export function mount(root, { audio, onHome }) {
   return {
     destroy() {
       removeEventListener('resize', onResize);
+      removeEventListener('pagehide', onHide);
       document.removeEventListener('visibilitychange', onVis);
       ctx.scene?.destroy?.();
       speech.destroy();
