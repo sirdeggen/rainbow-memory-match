@@ -71,6 +71,7 @@ export function makeCaption(ctx, parent, { left, right, bottom, minH = 96, phone
   return {
     el,
     say(l, { speak = true } = {}) {
+      if (!l || !String(l.text || '').trim()) return; // never show a plate with nothing to read
       line = l; txt.textContent = l.text; ctx.captionText = l.text;
       el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
       if (speak) { ctx.speech.cancel(); ctx.speech.say(l); }
