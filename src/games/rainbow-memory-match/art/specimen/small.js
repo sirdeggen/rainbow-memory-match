@@ -182,7 +182,7 @@ function cocoon(pl) {
   pl.line('M22 66q10 -6 18 -10M78 68q-10 -6 -18 -12M26 60q10 -2 14 -8', 0.5, 0.8);
 }
 function silkmoth(pl) {
-  fit(pl, 1.05, -2);
+  fit(pl, 0.84, 2);
   const C = '#CDB88A';
   for (const sg of [-1, 1]) {
     const up = spline([[50, 46], [50 + sg * 8, 22], [50 + sg * 38, 18], [50 + sg * 46, 40], [50 + sg * 28, 56]], true, 0.5);
