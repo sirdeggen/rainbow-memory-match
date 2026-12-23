@@ -509,7 +509,7 @@ tablet landscape 1024x768                  tablet portrait 768x1024            p
 | safe areas top / bottom | 24 / 20 | 24 / 20 | 47 / 34 |
 | top bar | 124 | 124 | 96 |
 | side margin | 24 | 24 | 8 |
-| figure columns | left 20.5 percent of the width, right 14.6 percent | none | none |
+| figure columns | left 15 percent of the width, right 12.2 percent | none | none |
 | bottom | caption plate 96 | band 200 (caption plate plus figures) | band 158 (caption plate 106 plus 52 of figures peeking over it) |
 | drawer padding and gap | 14 and 14 | 14 and 14 | 8 and 8 |
 | grid used | `wide` (columns at least rows) | `wide` | `tall` (columns at most rows) |
@@ -521,7 +521,7 @@ tablet landscape 1024x768                  tablet portrait 768x1024            p
 - **Caption plate**: an oxblood panel with a brass edge, cream text Andika Bold **26 px** (24 px on the phone), padding 12 by 16. The longest line in the game ("Ginkgo and Sycamore are deciduous. They drop their leaves in autumn.", 68 characters) measured with the real fonts: 2 lines in 560 px at 26 px (89 px high, inside the 96 px plate), 4 lines in 358 px at 24 px (106 px). Never an ellipsis: the plate grows to the stated heights. Tap the plate or the 64 px speaker disc at its left to hear the line again.
 - In take-turns mode Audrey and Mia are the two figures, with a brass lamp in front of whoever's turn it is; Wick moves to the drawer's top corner.
 
-Card: 4 wide to 5 high, `cardW = min( (boardW - (cols - 1) * gap) / cols, 0.8 * (boardH - (rows - 1) * gap) / rows, 190 )` with `boardW = W - 2*side - left - right - 2*pad` and `boardH = H - safeTop - top - bottom - safeBottom - 16 - 2*pad` (12 instead of 16 on the phone). Verifier output (section 4.5) lists the card widths. The smallest of the sixteen puzzles are close-2 and last-2 (ten and fifteen cards): 106 px at 1024x768, 151 at 1366x1024, 127 at 768x1024, 122 at 744x1133, 72 at 390x844. Minimums enforced: 100, 100, 110, 110 and 64 px.
+Card: 4 wide to 5 high, `cardW = min( (boardW - (cols - 1) * gap) / cols, 0.8 * (boardH - (rows - 1) * gap) / rows, 200 )` with `boardW = W - 2*side - left - right - 2*pad` and `boardH = H - safeTop - top - bottom - safeBottom - 16 - 2*pad` (12 instead of 16 on the phone). Verifier output (section 4.5) lists the card widths. The smallest of the sixteen puzzles are close-2 and last-2 (ten and fifteen cards): 106 px at 1024x768, 151 at 1366x1024, 127 at 768x1024, 122 at 744x1133, 72 at 390x844. Minimums enforced: 100, 100, 110, 110 and 64 px.
 
 ### 3.2 States of a card
 

@@ -95,7 +95,7 @@ export function analyse(p) {
  * Landscape tablet: top bar 124, caption 96, figure columns left 20.5 and right 14.6 percent of the width.
  * Portrait tablet: top bar 124, bottom band 200 (more when the drawer is short).
  * Phone: top bar 96, bottom band 158 (caption plate 106 plus 52 of figures peeking over it).
- * Card: 4 wide to 5 high, at most 190 wide.
+ * Card: 4 wide to 5 high, at most 200 wide.
  */
 export function cardWidth(p, vp) {
   const phone = vp.w < 500;
@@ -107,12 +107,12 @@ export function cardWidth(p, vp) {
   const side = phone ? 8 : 24;
   const pad = phone ? 8 : 14;
   const gap = phone ? 8 : 14;
-  const left = land ? Math.round(vp.w * 0.205) : 0;
-  const right = land ? Math.round(vp.w * 0.146) : 0;
+  const left = land ? Math.round(vp.w * 0.15) : 0;
+  const right = land ? Math.round(vp.w * 0.122) : 0;
   const bottom = phone ? 158 : land ? 96 : 200;
   const bw = vp.w - 2 * side - left - right - 2 * pad;
   const bh = vp.h - safeT - top - bottom - safeB - (phone ? 12 : 16) - 2 * pad;
-  return Math.min((bw - (cols - 1) * gap) / cols, (0.8 * (bh - (rows - 1) * gap)) / rows, 190);
+  return Math.min((bw - (cols - 1) * gap) / cols, (0.8 * (bh - (rows - 1) * gap)) / rows, 200);
 }
 
 const words = (t) => t.trim().split(/\s+/).length;

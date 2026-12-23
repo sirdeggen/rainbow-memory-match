@@ -19,8 +19,8 @@ export function chrome(vp) {
     side: phone ? 8 : 24,
     pad: phone ? 8 : 14,
     gap: phone ? 8 : 14,
-    left: land ? Math.round(vp.w * 0.205) : 0,
-    right: land ? Math.round(vp.w * 0.146) : 0,
+    left: land ? Math.round(vp.w * 0.15) : 0,
+    right: land ? Math.round(vp.w * 0.122) : 0,
     bottom: phone ? 158 : land ? 96 : 200,
     slack: phone ? 12 : 16,
   };
@@ -42,7 +42,7 @@ export function cardWidth(grid, vp) {
   const [cols, rows] = grid;
   const bw = vp.w - 2 * c.side - c.left - c.right - 2 * c.pad;
   const bh = vp.h - c.safeT - c.top - c.bottom - c.safeB - c.slack - 2 * c.pad;
-  return Math.min((bw - (cols - 1) * c.gap) / cols, (0.8 * (bh - (rows - 1) * c.gap)) / rows, 190);
+  return Math.min((bw - (cols - 1) * c.gap) / cols, (0.8 * (bh - (rows - 1) * c.gap)) / rows, 200);
 }
 
 /** Where the drawer and each card sit. Cards are 4:5. Returns rects relative to the viewport. */
