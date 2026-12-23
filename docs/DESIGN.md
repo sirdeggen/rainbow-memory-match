@@ -2137,7 +2137,7 @@ In the garden window each does one small thing every 6 to 10 s (ladybird crawls 
 
 The character of the sound is **glass, brass and paper**: a celesta-like bell, a plucked silk string, the whisk of card on felt. The old game used wooden mallets; none of those phrases stay. Everything goes through `withMix(audio, (ctx, dest, time) => ...)` from `src/sound.js`. Quiet by design: no single partial above `MAX_GAIN = 0.045`, at most `MAX_PHRASES = 4` sounding at once, the same phrase not retriggered within 90 ms, nothing from the page while it is hidden. A test (like `phraseIsQuiet` today) renders every phrase's gain list and asserts the caps.
 
-Two independent toggles on the desk: **SOUND** (effects and ambience) and **VOICE** (speech). Both default on, except that the **ambient bed starts off** and is switched on by the SOUND bell's second state (a long press of 600 ms toggles ambience; the bell glyph gains a small wave). Everything is also fully playable silent: no information is carried by sound alone (thread state, hints and lines are all visible).
+Two independent toggles on the desk: **SOUND** (effects and ambience) and **VOICE** (speech). SOUND is a three-state toggle (tap cycles): **effects** (default), **effects and ambient bed** (the bell glyph gains small waves), **off** (the bell is crossed by a brass bar). VOICE defaults on. The ambient bed therefore starts off. Everything is also fully playable silent: no information is carried by sound alone (thread state, hints and lines are all visible).
 
 ### 7.1 Notes and scales
 
@@ -2200,3 +2200,210 @@ One drawer at a time, summed gain never above 0.012; ducked to 40 percent over 1
 - `voice.prepare([...])` at the entry to a drawer scene: the drawer's puzzle `instr`, `done` and every `say` line, and the labels of its cards, lowest priority. `voice.cancel()` on every scene change and on Home.
 - Voice off: lines are still shown; nothing is spoken; labels are not spoken.
 - Credit: `VOICE_CREDIT` is shown in the grown-ups note.
+
+## 8. Save schema and migration
+
+Storage key (unchanged, and a **string literal in a `.js` file under `src/games/rainbow-memory-match/`**, because the gate greps those files for `'sparkle-...'` literals and writes junk to each key it finds; no other string literal starting with `sparkle-` may appear in that folder):
+
+```js
+const STORAGE_KEY = 'sparkle-games:rainbow-memory-match';
+```
+
+### 8.1 Version 3
+
+```json
+{
+ "v": 3,
+ "together": false, "sound": 1, "voice": true,
+ "place": { "scene": "drawer", "drawer": "close" },
+ "story": { "opening": true, "intros": ["little"], "rests": ["little"], "ending": false },
+ "puzzles": { "little-1": { "done": true, "found": [["hen","chick"],["duck","duckling"]], "plays": 1 } },
+ "returns": { "little": { "home": "rosebush", "tries": 1 } },
+ "current": {
+   "puzzle": "little-2", "seed": 0, "order": ["cow","sheep","kitten","calf","cat","lamb"],
+   "phase": "play", "again": false,
+   "up": ["calf"], "groups": [ { "cards": ["cat","kitten"], "done": true } ],
+   "seen": ["cow","calf","cat","kitten"], "turn": "audrey",
+   "bench": null, "hint": 0, "history": []
+ },
+ "mine": [ { "id": "m1", "stamp": "moth", "ribbon": "red", "pairs": [["fox","track-fox"],["leaf-oak","tree-oak"]] } ],
+ "table": { "slots": [["fox","track-fox"],[null,null],[null,null],[null,null],[null,null],[null,null]] },
+ "legacy": { "done": ["meadow-1","meadow-2"], "mode": "solo" }
+}
+```
+
+- `sound`: 0 off, 1 effects, 2 effects and ambience. `voice`: boolean. `together`: boolean.
+- `place`: where Continue goes. `scene` is one of `cabinet`, `drawer`, `puzzle`, `table`, `journal`; `drawer` a drawer id (needed for `drawer` and `puzzle`). Continue is labelled with the place name ("Drawer 2, Close Looks"). If `current` exists, Continue opens that puzzle.
+- `puzzles[id].found`: the groups she mounted when she solved it (card ids, ordered sets in stage order); the latest way if she replayed. `plays` counts solved plays (not shown anywhere).
+- `current` is autosaved after every lift, put back, mount, unpin, undo, close or look again, bench move and hint; `history` holds at most 40 snapshots of `{up, groups, seen, turn, phase}`. `bench` is `{ "group": [ids], "slots": [id|null, id|null, id|null] }` while the bench is open.
+- `mine` holds at most 12; `table.slots` is six pairs of specimen keys (`art`, or `face:label`) or null.
+- `legacy` only ever holds what v1 saved (below). Nothing reads it except the welcome line.
+
+### 8.2 Loading, with no trust
+
+`loadSave()` is a pure function of the stored string and the puzzle data; it never throws.
+
+1. Reading storage, `JSON.parse`, and anything else may throw: catch, return the default save. The game also keeps an in-memory copy, so with storage blocked it still plays all session.
+2. The parsed value must be a plain object; otherwise default.
+3. **Do not trust `v`.** Every field is validated by type and against the data:
+   - booleans must be `=== true` to be true; `sound` an integer 0 to 2 else 1; `voice` default true; `together` default false.
+   - `place.scene` must be in the allowed list and `place.drawer` a known drawer id; otherwise `cabinet`.
+   - `story.*`: arrays filtered to known drawer ids; `opening`, `ending` booleans.
+   - `puzzles`: keys filtered to known puzzle ids; `found` kept only if it is a list of lists of ids of that puzzle's cards, each list an allowed set (order-insensitive), disjoint, and covering every card; otherwise `done` is kept true but `found` falls back to the stored `solution`. `plays` a non-negative integer.
+   - `returns`: known drawer id, `home` one of that drawer's homes (its `right` home), `tries` a non-negative integer.
+   - `current`: the puzzle must exist; `order` must be a permutation of its card ids; `up`, `seen`, every group card must be ids of that puzzle; groups must be allowed sets (complete) or subsets of one (partial); `up.length` at most 2; `phase` in `survey` or `play` and `survey` only for memory puzzles; `turn` in `audrey` or `mia`. If anything is invalid, **drop `current`** (the puzzle simply restarts when chosen); if only `history` is invalid, drop it.
+   - `mine`: at most 12; unique ids; stamp and ribbon from the lists; pairs must be pairs in `pairFacts`.
+   - `table.slots`: six slots, each two keys that exist as specimens or null.
+4. **Migration from version 1** (the current game: `{ v?: 1, done: [levelIds], mode: 'solo'|'turns', last: levelId|'free'|null }`). It is detected by shape, not by `v`: an array `done` made of the 24 old level ids (`meadow-1` to `meadow-6`, `sweets-1..6`, `night-1..6`, `castle-1..6`). Results:
+   - `done` (known old ids only, kept in order) becomes `legacy.done`; it does not unlock or finish anything in the new game (nothing is locked, and the puzzles are different).
+   - `mode: 'turns'` becomes `together: true`; `solo` becomes `false`.
+   - `last: 'free'` becomes `place: { scene: 'table' }`; any level id becomes the default place.
+   - Everything else is the default. The first autosave writes version 3 in place under the same key, keeping `legacy`.
+   - `hasSave` is **false** for a legacy-only save: the title shows BEGIN, not CONTINUE, and Wick's first line is `welcomeBack` ("Welcome back, Audrey.") if `legacy.done` is not empty.
+5. A save from a newer version (`v` greater than 3) is read the same way: only fields that validate are used; the next save writes `v: 3`.
+6. `hasSave` is true when any of these hold: `story.opening`, any `puzzles` entry, any `returns` entry, `current`, or `mine` not empty.
+
+The two junk values the gate writes must load cleanly (and are in the tests):
+
+| Stored string | Result |
+|---|---|
+| `{"v":99,"x":[1,` (invalid JSON) | `JSON.parse` throws; default save; title shows BEGIN; no console error |
+| `{"v":2,"chapter":"zz","done":7,"progress":null}` | parses; `done` is not an array so there is no legacy; `chapter` and `progress` are unknown and ignored; default save; BEGIN |
+
+Writing: `saveNow()` is called after every action listed in 8.1; writes are coalesced (trailing 200 ms) and flushed on `pagehide` and `visibilitychange: hidden`. A write that throws is swallowed and counted; the game continues from memory.
+
+### 8.3 Reload in the middle of a puzzle
+
+A reload restores: the same puzzle, the same deck order (`order`), the phase, which cards are up, the groups mounted (partial and complete), the `seen` set (so hints stay meaningful), whose turn it is, an open bench with its slots, and the hint rung. It does not restore a hold lens, an animation in flight or a pending line. After reload the scene shows the title (the gate's `reload()` proves it); Continue returns to the puzzle with the board exactly as it was. Test: serialise a mid-puzzle model, `JSON.stringify`, `loadSave`, restore, and deep-equal the state (including `groups`, `up`, `order`).
+
+## 9. Module plan and test plan
+
+### 9.1 Files
+
+Delete (and their tests): `src/games/rainbow-memory-match/art.js`, `levels.js`, `game.css`, the old `game.js`, `sound.js`, `speech.js`, `logic.js` (its kept functions move), `src/kit/wood.js`, `src/kit/physics.js`, `test/kit-wood.test.js`, `test/kit-physics.test.js`, `test/memory.test.js`, `test/memory-levels.test.js`, `public/fonts/fredoka-700.woff2`, `public/fonts/OFL.txt`; remove `matter-js` from `package.json` and the lockfile. Keep: `flip.js`, `hit.js`, `src/kit/motion.js`, `src/kit/touch.js`, `src/press.js`, `src/main.js`, `src/guards.js`, `src/pwa.js`, `src/sound.js`, `src/audio.js`, `src/gesture.js` and `src/voice/**` (except the one `NARRATORS` entry).
+
+```
+src/main.js                     mounts the game (unchanged apart from nothing)
+src/style.css                   fonts, reset, root custom properties (palette), no Fredoka
+src/games/rainbow-memory-match/
+  meta.js                       hub tile (6.9)
+  game.js                       mount(root, { audio, onHome }): scene router, lifecycle, autosave, installs window.__sparkleTest
+  flip.js  hit.js               kept (flip.js retuned)
+  data/puzzles.json story.json catalogue.json    copied from the blocks in section 2.5 and 4
+  logic/model.js                the reducer of 3.4 (pure; no DOM)
+  logic/solver.js               exactCover(), countWays(), completable(), nextTarget() (hint choice)
+  logic/layout.js               grid choice, chrome numbers of 3.1, cardWidth() (the same function as the verifier)
+  logic/order.js                shuffle, touchingPairs, gentleOrder (seeded), moved from logic.js
+  logic/pairs.js                specimen keys, pairFacts, makeBoard() for the Sorting Table
+  logic/story.js                line lookup, rotating miss lines, respell subset, drawer and puzzle indexes
+  logic/save.js                 STORAGE_KEY, loadSave(), sanitize, migrate v1, saveNow(), memory fallback
+  input/cards.js                pointer handling: tap, drag, hold lens, slop, two-finger lock
+  scenes/title.js opening.js cabinet.js drawer.js puzzle.js bench.js return.js journal.js table.js
+         grownups.js confirm.js ending.js       one module each: mount(ctx) -> { destroy(), ... }
+  art/defs.js                   shared SVG defs (filters, patterns, masks) of 6.3
+  art/textures.js               mahogany, felt, brass, velvet canvases, cached
+  art/specimen.js               renderSpecimen(view, width) with the LRU of 6.3; dispatches by kind
+  art/specimen/animals.js tracks.js parts.js eggs.js leaves.js trees.js winter.js stages.js
+  art/cards.js                  card back, mounted frame, word and number faces
+  art/characters.js             Audrey, Mia, Wick, five visitors: rigs, poses, idle loops
+  art/rooms.js                  the five rooms, the title, the four beats, the ending, the garden window
+  art/buttons.js glyphs.js      brass disc, plate, plaque; the 24 glyphs
+  art/thread.js lens.js atmosphere.js     thread curve, hold lens, dust and weather canvas loops
+  sound.js                      createCabinetSound(audio): the phrases of 7.2, ambience
+  speech.js                     createSpeech(audio): speak(line), label(card), prepare(drawer), cancel()
+  game.css                      scene layout and controls (split per scene if large)
+public/fonts/*.woff2 OFL-*.txt  section 6.2
+scripts/verify-puzzles.mjs      exists (this commit); imported by test/puzzles.test.js
+scripts/icon.svg make-icons.mjs section 6.9
+scripts/play.mjs                section 9.3
+```
+
+Budget: the source JS stays well under 900 kB (the specimen drawings are generator code and data, not images). First paint: the title scene draws its textures from canvases before the first frame (under 120 ms on an iPad), specimens render lazily.
+Update also: `README.md` (what the game is, how to play, how to run `npm test`, `npm run build`, `npm run icons`, `node scripts/verify-puzzles.mjs`, the credits), `public/sw.js` (fonts), `index.html`, `manifest`, icons, `meta.js`, `vite.config.js` (nothing).
+
+### 9.2 `window.__sparkleTest`
+
+Installed by `game.js` at mount, in every build. It reads state on demand and never changes the game; it adds no listeners and no timers.
+
+```js
+window.__sparkleTest = {
+  version: 1,
+  state() -> {
+    scene: 'title'|'opening'|'cabinet'|'drawer'|'puzzle'|'bench'|'return'|'journal'|'table'|'confirm'|'grownups'|'ending',
+    ready: boolean,            // the scene is mounted and takes input
+    busy: boolean,             // an animation that blocks input is running
+    caption: string,           // the current caption line
+    save: { hasSave, puzzlesDone: [ids], returns: [drawerIds], together, voice, sound },
+    buttons: { name: { x, y, w, h } },   // every visible control, viewport px: begin, continue, newGame, table, grownups,
+                                          // home, back, skip, next, undo, hint, look, unpin, stay, nextDrawer, keepPlaying, beginAgain, play, save, clear ...
+    drawers: [ { id, rect, state: 'shut'|'ajar'|'open' } ],      // cabinet
+    sheets:  [ { id, rect, solved } ], jar: rect|null,            // drawer scene
+    puzzle: null | {
+      id, mode, phase: 'survey'|'play'|'solved', ways,
+      cards: [ { id, label, state: 'down'|'up'|'mounted', group: number|null, rect } ],
+      loose: [ids], stuck: boolean, hint: 0|1|2|3,
+      solution: [[ids]],       // a way consistent with the current board (the solver's completion)
+      remaining: [[ids]]       // the groups still to make in that completion
+    },
+    homes: [ { id, rect, right } ], leaf: rect|null    // return scene
+  },
+  next() -> null | { steps: [ { x, y } ], why: string }  // the input (one tap, or two taps = lift then lay) that advances the current puzzle or scene
+}
+```
+
+When `navigator.webdriver` is true the scene-transition and stagger durations are divided by four so the gate finishes in time; gameplay rules, the 350 ms hold, the 25 s idle and all logic are unchanged.
+
+### 9.3 `scripts/play.mjs` (the gate's contract)
+
+`export async function play({ page, shot, reload, assert, tap, drag, viewport, browser })` returns `{ solved: number, continued: true, reset: true }` (the gate requires `solved >= 2`). It uses real pointer input only (`tap` and `drag` from the gate, and `page.mouse` for the hold), polls `__sparkleTest.state()` instead of sleeping, and runs one fresh context per cell (no shared storage).
+
+1. Wait for `ready` and scene `title`; `shot('title')`; assert `buttons.begin` exists and `buttons.continue` does not (fresh storage).
+2. Tap Begin. In `opening`, tap `skip` (or `next` until the cabinet). Wait for `cabinet`.
+3. Tap the drawer `little`. In the intro tap `skip`. In the drawer scene tap the sheet `little-1`.
+4. **Puzzle 1 (open)**: loop `n = next()`; tap `n.steps` (alternate: use `drag` between the two steps on the first pair to prove drag, taps afterwards) and wait until `busy` is false; until `phase === 'solved'`; `shot('solved-1')`. `solved = 1`.
+5. Back to the drawer scene (`back`); tap the sheet `little-2`. In `survey`: `shot('survey')`; tap `look` (CLOSE); wait for `play`. Make one wrong lift pair on purpose (two cards that do not fit: pick from `cards` using `solution`), `shot('miss')`, tap the felt to put back; assert both cards are `down`. Hold-to-look on a face-up card with `page.mouse.down`, wait 450 ms, `shot('lens')`, release.
+6. Solve all but the last pair using `next()`. **Reload** here: `await reload()`; wait for scene `title`; assert `buttons.continue`; tap it; wait for `puzzle`; assert `phase === 'play'` and that the number of `mounted` cards equals what it was before the reload (**continued** proven). Finish the last pair; `phase === 'solved'`; `solved = 2`.
+7. Navigate `back` to the title. Tap `newGame`; in `confirm` assert the two plaques; tap `keepPlaying`; assert `save.puzzlesDone.length === 2`. Tap `newGame` again; tap `beginAgain`; wait for `title`; assert `save.hasSave === false` and `buttons.begin` exists (**reset** proven).
+8. Return `{ solved: 2, continued: true, reset: true }`.
+
+Time budget: under 90 s per cell with four cells running in parallel; no step may need a sleep over 600 ms. Screens captured by `shot` land in `sparkle-studio/shots/rainbow-memory-match/`.
+
+### 9.4 Tests (`npm test`, Node's runner)
+
+| Test file | Proves |
+|---|---|
+| `puzzles.test.js` | loads `data/*.json`, runs `verify()` from `scripts/verify-puzzles.mjs`: zero errors; the data equals the blocks in `docs/DESIGN.md` byte for byte after parse (so doc and code cannot drift) |
+| `model.test.js` | lift rules: miss keeps two up; a third lift puts them back; partial groups for triples; complete groups mount; unpin; undo across mount; stuck detection on `last-3` after `dragonfly + tadpole` and on `change-3`; bench order; replay ways; every puzzle can be solved by following `solution` through the reducer, and by every way the solver finds |
+| `solver.test.js` | ways, traps and dead ends equal the data for all 16; `nextTarget` never proposes a group that breaks solvability; stuck boards propose the right unpin |
+| `layout.test.js` | `cardWidth` at the five viewports meets the minimums for every puzzle; the Table board sizes at 6, 8, 10, 12 cards |
+| `save.test.js` | the two gate junk strings; v1 migration (turns becomes together, done kept in `legacy`, welcome flag); a v99 object; storage that throws on get, set and remove; sanitising rules of 8.2 case by case; round trip of a mid-puzzle state (8.3) |
+| `story.test.js` | every line at most 12 words, valid speaker, no ellipsis, no emoji; every word of the `respell` map occurs in some line; every hard word in the data (`cygnet`, `leveret`, `chrysalis`, `arachnid`, `crustacean`, `deciduous`, `rosettes`, `stickleback`, `ginkgo`, `sycamore`, `yew`) has a respelling |
+| `art.test.js` | every view in the catalogue returns non-empty SVG markup with a viewBox and unique ids; markup contains no `http` URLs, no `<image>`, no emoji; characters expose all poses; glyph set has 24 members |
+| `sound.test.js` | every phrase's gain is at most `MAX_GAIN`; polyphony and retrigger rules; scales have 10 ascending notes; chords are deterministic per set key |
+| `flip.test.js`, `hit.test.js` | the card-turn physics and the slop hit test (moved out of `memory-feel.test.js`) |
+| `assets.test.js` | every static path in `public/sw.js` `REQUIRED` exists in `public/`; the three fonts and two licence files exist; no `Fredoka` text remains in `src`, `public` or `index.html` |
+| existing `kit-motion`, `kit-touch`, `press`, `audio-session`, `voice-*` tests | unchanged |
+
+`npm run build` must pass and print the precached asset list (fonts included). The `REQUIRED` list is rechecked against `dist/` after the build (`assets.test.js` has an optional post-build check when `dist/` exists).
+
+### 9.5 Browser QA (not part of `npm test`)
+
+- `npm run build && node sparkle-studio/qa/gate.mjs rainbow-memory-match` (add `--quick` while iterating).
+- **Label and fit check** (a throwaway Playwright script, run at 1024x768, 768x1024, 1366x1024, 744x1133 and 390x844 in every scene): for each `.plate`, `.disc`, caption and text holder, assert `scrollWidth <= clientWidth + 1`, assert no two label plates overlap or sit within 10 px, assert each plate is inside the screen, assert every button is at least 64 px (84 for main actions) and the page does not scroll. Run with the longest line of the game in the caption plate (take it from the data) and with the longest `say` line at 390 px wide.
+- Audrey's height in each scene at least 25 percent of the screen height where the layout allows it (scene tables in 6.5 give the numbers), and she is the same girl in every pose.
+- **At least four look-and-improve rounds**, each a full screenshot sweep that is looked at, not skimmed: (1) cards, textures, brass and felt (a contact sheet of every specimen at 120 px and at 190 px); (2) the five rooms and the title, both orientations; (3) characters in every state and all controls; (4) every scene at all five viewports with text fit. Fix, commit, repeat.
+- Reduced motion (`page.emulateMedia({ reducedMotion: 'reduce' })`), hidden page (loops paused: assert no frames drawn), offline with the service worker, storage blocked, voice files blocked.
+
+### 9.6 Build order (commit rhythm)
+
+About 70 commits, each a finished step (Bible: commit regularly, never batch):
+
+1. data and logic: copy the three data blocks (1), reducer and tests (3 to 4), solver (2), layout (1), order (1), save with migration and tests (3).
+2. fonts and base style (2); delete the wood kit, physics, matter-js, old art, levels, old tests (3).
+3. art kit: defs and textures (2), card back, mounted frame, word and number faces (3), specimen renderer and cache (1), then one commit per kind family: animals in four groups, tracks, parts, eggs, leaves, trees, winter, stages (10), brass buttons and glyphs (3), thread and lens (2).
+4. characters: rig and Audrey (2), Mia (1), Wick (2), each visitor (5).
+5. rooms: title (1), beats (2), cabinet (1), five rooms (5), drawer scene (1), return scenes (2), journal (1), table (2), grown-ups and confirm (1), ending (1).
+6. puzzle scene: board and input (3), survey and look again (1), threads and feedback (2), hint ladder (2), bench (1), together (1), Return flow (2).
+7. sound (3), speech (1), ambience (1).
+8. `__sparkleTest` (1), `play.mjs` (1), gate pass and fixes, QA rounds with one commit per finding (5 to 10).
+9. icons, manifest, meta tile, README (3).
