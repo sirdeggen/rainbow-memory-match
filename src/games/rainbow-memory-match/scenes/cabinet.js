@@ -7,6 +7,7 @@ import { CHAPTERS, puzzlesOf, RIBBON } from '../logic/data.js';
 import { kind, chrome } from '../logic/layout.js';
 import { bindPress } from '../../../press.js';
 import { createAtmosphere } from '../art/atmosphere.js';
+import { visitorSvg } from '../art/visitors.js';
 
 export const NAMES = { ladybird: 'A ladybird.', hedgehog: 'A hedgehog.', stag: 'A stag beetle.', frog: 'A frog.', moth: 'A moth.' };
 
@@ -79,34 +80,45 @@ export function mount(ctx) {
   const wh = phone ? 80 : 104;
   if (sug) {
     const r = L.drawers[CHAPTERS.findIndex((c) => c.id === sug)];
-    figure(el, 'wick', { pose: 'idle', height: wh, x: r.x + r.w - wh * 0.9 - 8, y: r.y - wh + 4, z: 7 });
+    // never under the Back button: on the first drawer he sits further along its top
+    figure(el, 'wick', { pose: 'idle', height: wh, x: Math.max(r.x + r.w - wh * 0.9 - 8, r.y < 200 ? 196 : 0), y: r.y - wh + 4, z: 7 });
   } else figure(el, 'wick', { pose: 'asleep', height: wh, x: phone ? 12 : land ? vp.w * 0.62 : 18, y: phone ? L.deskY + 6 : land ? L.deskY - wh + 20 : L.deskY + 70, z: 7 });
 
   // the desk
   const desk = h('div', 'desk-front'); desk.style.top = `${L.deskY - 10}px`; el.appendChild(desk);
   const C = chrome(vp);
-  // glass domes on the desk: one more for every visitor she has taken home, so the room grows with her
-  const ICON = {
-    little: '<ellipse cx="30" cy="54" rx="14" ry="4" fill="#8a5a30"/><ellipse cx="26" cy="46" rx="7" ry="9" fill="#F4EEDD" stroke="#241F2B" stroke-width="1.2"/><ellipse cx="36" cy="48" rx="6.5" ry="8" fill="#E4D8B8" stroke="#241F2B" stroke-width="1.2"/>',
-    close: '<path d="M18 58q-2-16 12-18q14 0 14 14q-2 6-12 6z" fill="#E8C9A0" stroke="#241F2B" stroke-width="1.2"/><path d="M30 44q8 0 8 8t-8 4" fill="none" stroke="#8a5a30" stroke-width="1.2"/>',
-    trees: '<path d="M30 60Q14 48 22 32Q36 34 38 50Z" fill="#B8742A" stroke="#241F2B" stroke-width="1.2"/><path d="M30 60Q28 46 24 36" stroke="#241F2B" stroke-width="1"/>',
-    change: '<path d="M30 46Q14 30 14 46Q18 58 30 52Z M30 46Q46 30 46 46Q42 58 30 52Z" fill="#E8903A" stroke="#241F2B" stroke-width="1.2"/><path d="M30 40V58" stroke="#241F2B" stroke-width="2"/>',
-    last: '<path d="M30 50Q12 38 14 52Q22 60 30 54Z M30 50Q48 38 46 52Q38 60 30 54Z" fill="#CDBB96" stroke="#241F2B" stroke-width="1.2"/><path d="M30 42V58" stroke="#241F2B" stroke-width="2.4"/>',
-  };
+  // keepsake plates on the desk: one oval brass frame for every visitor she has taken home, with the animal engraved in it
   const domes = CHAPTERS.filter((c) => save.returns[c.id]);
+  if (land || !phone) {
+    // the Keeper's blotter, quill and key fill the desk behind them
+    const blot = h('div', 'blotter', { 'aria-hidden': 'true' });
+    if (land) placeBox(blot, 196, L.deskY + 14, 520, vp.h - L.deskY - 14 - 24); else placeBox(blot, 12, L.deskY + 8, vp.w - 24, 0);
+    if (land) {
+      blot.innerHTML = `<svg viewBox="0 0 520 190" width="100%" height="100%" preserveAspectRatio="none"><rect x="2" y="2" width="516" height="186" rx="8" fill="#4A1620" stroke="#B8903A" stroke-width="3"/><rect x="10" y="10" width="500" height="170" rx="5" fill="none" stroke="#B8903A" stroke-width="1" opacity=".55"/>${[[2, 2, 1, 1], [518, 2, -1, 1], [2, 188, 1, -1], [518, 188, -1, -1]].map(([x, y, a, b]) => `<path d="M${x} ${y + b * 30}V${y}H${x + a * 30}" fill="none" stroke="#E2BF63" stroke-width="6"/>`).join('')}<g transform="translate(404 128) rotate(-14)"><path d="M0 0L96 -16L100 -10L8 8z" fill="#F1E6C6" stroke="#4A3320" stroke-width="1.6"/><path d="M96 -16Q112 -34 120 -52Q104 -38 96 -22z" fill="#F4EEDD" stroke="#4A3320" stroke-width="1.4"/></g><g transform="translate(470 40)"><rect x="-14" y="0" width="28" height="30" rx="5" fill="#1a1620" stroke="#B8903A" stroke-width="2.4"/><rect x="-9" y="-4" width="18" height="6" fill="#2a2430" stroke="#B8903A" stroke-width="1.6"/></g><g transform="translate(60 172) rotate(-8)"><circle r="9" fill="#E2BF63" stroke="#4A3210" stroke-width="2"/><circle r="3" fill="#4A3210"/><path d="M9 0H62M50 0v10M60 0v8" stroke="#4A3210" stroke-width="7" stroke-linecap="round"/><path d="M9 0H62M50 0v10M60 0v8" stroke="#E2BF63" stroke-width="3.4" stroke-linecap="round"/></g></svg>`;
+    }
+    el.appendChild(blot);
+  }
   if (domes.length && !phone) {
-    const dw = land ? 70 : 52; const x0 = land ? 190 : vp.w - 18 - domes.length * (dw + 6);
-    const y0 = land ? L.deskY + 30 : L.deskY + 30;
-    const g = h('div', 'domes', { 'aria-hidden': 'true' }); placeBox(g, x0, y0, domes.length * (dw + 6), dw * 1.2);
-    g.innerHTML = domes.map((c) => `<svg viewBox="0 0 60 72" width="${dw}" height="${Math.round(dw * 1.2)}"><ellipse cx="30" cy="64" rx="26" ry="6" fill="#B8903A" stroke="#4A3210" stroke-width="1.5"/><path d="M6 62Q4 12 30 8Q56 12 54 62Z" fill="rgba(210,235,240,.16)" stroke="rgba(235,248,250,.7)" stroke-width="1.6"/><path d="M14 52Q13 24 26 16" stroke="#fff" stroke-opacity=".6" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="30" cy="6" r="3" fill="#E2BF63" stroke="#4A3210"/>${ICON[c.id]}</svg>`).join('');
+    const kw = land ? 92 : 64; const gapK = land ? 10 : 6;
+    const x0 = land ? 214 : vp.w - 18 - domes.length * (kw + gapK);
+    const y0 = land ? L.deskY + 22 : L.deskY + 30;
+    const g = h('div', 'keeps', { 'aria-hidden': 'true' }); placeBox(g, x0, y0, domes.length * (kw + gapK), kw * 1.25 + 40);
+    g.style.setProperty('--kw', `${kw}px`);
+    g.innerHTML = domes.map((c) => `<div class="keep"><span class="kframe"><span class="kart">${visitorSvg(c.visitor.id, { pose: 'rest', width: Math.round(kw * 0.62) })}</span></span><span class="ktag">${c.visitor.id}</span></div>`).join('');
     el.appendChild(g);
   }
   const crop = true;
-  const ah = phone ? 0 : land ? 190 : 172;
-  const ax = land ? Math.min(L.cab.x + L.cab.w + 40, vp.w - ah * 1.64 - 8) : vp.w * 0.2;
+  const ah = phone ? 0 : land ? 275 : 172;
+  const ax = land ? vp.w - 2 * 150 - 40 : vp.w * 0.07;
   if (!phone) {
-    figure(el, 'audrey', { pose: 'idle', height: ah, crop, x: ax, y: land ? L.deskY + 22 - ah * 0.95 : L.deskY + 4, z: land ? 4 : 6 });
-    figure(el, 'mia', { pose: 'idle', height: ah * 0.95, crop, x: ax + ah * (land ? 0.7 : 0.82), y: land ? L.deskY + 22 - ah * 0.9 : L.deskY + 12, z: land ? 4 : 6 });
+    if (land) {
+      // full length, standing in front of the desk on the floor of the room
+      figure(el, 'audrey', { pose: 'idle', height: ah, x: ax, bottom: C.safeB + 2, z: 6 });
+      figure(el, 'mia', { pose: 'idle', height: ah * 0.95, x: ax + 150, bottom: C.safeB + 2, z: 6 });
+    } else {
+      figure(el, 'audrey', { pose: 'idle', height: ah, crop, x: ax, y: L.deskY + 4, z: 6 });
+      figure(el, 'mia', { pose: 'idle', height: ah * 0.95, crop, x: ax + ah * 0.82, y: L.deskY + 12, z: 6 });
+    }
   }
   const size = phone ? 64 : 72;
   const dy = land ? L.deskY + 34 : phone ? L.deskY + 22 : vp.h - C.safeB - 122;
@@ -115,14 +127,15 @@ export function mount(ctx) {
   if (phone) placeBox(journal, vp.w - 112, C.safeT + 2); else placeBox(journal, land ? 40 : 24, dy - 4);
   bindPress(journal, () => { ctx.sound.play('page'); ctx.go('journal'); });
   el.appendChild(journal);
-  if (!phone) { const lamp = h('div', 'lamp'); placeBox(lamp, land ? 40 + 150 : vp.w - 90, L.deskY - 54); el.appendChild(lamp); }
+  if (!phone) { const lamp = h('div', 'lamp'); placeBox(lamp, land ? 156 : vp.w - 90, L.deskY - 54); el.appendChild(lamp); }
   // toggles
   const sBtn = disc({ name: 'sound', glyph: 'bell', label: 'SOUND', size, toggle: true, onPress: () => { const n = (ctx.save.sound + 2) % 3; ctx.update((s) => { s.sound = n; }); ctx.sound.setMode(n); ctx.sound.play('tick'); paint(); } });
   const vBtn = disc({ name: 'voice', glyph: 'mouth', label: 'VOICE', size, toggle: true, onPress: () => { const on = !ctx.save.voice; ctx.update((s) => { s.voice = on; }); ctx.speech.setOn(on); ctx.sound.play('tick'); paint(); } });
   const tBtn = disc({ name: 'together', glyph: 'together', label: 'TOGETHER', size: phone ? 64 : 84, toggle: true, onPress: () => { const on = !ctx.save.together; ctx.update((s) => { s.together = on; }); ctx.sound.play('tick'); paint(); } });
   const gap = phone ? 10 : 22;
   let rx = vp.w - (phone ? 8 : 28);
-  for (const b of [tBtn, vBtn, sBtn]) { const w = b === tBtn ? Math.max(phone ? 64 : 84, 102) : Math.max(size, 74); rx -= w; placeBox(b, rx, dy - 6); rx -= gap; el.appendChild(b); }
+  if (land) rx = vp.w - 24 - 140;
+  for (const b of [tBtn, vBtn, sBtn]) { const w = b === tBtn ? Math.max(phone ? 64 : 84, 102) : Math.max(size, 74); rx -= w; placeBox(b, rx, land ? C.safeT + 4 : dy - 6); rx -= gap; el.appendChild(b); }
   const paint = () => { setOn(sBtn, ctx.save.sound === 2); sBtn.classList.toggle('muted', ctx.save.sound === 0); setOn(vBtn, ctx.save.voice); setOn(tBtn, ctx.save.together); };
   paint();
   if (!phone) { const gu = disc({ name: 'grownups', glyph: 'keyhole', label: 'GROWN-UPS', size, onPress: () => { ctx.sound.play('tick'); ctx.go('grownups', { from: 'cabinet' }); } }); gu.style.right = '24px'; gu.style.top = `${24 + 4}px`; el.appendChild(gu); }

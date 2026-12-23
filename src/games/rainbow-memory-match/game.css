@@ -368,3 +368,11 @@ body.page-hidden *, body.page-hidden *::before, body.page-hidden *::after { anim
 .card.lifted .pins, .card.mounted .pins, .card[data-state="up"] .pins { display: flex; }
 .card .pins i { display: block; width: 11%; aspect-ratio: 1; border-radius: 50%; background: #3a2410; box-shadow: inset 0 1px 2px #000, 0 0 0 1.5px #B8903A; }
 .card .pins i.lit { background: radial-gradient(circle at 35% 30%, #FFF1B4, #E2BF63 60%, #7D5C1F); box-shadow: 0 0 6px 2px rgba(255,235,150,.8), 0 0 0 1.5px #4A3210; }
+
+/* the cabinet desk: keepsake plates and the Keeper's blotter */
+.blotter { position: absolute; z-index: 6; filter: drop-shadow(0 6px 8px rgba(0,0,0,.5)); pointer-events: none; }
+.keeps { position: absolute; z-index: 7; display: flex; gap: 10px; align-items: flex-start; pointer-events: none; }
+.keep { width: var(--kw); text-align: center; }
+.kframe { display: grid; place-items: center; width: var(--kw); height: calc(var(--kw) * 1.2); border-radius: 50%; background: radial-gradient(ellipse at 50% 35%, #F8EFD6, #D8C59A 80%); box-shadow: 0 0 0 4px #B8903A, 0 0 0 6px #4A3210, 0 7px 8px rgba(0,0,0,.6), inset 0 2px 8px rgba(80,50,10,.45); }
+.kart svg { display: block; filter: drop-shadow(0 2px 2px rgba(0,0,0,.35)); }
+.ktag { display: block; margin: 10px auto 0; padding: 2px 8px; width: max-content; max-width: 130%; border-radius: 3px; background: linear-gradient(#e8cb7c, #c29a45 55%, #a37d2e); box-shadow: 0 2px 0 #4a3210; font: 400 15px/1.2 var(--font-display); color: #2b1608; text-transform: capitalize; }
