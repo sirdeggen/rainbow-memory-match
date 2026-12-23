@@ -2132,3 +2132,71 @@ In the garden window each does one small thing every 6 to 10 s (ladybird crawls 
 - `public/manifest.webmanifest`: `name` "Rainbow Memory Match", `short_name` "Memory", `description` "A cabinet of wonders to put in order: pair engraved specimens and take living visitors home.", `background_color` `#2A1410`, `theme_color` `#4A2012`.
 - `index.html`: `<meta name="theme-color" content="#4A2012">`, the same description, `html, body { background: #2A1410 }`, title unchanged ("Rainbow Memory Match").
 - **Hub tile** (`meta.js`, 160 by 150 viewBox, `hue: '#6E1520'`, `name: 'Memory Cabinet'`): a mahogany drawer front (110 by 62 at x 25, y 78) with a brass drop pull and a rainbow ribbon label (six 5 px stripes in a brass holder); a cream card (56 by 70, tilted -6 degrees) rising from the drawer with a red ladybird engraved on it; a brass magnifier ring (r 24 at (114, 52), handle to (142, 84)) over the card's corner showing the ladybird enlarged; a soft beam from the upper right. No beige.
+
+## 7. Sound spec
+
+The character of the sound is **glass, brass and paper**: a celesta-like bell, a plucked silk string, the whisk of card on felt. The old game used wooden mallets; none of those phrases stay. Everything goes through `withMix(audio, (ctx, dest, time) => ...)` from `src/sound.js`. Quiet by design: no single partial above `MAX_GAIN = 0.045`, at most `MAX_PHRASES = 4` sounding at once, the same phrase not retriggered within 90 ms, nothing from the page while it is hidden. A test (like `phraseIsQuiet` today) renders every phrase's gain list and asserts the caps.
+
+Two independent toggles on the desk: **SOUND** (effects and ambience) and **VOICE** (speech). Both default on, except that the **ambient bed starts off** and is switched on by the SOUND bell's second state (a long press of 600 ms toggles ambience; the bell glyph gains a small wave). Everything is also fully playable silent: no information is carried by sound alone (thread state, hints and lines are all visible).
+
+### 7.1 Notes and scales
+
+One pentatonic scale per drawer, so any two notes are consonant. Ten notes each (degree 0 to 9), equal temperament, A = 440 Hz.
+
+| Drawer | Scale | Degrees 0 to 9 (Hz) |
+|---|---|---|
+| 1 | C major pentatonic | 261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25, 783.99, 880.00 |
+| 2 | D minor pentatonic | 293.66, 349.23, 392.00, 440.00, 523.25, 587.33, 698.46, 783.99, 880.00, 1046.50 |
+| 3 | F major pentatonic | 349.23, 392.00, 440.00, 523.25, 587.33, 698.46, 783.99, 880.00, 1046.50, 1174.66 |
+| 4 | G major pentatonic | 392.00, 440.00, 493.88, 587.33, 659.25, 783.99, 880.00, 987.77, 1174.66, 1318.51 |
+| 5 | E minor pentatonic | 329.63, 392.00, 440.00, 493.88, 587.33, 659.25, 783.99, 880.00, 987.77, 1174.66 |
+
+A joined **pair** sounds degrees `[d, d + 2]` together (a third apart in the scale); a completed **triple** sounds `[d, d + 2, d + 4]`; `d` is `hash(setKey) mod 6`, so the same pair always has the same chord and different pairs differ. The Sorting Table uses the scale of the first specimen's drawer. Chords are struck as a very short strum (30 ms between notes) for a human feel.
+
+### 7.2 Phrases
+
+Bell voice (`bell(freq, gain, decay)`): sines at 1x (1.0), 2.0x (0.35), 3.01x (0.12), exponential decay (0.9 to 1.4 s), plus a 6 ms noise tick high-passed at 3 kHz.
+String voice (`pluck(freq, gain, damp)`): Karplus-Strong: an 8 ms noise burst into a `DelayNode` of `1/freq` with feedback 0.985 through a lowpass at 3 kHz; `damp` lowers the feedback (0.94 for slack).
+
+| Name | When | Recipe | Gain |
+|---|---|---|---|
+| `lift` | a card lifts | band-passed noise (2.2 kHz, Q 1), 90 ms rising | 0.03 |
+| `land` | a card lands | sine 180 to 120 Hz in 60 ms plus a 10 ms lowpassed noise pat | 0.035 |
+| `whisk` | put back, undo | the `lift` noise reversed, 120 ms | 0.025 |
+| `glass` | hold to look closer | sine 1568 Hz, 80 ms ring | 0.012 |
+| `tighten` | pair or group joins | string voice at the chord root, then the chord's `bell` strum | 0.04 / 0.03 |
+| `pin` | each pin snaps | sines 2100 and 3400 Hz, 60 ms exponential decay | 0.02 |
+| `slack` | a miss, a stuck board, a wrong home | string voice at 247 Hz, damped 0.94, delay time raised 6 percent over 0.25 s so the pitch slides down about a semitone; lowpass 1.2 kHz. Soft; never a buzzer | 0.03 |
+| `unpin` | UNPIN | `pin` reversed plus `whisk` | 0.02 |
+| `tick` | any button press | sine 900 Hz 25 ms plus a noise click | 0.02 |
+| `drawer` | a drawer opens or closes, survey close | noise lowpass sweep 300 to 900 Hz over 350 ms and a 120 Hz knock at the end | 0.03 |
+| `page` | journal page turn | band-passed noise (1.2 kHz) with a 250 ms envelope | 0.02 |
+| `hint` | hint rung | two bells at scale degrees 4 then 6, 100 ms apart | 0.02 |
+| `bench` | arrows glow, order complete | a bell at degree 5 (arrows), a brass click plus the set's triad (complete) | 0.02 / 0.03 |
+| `chime` | puzzle solved | arpeggio of degrees 0, 2, 4, 5, 7 at 110 ms spacing, the last held for 0.9 s | 0.03 |
+| `hoot` | Wick hoots | two sine glides 390 to 330 Hz over 450 ms (vibrato 5 Hz, plus and minus 8 cents), the second 300 ms later, lowpass 800 Hz | 0.025 |
+| `settle` | a visitor settles | ladybird: bells at C6, E6, G6 fast; hedgehog: soft D3 plus A3 and a snuffle (noise bursts); beetle: two low wood-like knocks (sine 140 Hz, 40 ms); frog: a plop (sine 400 to 150 Hz, 80 ms) and a ripple (1.8 kHz sine with 6 Hz tremolo, 400 ms); moth: 8 Hz amplitude-modulated noise flutter and two high bells | 0.03 |
+| `lamp` | the Pause or the title's lamp dims | a very soft falling bell pair | 0.015 |
+
+### 7.3 Ambience (off until she turns it on)
+
+One drawer at a time, summed gain never above 0.012; ducked to 40 percent over 150 ms while a line is spoken and restored over 400 ms after.
+
+| Drawer | Bed |
+|---|---|
+| 1 | room tone: a clock tick every 1.0 s (sine 1.2 kHz, 5 ms, 0.004); a bird chirp (sine glide 3.5 to 4.2 kHz, 70 ms, 0.006) every 4 to 9 s at random |
+| 2 | rain: pink noise lowpass 3 kHz (0.006) plus droplets (band-passed noise bursts, 40 ms, 0.01) every 0.5 to 2 s |
+| 3 | wind: band-passed noise at 600 Hz with a 0.12 Hz LFO on the frequency (plus and minus 200 Hz, 0.005), an occasional leaf rustle |
+| 4 | lamp hum: sine 100 Hz (0.002), a distant bird, the clock |
+| 5 | night: crickets (sine 4.4 kHz amplitude-modulated at 25 Hz, 0.003), a very quiet `hoot` (0.012) every 30 to 60 s |
+
+### 7.4 Speech
+
+`createVoice({ audio, game: 'rainbow-memory-match' })` from `src/sound.js`; `speak(text, { who, respell })` never rejects, is never awaited by game logic.
+
+- `who`: `narrator`, `audrey`, `mia` only. Add the `NARRATORS` entry (2.1). Every caption line is spoken; the caption shows the same words; tapping the caption plate or the speaker disc repeats the line.
+- `respell`: pass only the words of the line that appear in the story block's `respell` map.
+- On a card lift: `voice.cancel()` unless an instruction, a `say` line or a story line is being read; then `speak(card.label)`. Labels are short ("Fox track").
+- `voice.prepare([...])` at the entry to a drawer scene: the drawer's puzzle `instr`, `done` and every `say` line, and the labels of its cards, lowest priority. `voice.cancel()` on every scene change and on Home.
+- Voice off: lines are still shown; nothing is spoken; labels are not spoken.
+- Credit: `VOICE_CREDIT` is shown in the grown-ups note.
