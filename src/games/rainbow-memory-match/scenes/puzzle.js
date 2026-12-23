@@ -366,7 +366,7 @@ export function mount(ctx, args = {}) {
       } else if (ev.type === 'look') {
         ctx.sound.play('drawer'); caption.say(SYSTEM.again[0]);
       } else if (ev.type === 'turn') {
-        later(() => caption.say(ev.who === 'mia' ? SYSTEM.turnMia[0] : SYSTEM.turnAudrey[0]), 600);
+        later(() => { const tl = ev.who === 'mia' ? SYSTEM.turnMia[0] : SYSTEM.turnAudrey[0]; caption.say({ ...tl, text: `${ev.who === 'mia' ? 'Mia' : 'Audrey'}'s turn.` }, { speak: false }); ctx.speech.cancel(); ctx.speech.say(tl); }, 600);
         renderTurn();
       } else if (ev.type === 'solved') {
         solved();

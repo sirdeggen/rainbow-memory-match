@@ -4,7 +4,7 @@ import { makeStage, figure, topBar } from './common.js';
 import { text } from '../logic/story.js';
 import { kind } from '../logic/layout.js';
 
-function cabinetPic(full) {
+function cabinetPic(full, w = 164) {
   const colors = ['#B8323F', '#D9A92E', '#4F8A4A', '#3A68A8', '#7A4F9A'];
   let d = '';
   colors.forEach((c, i) => {
@@ -14,7 +14,7 @@ function cabinetPic(full) {
     else d += `<rect x="${x + 4}" y="${y + 20}" width="38" height="20" fill="#4A2012"/><rect x="${x + 14}" y="${y + 10}" width="18" height="7" fill="${c}" stroke="#B8903A"/><path d="M${x + 14} ${y + 28}q9 6 18 0" stroke="#E2BF63" stroke-width="3" fill="none"/>`;
     d += '</g>';
   });
-  return `<svg viewBox="0 0 164 112" width="164" height="112" aria-hidden="true"><rect x="0" y="0" width="164" height="112" rx="6" fill="#3a1a0d" stroke="#B8903A" stroke-width="3"/>${d}</svg>`;
+  return `<svg viewBox="0 0 164 112" width="${w}" height="${Math.round(w * 112 / 164)}" aria-hidden="true"><rect x="0" y="0" width="164" height="112" rx="6" fill="#3a1a0d" stroke="#B8903A" stroke-width="3"/>${d}</svg>`;
 }
 
 export function mount(ctx) {
@@ -22,18 +22,22 @@ export function mount(ctx) {
   const k = kind(vp); const phone = k === 'phone';
   const { el, ready } = makeStage(ctx, 'little', { dim: 0.5 });
   topBar(ctx, el, { back: () => ctx.go('title') });
-  figure(el, 'audrey', { pose: 'pointing', height: Math.min(320, vp.h * 0.38), crop: false, x: phone ? -30 : vp.w * 0.5 - 350, bottom: 20, z: 3 });
+  const land = k === 'land'; const picW = phone ? 150 : 330;
+  figure(el, 'audrey', { pose: 'pointing', height: phone ? 176 : Math.min(340, vp.h * 0.44), crop: false, x: phone ? 6 : land ? 28 : 34, bottom: 20, z: 3 });
   const panel = h('div', 'confirm');
   const mk = (name, full, label, tone, onPress) => {
     const w = h('div', 'choice');
-    w.innerHTML = cabinetPic(full);
-    w.appendChild(plaque({ name, glyph: full ? 'look' : 'close', label, w: phone ? 300 : 300, hgt: 84, tone, onPress }));
+    w.innerHTML = cabinetPic(full, picW);
+    w.appendChild(plaque({ name, glyph: full ? 'look' : 'close', label, w: phone ? 300 : 300, hgt: phone ? 76 : 84, tone, onPress }));
     return w;
   };
   panel.append(
     mk('keepPlaying', true, 'KEEP PLAYING', 'brass', () => { ctx.sound.play('tick'); ctx.go('title'); }),
     mk('beginAgain', false, 'BEGIN AGAIN', 'oxblood', () => { ctx.sound.play('drawer'); ctx.resetSave(); ctx.play = null; ctx.sitting.finished = 0; ctx.go('title'); }),
   );
+  if (land) { panel.style.left = `${250 + (vp.w - 250 - 24) / 2}px`; panel.style.width = `${vp.w - 250 - 24}px`; panel.style.top = '58%'; }
+  else if (phone) { panel.style.top = '246px'; panel.style.transform = 'translate(-50%, 0)'; panel.style.gap = '14px'; }
+  else panel.style.top = '45%';
   el.appendChild(panel);
   const line = h('div', 'confirm-line', {}, `<span>${text('newGame')}</span>`);
   el.appendChild(line);

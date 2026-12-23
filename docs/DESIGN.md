@@ -442,7 +442,7 @@ Everything spoken outside the puzzle data is in this block. Puzzle instructions 
   "returnPrompt": [{"who":"narrator","text":"Carry it to a home. Gently."}],
   "undone": [{"who":"narrator","text":"Undone."}],
   "welcomeBack": [{"who":"narrator","text":"Welcome back, Audrey."}],
-  "newGame": [{"who":"narrator","text":"Begin again? Your drawers will be emptied."}],
+  "newGame": [{"who":"narrator","text":"Begin again? The cabinet drawers will be emptied. Your own drawers stay."}],
   "tableIntro": [{"who":"narrator","text":"Put two specimens on the table."}],
   "tableUnknown": [{"who":"narrator","text":"I do not know that pair. Try another."}],
   "tableSaved": [{"who":"narrator","text":"Your drawer is saved."}],
