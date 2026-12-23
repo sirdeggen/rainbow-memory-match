@@ -17,7 +17,7 @@ const DEFS = (p) => `<defs>
  </filter>
  <filter id="${p}ink" x="-5%" y="-5%" width="110%" height="110%">
   <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="2" seed="2" result="t"/>
-  <feDisplacementMap in="SourceGraphic" in2="t" scale="1.1" xChannelSelector="R" yChannelSelector="G"/>
+  <feDisplacementMap in="SourceGraphic" in2="t" scale="0.8" xChannelSelector="R" yChannelSelector="G"/>
  </filter>
  <filter id="${p}paper" x="0" y="0" width="100%" height="100%">
   <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" seed="3" result="g"/>
@@ -25,12 +25,12 @@ const DEFS = (p) => `<defs>
   <feComposite in2="SourceGraphic" operator="in"/>
  </filter>
  <filter id="${p}deckle"><feTurbulence type="fractalNoise" baseFrequency="0.4" numOctaves="2" seed="6" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="2.2"/></filter>
- <pattern id="${p}hA" width="2.6" height="2.6" patternUnits="userSpaceOnUse" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="2.6" stroke="#2a2430" stroke-width="0.4"/></pattern>
- <pattern id="${p}hB" width="2.6" height="2.6" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><line x1="0" y1="0" x2="0" y2="2.6" stroke="#2a2430" stroke-width="0.4"/></pattern>
- <linearGradient id="${p}sg" x1="0.15" y1="0.1" x2="0.9" y2="0.95"><stop offset="0.3" stop-color="#000"/><stop offset="0.72" stop-color="#777"/><stop offset="1" stop-color="#fff"/></linearGradient>
- <linearGradient id="${p}sg2" x1="0.15" y1="0.1" x2="0.9" y2="0.95"><stop offset="0.62" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient>
- <mask id="${p}m1" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="125"><rect width="100" height="125" fill="url(#${p}sg)"/></mask>
- <mask id="${p}m2" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="125"><rect width="100" height="125" fill="url(#${p}sg2)"/></mask>
+ <pattern id="${p}hA" width="1.9" height="1.9" patternUnits="userSpaceOnUse" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="1.9" stroke="#2a2430" stroke-width="0.3"/></pattern>
+ <pattern id="${p}hB" width="1.9" height="1.9" patternUnits="userSpaceOnUse" patternTransform="rotate(-54)"><line x1="0" y1="0" x2="0" y2="1.9" stroke="#2a2430" stroke-width="0.3"/></pattern>
+ <pattern id="${p}hC" width="1.9" height="1.9" patternUnits="userSpaceOnUse" patternTransform="rotate(-22)"><line x1="0" y1="0" x2="0" y2="1.9" stroke="#2a2430" stroke-width="0.3"/></pattern>
+ <pattern id="${p}hX" width="1.7" height="1.7" patternUnits="userSpaceOnUse" patternTransform="rotate(46)"><line x1="0" y1="0" x2="0" y2="1.7" stroke="#2a2430" stroke-width="0.28"/></pattern>
+ <linearGradient id="${p}hg" x1="0.1" y1="0.02" x2="0.92" y2="1"><stop offset="0.12" stop-color="#000"/><stop offset="0.45" stop-color="#b0b0b0"/><stop offset="0.75" stop-color="#fff"/></linearGradient>
+ <linearGradient id="${p}hg2" x1="0.1" y1="0.02" x2="0.92" y2="1"><stop offset="0.6" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient>
 </defs>`;
 
 /** Collects the layers of one subject. */
@@ -46,6 +46,10 @@ export class Plate {
     this.mirror = false;
     this.xf = '';
     this.n = 0;
+    this.hatches = [];
+    this.shades = [];
+    this.box = [1e9, 1e9, -1e9, -1e9];
+    this.stipple = false;
   }
 
   /** Paint (patches, stripes, spots) kept inside the outline `d`. */
@@ -67,9 +71,25 @@ export class Plate {
   /** A shape: washed with `fill`, hatched in its shade, drawn in ink. */
   shape(d, fill, { hatch = true, ink = true, w = 0.9, op = 0.82 } = {}) {
     if (fill) this.washes.push(`<path d="${d}" fill="${fill}" opacity="${op}"/>`);
-    if (hatch) this.clips.push(`<path d="${d}"/>`);
-    if (ink) this.inks.push(`<path d="${d}" fill="none" stroke="${INK}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`);
+    this.grow(d);
+    if (hatch) {
+      this.n += 1; const k = this.n; const tone = 'ABC'[k % 3];
+      this.defs.push(`<mask id="hm${k}" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="125"><path d="${d}" fill="url(#phg)"/></mask><mask id="hx${k}" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="125"><path d="${d}" fill="url(#phg2)"/></mask>`);
+      this.hatches.push(`<path d="${d}" fill="url(#ph${tone})" mask="url(#hm${k})" opacity=".9"/><path d="${d}" fill="url(#phX)" mask="url(#hx${k})" opacity=".85"/>`);
+      this.clips.push(`<path d="${d}"/>`);
+      if (ink) this.shades.push(`<path d="${d}" fill="none" stroke="${INK}" stroke-width="${(w * 1.1).toFixed(2)}" stroke-linejoin="round"/>`);
+    }
+    if (ink) this.inks.push(`<path d="${d}" fill="none" stroke="${INK}" stroke-width="${(w * 0.6).toFixed(2)}" stroke-linejoin="round" stroke-linecap="round"/>`);
     return this;
+  }
+
+  /** Keeps the extent of the subject, for the ground shadow. */
+  grow(d) {
+    const nums = d.match(/-?\d+(?:\.\d+)?/g) || [];
+    for (let i = 0; i + 1 < nums.length; i += 2) {
+      const x = +nums[i]; const y = +nums[i + 1];
+      if (x < this.box[0]) this.box[0] = x; if (y < this.box[1]) this.box[1] = y; if (x > this.box[2]) this.box[2] = x; if (y > this.box[3]) this.box[3] = y;
+    }
   }
 
   /** A colour detail inside the wash (patches, spots), clipped to nothing: it bleeds like paint. */
@@ -93,10 +113,19 @@ export class Plate {
   svg(prefix = 'p') {
     const c = `${prefix}c`;
     const flip = ` transform="${this.xf} ${this.mirror ? 'matrix(-1 0 0 1 100 0)' : ''}"`;
-    return `<defs>${this.defs.join('')}<clipPath id="${c}"${flip}>${this.clips.join('')}</clipPath></defs>
- <g${flip}>${this.under.join('')}<g transform="translate(1.3 .9)" filter="url(#${prefix}wash)">${this.washes.join('')}</g></g>
- <g clip-path="url(#${c})"><rect width="100" height="125" fill="url(#${prefix}hA)" mask="url(#${prefix}m1)" opacity=".85"/><rect width="100" height="125" fill="url(#${prefix}hB)" mask="url(#${prefix}m2)" opacity=".8"/></g>
- <g${flip}><g filter="url(#${prefix}ink)">${this.inks.join('')}</g>${this.top.join('')}</g>`;
+    // a stippled ground shadow under standing subjects
+    let stip = '';
+    if (this.stipple && this.box[2] > this.box[0]) {
+      const cx = (this.box[0] + this.box[2]) / 2; const w = Math.min(46, (this.box[2] - this.box[0]) * 0.46); const y = this.box[3];
+      let seed = Math.round(cx * 7 + y * 13);
+      const r = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+      for (let i = 0; i < 90; i += 1) { const t = r() * 6.283; const rr = Math.sqrt(r()); stip += `<circle cx="${(cx + Math.cos(t) * rr * w).toFixed(1)}" cy="${(y - 0.5 + Math.sin(t) * rr * 2.2).toFixed(1)}" r="${(0.16 + r() * 0.14).toFixed(2)}"/>`; }
+      stip = `<g fill="${INK}" opacity=".55">${stip}</g>`;
+    }
+    return `<defs>${this.defs.join('')}<clipPath id="${c}">${this.clips.join('')}</clipPath></defs>
+ <g${flip}>${this.under.join('')}${stip}<g transform="translate(1.3 .9)" filter="url(#${prefix}wash)">${this.washes.join('')}</g></g>
+ <g${flip}>${this.hatches.join('')}</g>
+ <g${flip}><g filter="url(#${prefix}ink)"><g clip-path="url(#${c})" opacity=".9"><g transform="translate(-0.45 -0.5)">${this.shades.join('')}</g></g>${this.inks.join('')}</g>${this.top.join('')}</g>`;
   }
 }
 

@@ -4,6 +4,7 @@ import { rng } from '../../logic/order.js';
 import { quad, strip } from './body.js';
 
 export function groundStrokes(pl, y = 90, x1 = 12, x2 = 88, seed = 3, tint = '#6B8F3A') {
+  pl.stipple = true;
   const r = rng(seed);
   let s = '';
   for (let i = 0; i < 26; i += 1) {

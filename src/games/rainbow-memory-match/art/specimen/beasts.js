@@ -167,7 +167,7 @@ export const BEASTS = {
   fox(pl) { fit(pl, 1.2); groundStrokes(pl, 90, 8, 92, 23); quad(pl, FOX); },
   badger(pl) { fit(pl, 1.12); groundStrokes(pl, 90, 8, 92, 24); quad(pl, BADGER); },
   otter(pl) { fit(pl, 1.1); groundStrokes(pl, 90, 8, 92, 25, '#4a8a7a'); quad(pl, OTTER); },
-  foal(pl) { pl.mirror = true; fit(pl, 1.2); groundStrokes(pl, 90, 8, 92, 26); quad(pl, young(HORSE, 0.7, { legH: 31, tail: { kind: 'down', len: 18, tuft: '#2a1f1a' } })); },
+  foal(pl) { pl.mirror = true; fit(pl, 1.05, -4); groundStrokes(pl, 90, 8, 92, 26); quad(pl, young(HORSE, 0.72, { legH: 31, snout: 0.85, drop: 1.5, ear: { kind: 'up', len: 8, w: 4.4, ang: -0.15 }, tail: { kind: 'down', len: 18, tuft: '#2a1f1a' } })); },
   zebra(pl) { fit(pl, 1.1); groundStrokes(pl, 90, 8, 92, 27); quad(pl, ZEBRA); },
   tiger(pl) { fit(pl, 1.1); groundStrokes(pl, 90, 8, 92, 28); quad(pl, TIGER); },
   giraffe(pl) { fit(pl, 0.95, -2); groundStrokes(pl, 90, 8, 92, 29); quad(pl, { ...GIRAFFE, x: 40 }); },
@@ -204,20 +204,29 @@ function sitter(pl, { k = 1, fill, belly, earLen = 30, earTip = null, tail = '#F
 BEASTS.rabbit = (pl) => { fit(pl, 1.0, -2); groundStrokes(pl, 92, 10, 90, 41); sitter(pl, { k: 1.12, fill: '#A58463', belly: '#E8DCC4', earLen: 34 }); };
 BEASTS.leveret = (pl) => { pl.mirror = true; fit(pl, 1.0, -2); groundStrokes(pl, 92, 10, 90, 42); sitter(pl, { k: 0.9, fill: '#C4975C', belly: '#EDE0C0', earLen: 36, earTip: '#241F2B', young: true, eyeR: 2.1 }); };
 
-/** A kangaroo joey standing on its hind legs with its thick tail. */
+/** A joey: the mother kangaroo upright, and the young one looking out of her pouch. */
 BEASTS.joey = (pl) => {
-  pl.mirror = true; fit(pl, 1.0, -3); groundStrokes(pl, 92, 10, 90, 43, '#8a9a4a');
+  pl.mirror = true; fit(pl, 0.86, 8); groundStrokes(pl, 92, 10, 90, 43, '#8a9a4a');
   const F = '#B9764A'; const L = '#E8CBA0';
-  pl.shape(strip([[40, 78], [24, 90], [12, 92]], [14, 9, 4]).d, F, { w: 0.9 });
-  const body = spline([[36, 92], [32, 74], [38, 54], [52, 44], [62, 54], [64, 74], [58, 92]], true, 0.5);
+  pl.shape(strip([[42, 78], [26, 88], [10, 92]], [12, 7, 2.6]).d, F, { w: 0.8 });
+  const body = spline([[36, 92], [32, 76], [36, 58], [46, 44], [58, 40], [66, 52], [68, 70], [62, 86], [58, 92], [46, 94]], true, 0.5);
   pl.shape(body, F);
-  pl.clipped(body, `<ellipse cx="52" cy="72" rx="10" ry="16" fill="${L}"/>`);
-  pl.shape(spline([[44, 94], [46, 86], [64, 86], [70, 92], [66, 95], [44, 96]], true, 0.4), F, { w: 0.9 });
-  pl.shape(strip([[62, 64], [70, 72], [72, 80]], [7, 5.5, 4]).d, F, { w: 0.8 });
-  const hx = 54; const hy = 36;
-  pl.shape(spline([[hx - 12, hy - 18], [hx - 10, hy - 36], [hx - 4, hy - 20]], true, 0.3), F, { w: 0.8 });
-  pl.shape(spline([[hx + 4, hy - 20], [hx + 8, hy - 36], [hx + 12, hy - 16]], true, 0.3), F, { w: 0.8 });
-  pl.shape(spline([[hx - 12, hy + 2], [hx - 10, hy - 14], [hx + 2, hy - 18], [hx + 14, hy - 8], [hx + 22, hy + 4], [hx + 12, hy + 12], [hx - 2, hy + 14]], true, 0.5), F);
-  pl.inkRaw(`<circle cx="${hx + 8}" cy="${hy - 3}" r="2.400" fill="${INK}"/><circle cx="${hx + 20}" cy="${hy + 3}" r="1.500" fill="${INK}"/>`);
-  pl.crisp(`<circle cx="${hx + 8.8}" cy="${hy - 3.8}" r=".7" fill="#fff"/>`);
+  pl.shape(spline([[44, 94], [50, 84], [66, 86], [78, 92], [73, 96], [44, 96]], true, 0.4), F, { w: 0.8 });
+  pl.shape(strip([[54, 44], [56, 30], [62, 22]], [13, 10, 9], { round: false }).d, F, { w: 0.6, hatch: false, ink: false });
+  const hx = 62; const hy = 20;
+  for (const [dx, ex] of [[-5, -6], [0, 2]]) pl.shape(spline([[hx + dx - 2, hy - 6], [hx + dx + ex * 0.4, hy - 24], [hx + dx + 3, hy - 6]], true, 0.3), F, { w: 0.7, hatch: false });
+  pl.shape(spline([[hx - 8, hy + 6], [hx - 8, hy - 4], [hx, hy - 8], [hx + 10, hy - 2], [hx + 18, hy + 4], [hx + 12, hy + 9], [hx, hy + 10]], true, 0.5), F);
+  pl.inkRaw(`<circle cx="${hx + 5}" cy="${hy - 1}" r="1.4" fill="${INK}"/><circle cx="${hx + 17}" cy="${hy + 4}" r="1.1" fill="${INK}"/>`);
+  pl.crisp(`<circle cx="${hx + 5.5}" cy="${hy - 1.5}" r=".5" fill="#fff"/>`);
+  pl.shape(strip([[62, 50], [70, 58], [71, 66]], [4.4, 3.4, 2.6]).d, F, { w: 0.7, hatch: false });
+  pl.clipped(body, `<ellipse cx="52" cy="72" rx="10" ry="17" fill="${L}" opacity=".9"/>`);
+  // the joey, looking out of the pouch
+  const jx = 54; const jy = 61;
+  for (const dx of [-3.4, 3.4]) pl.shape(spline([[jx + dx - 1.6, jy - 4], [jx + dx * 1.5, jy - 15], [jx + dx + 1.8, jy - 4]], true, 0.3), F, { w: 0.6, hatch: false });
+  pl.shape(spline([[jx - 6, jy + 3], [jx - 6, jy - 3], [jx, jy - 6], [jx + 7, jy - 2], [jx + 10, jy + 2], [jx + 4, jy + 6]], true, 0.5), '#C98A5A', { w: 0.7, hatch: false });
+  pl.inkRaw(`<circle cx="${jx + 3}" cy="${jy - 1}" r="1.1" fill="${INK}"/><circle cx="${jx + 9.5}" cy="${jy + 1.6}" r=".8" fill="${INK}"/>`);
+  // the pouch in front of its body
+  pl.shape(spline([[45, 62], [54, 68], [64, 62], [64, 82], [46, 82]], true, 0.4), L, { w: 0.8, hatch: true, op: 0.95 });
+  pl.shape(spline([[48, 64], [50, 61], [53, 63]], true, 0.4), '#C98A5A', { w: 0.5, hatch: false });
+  pl.shape(spline([[56, 64], [59, 61], [62, 63]], true, 0.4), '#C98A5A', { w: 0.5, hatch: false });
 };
