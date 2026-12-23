@@ -33,23 +33,26 @@ export function mount(ctx, args = {}) {
     const st = makeStage({ ...ctx, stage: host }, ROOM[b.id] || 'little');
     layer = st.el; readyP = st.ready;
     const el = layer;
-    const girl = (w, pose, hh, x, bottom, flip = false) => figure(el, w, { pose, height: hh, x, bottom, flip, z: 3, look: w === 'audrey' ? 1 : -1 });
+    // the children are the picture: a third of the height on a tablet, not a sixth
+    const sf = short ? 1 : phone ? 1.12 : 1.26;
+    const gapX = short ? 150 : phone ? 150 : Math.round(190 * sf);
+    const girl = (w, pose, hh, x, bottom, flip = false) => figure(el, w, { pose, height: Math.round(hh * sf), x, bottom, flip, z: 3, look: w === 'audrey' ? 1 : -1 });
     const base = short ? 100 : safeB + (phone ? 120 : 112);
     const sh = (hh) => (short ? Math.round(hh * 0.8) : hh); // a phone on its side: the children stand above the caption strip
     if (b.id === 'street') {
-      girl('audrey', 'idle', short ? 215 : land ? 260 : phone ? 200 : 270, short ? vp.w * 0.34 : land ? vp.w * 0.34 : vp.w * 0.14, base + 4);
-      girl('mia', 'idle', short ? 200 : land ? 240 : phone ? 186 : 250, short ? vp.w * 0.34 + 150 : land ? vp.w * 0.34 + 190 : vp.w * 0.14 + 190, base + 4);
+      girl('audrey', 'idle', short ? 215 : land ? 260 : phone ? 200 : 270, short ? vp.w * 0.34 : land ? vp.w * 0.34 : phone ? 4 : vp.w * 0.14, base + 4);
+      girl('mia', 'idle', short ? 200 : land ? 240 : phone ? 186 : 250, short ? vp.w * 0.34 + 150 : land ? vp.w * 0.34 + gapX : (phone ? 4 : vp.w * 0.14) + gapX, base + 4);
     } else if (b.id === 'hall') {
-      girl('audrey', 'thinking', short ? 222 : land ? 280 : phone ? 210 : 290, short ? 130 : land ? vp.w * 0.08 : vp.w * 0.06, base);
-      girl('mia', 'pointing', short ? 222 : land ? 280 : phone ? 210 : 290, short ? 130 + 150 : land ? vp.w * 0.08 + 190 : vp.w * 0.06 + 200, base);
+      girl('audrey', 'thinking', short ? 222 : land ? 280 : phone ? 210 : 290, short ? 130 : land ? vp.w * 0.08 : phone ? 4 : vp.w * 0.06, base);
+      girl('mia', 'pointing', short ? 222 : land ? 280 : phone ? 210 : 290, short ? 130 + 150 : land ? vp.w * 0.08 + gapX : (phone ? 4 : vp.w * 0.06) + gapX, base);
     } else if (b.id === 'letter') {
       if (short) girl('audrey', 'pointing', 330, -170, -30); else girl('audrey', 'pointing', 520, -310, -60);
       const letter = h('div', 'letter');
       letter.innerHTML = b.lines.map((l, i) => `<p data-i="${i}">${l.text}</p>`).join('');
       el.appendChild(letter);
     } else {
-      girl('audrey', 'looking', short ? 222 : land ? 270 : phone ? 200 : 280, short ? 130 : land ? vp.w * 0.07 : vp.w * 0.05, base);
-      girl('mia', 'thinking', short ? 205 : land ? 250 : phone ? 190 : 260, short ? 130 + 150 : land ? vp.w * 0.07 + 180 : vp.w * 0.05 + 190, base);
+      girl('audrey', 'looking', short ? 222 : land ? 270 : phone ? 200 : 280, short ? 130 : land ? vp.w * 0.07 : phone ? 4 : vp.w * 0.05, base);
+      girl('mia', 'thinking', short ? 205 : land ? 250 : phone ? 190 : 260, short ? 130 + 150 : land ? vp.w * 0.07 + gapX : (phone ? 4 : vp.w * 0.05) + gapX, base);
       const w = figure(el, 'wick', { pose: 'idle', height: short ? 120 : land ? 170 : 150, x: short ? vp.w * 0.62 : land ? vp.w * 0.7 : vp.w * 0.4, y: (land ? vp.h * 0.3 : vp.h * 0.22) - (short ? 120 : land ? 170 : 150) + 20, z: 3 });
       setTimeout(() => !destroyed && w.setPose('thinking'), 1500);
     }
