@@ -90,7 +90,7 @@ export function quad(pl, s) {
   pl.crisp(`<circle cx="${r2(ex + 0.4)}" cy="${r2(ey - 0.4)}" r="0.4" fill="#fff"/>`);
   pl.inkRaw(`<circle cx="${r2(hx + r * (1.0 + sn) - 0.9)}" cy="${r2(hy + r * 0.12 + dr)}" r="${r2(Math.max(0.55, r * 0.07))}" fill="${INK}"/>`);
   pl.line(spline([[hx + r * (0.82 + sn * 0.8), hy + r * 0.42 + dr], [hx + r * 0.5, hy + r * 0.5], [hx + r * 0.2, hy + r * 0.42]], false), 0.45);
-  const ctx = { x, by, bl, bh, hx, hy, r, sx, sy, body, gy, ex, ey };
+  const ctx = { x, by, bl, bh, hx, hy, r, sx, sy, body, gy, ex, ey, spec: s };
   if (s.pattern) s.pattern(pl, ctx);
   if (s.extra) s.extra(pl, ctx);
   return ctx;

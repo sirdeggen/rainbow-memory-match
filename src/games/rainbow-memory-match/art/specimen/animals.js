@@ -63,8 +63,8 @@ const COW = {
     pl.clipped(c.body, patches.map((d) => `<path d="${d}" fill="#2d2a30"/>`).join(''));
     pl.inkClipped(c.body, patches.map((d) => `<path d="${d}" fill="none" stroke="${INK}" stroke-width=".5" opacity=".8"/>`).join(''));
     pl.paint(`<ellipse cx="${r2(c.hx + c.r * 1.25)}" cy="${r2(c.hy + c.r * 0.38)}" rx="${r2(c.r * 0.62)}" ry="${r2(c.r * 0.5)}" fill="#E9A5A0"/>`);
-    // udder
-    pl.shape(spline([[c.x - 12, c.by + c.bh * 0.85], [c.x - 7, c.by + c.bh * 1.5], [c.x - 3, c.by + c.bh * 1.45], [c.x - 1, c.by + c.bh * 0.9]], true, 0.5), '#E9A5A0', { w: 0.6, hatch: false });
+    // udder (a calf has none)
+    if (!c.spec.calf) pl.shape(spline([[c.x - 12, c.by + c.bh * 0.85], [c.x - 7, c.by + c.bh * 1.5], [c.x - 3, c.by + c.bh * 1.45], [c.x - 1, c.by + c.bh * 0.9]], true, 0.5), '#E9A5A0', { w: 0.6, hatch: false });
   },
 };
 
@@ -84,7 +84,7 @@ const SHEEP = {
 
 export const ANIMALS = {
   cow(pl) { fit(pl, 1.04); groundStrokes(pl, 90, 8, 92, 5); quad(pl, COW); },
-  calf(pl) { fit(pl, 1.3); pl.mirror = true; groundStrokes(pl, 90, 8, 92, 6); quad(pl, { ...young(COW, 0.62), tail: { kind: 'down', len: 15, tuft: '#2d2a30' }, ear: { kind: 'out', len: 6, w: 3.2, fill: '#2d2a30' } }); },
+  calf(pl) { fit(pl, 1.3); pl.mirror = true; groundStrokes(pl, 90, 8, 92, 6); quad(pl, { ...young(COW, 0.62), calf: true, legH: 24, tail: { kind: 'down', len: 15, tuft: '#2d2a30' }, ear: { kind: 'out', len: 6, w: 3.2, fill: '#2d2a30' } }); },
   sheep(pl) { fit(pl); groundStrokes(pl, 90, 8, 92, 7); quad(pl, SHEEP); },
   lamb(pl) { fit(pl, 1.4); pl.mirror = true; groundStrokes(pl, 90, 8, 92, 8); quad(pl, { ...young(SHEEP, 0.62), pattern(p, c) { wool(p, c, '#fff', 17, 24); } }); },
 };

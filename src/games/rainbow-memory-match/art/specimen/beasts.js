@@ -143,7 +143,7 @@ const GIRAFFE = {
   },
 };
 const CHEETAH = {
-  x: 46, gy: 90, bl: 24, bh: 9.5, legH: 27, legW: 4.6, neck: [13, -6], neckW: 8, r: 6, snout: 0.15, drop: 2,
+  x: 46, gy: 90, bl: 23, bh: 8.2, legH: 30, legW: 4, neck: [14, -9], neckW: 6.6, r: 4.9, snout: 0.12, drop: 2.4,
   fill: '#E3B25A', dark: '#9a7430', belly: '#F4E6C0', hoof: '#6a4a20',
   ear: { kind: 'up', len: 3.5, w: 4.5, ang: 0 }, tail: { kind: 'bush', len: 28, tip: '#241F2B' }, tailFill: '#E3B25A',
   pattern(pl, c) {
@@ -152,9 +152,9 @@ const CHEETAH = {
   },
 };
 const LEOPARD = {
-  x: 46, gy: 90, bl: 24, bh: 13, legH: 18, legW: 7.4, neck: [13, -3], neckW: 13, r: 8.4, snout: 0.2, drop: 2,
+  x: 46, gy: 90, bl: 24, bh: 13.5, legH: 15, legW: 8.6, neck: [11, -1], neckW: 15, r: 9.8, snout: 0.28, drop: 2,
   fill: '#D9A24A', dark: '#8a6020', belly: '#F4E6C0', hoof: '#6a4a20',
-  ear: { kind: 'up', len: 4, w: 5, ang: 0 }, tail: { kind: 'bush', len: 26, tip: '#241F2B' }, tailFill: '#D9A24A',
+  ear: { kind: 'up', len: 3.2, w: 5.6, ang: 0 }, tail: { kind: 'bush', len: 24, tip: '#241F2B' }, tailFill: '#D9A24A',
   pattern(pl, c) {
     clipDots(pl, c, '#241F2B', 93, 34, 2.4, 3.6, true);
     clipDots(pl, c, '#241F2B', 95, 14, 0.8, 1.3, false, { x0: c.hx - c.r, x1: c.hx + c.r * 1.5 });

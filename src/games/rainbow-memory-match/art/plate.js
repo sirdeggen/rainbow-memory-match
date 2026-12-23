@@ -110,9 +110,38 @@ export class Plate {
   /** Unfiltered, crisp details on top (catchlights, brass). */
   crisp(svg) { this.top.push(svg); return this; }
 
+  /** Where the subject ends up on the card (after the mirror and the fit), as [x0, y0, x1, y1]; null when nothing was measured. */
+  finalBox() {
+    if (!(this.box[2] > this.box[0])) return null;
+    let [x0, y0, x1, y1] = this.box;
+    if (this.mirror) { const a = 100 - x1; const b = 100 - x0; x0 = a; x1 = b; }
+    const m = /translate\(0 (-?[\d.]+)\) translate\((-?[\d.]+) (-?[\d.]+)\) scale\((-?[\d.]+)\)/.exec(this.xf || '');
+    if (m) {
+      const [dy, cx, cy, k] = [+m[1], +m[2], +m[3], +m[4]];
+      x0 = cx + k * (x0 - cx); x1 = cx + k * (x1 - cx); y0 = dy + cy + k * (y0 - cy); y1 = dy + cy + k * (y1 - cy);
+    }
+    return [x0, y0, x1, y1];
+  }
+
+  /** A final scale and shift so nothing crosses the inner frame (tails, ears and long necks included). */
+  frame() {
+    const b = this.finalBox();
+    if (!b) return '';
+    const [L, T, R, B] = [10, 10, 90, 97];
+    const w = b[2] - b[0]; const h = b[3] - b[1];
+    const k = Math.min(1, (R - L) / w, (B - T) / h);
+    const cx = (b[0] + b[2]) / 2; const cy = (b[1] + b[3]) / 2;
+    let x0 = cx + (b[0] - cx) * k; let x1 = cx + (b[2] - cx) * k; let y0 = cy + (b[1] - cy) * k; let y1 = cy + (b[3] - cy) * k;
+    let dx = 0; let dy = 0;
+    if (x0 < L) dx = L - x0; else if (x1 > R) dx = R - x1;
+    if (y0 < T) dy = T - y0; else if (y1 > B) dy = B - y1;
+    if (k === 1 && !dx && !dy) return '';
+    return `translate(${(dx + cx - cx * k).toFixed(2)} ${(dy + cy - cy * k).toFixed(2)}) scale(${k.toFixed(4)}) `;
+  }
+
   svg(prefix = 'p') {
     const c = `${prefix}c`;
-    const flip = ` transform="${this.xf} ${this.mirror ? 'matrix(-1 0 0 1 100 0)' : ''}"`;
+    const flip = ` transform="${this.frame()}${this.xf} ${this.mirror ? 'matrix(-1 0 0 1 100 0)' : ''}"`;
     // a stippled ground shadow under standing subjects
     let stip = '';
     if (this.stipple && this.box[2] > this.box[0]) {

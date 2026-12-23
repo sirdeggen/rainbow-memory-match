@@ -3,6 +3,7 @@ import { spline, r2, INK, ellipsePath } from '../svg.js';
 import { rng } from '../../logic/order.js';
 import { strip } from './body.js';
 import { fit } from './animals.js';
+import { stickleback as stickleback2, frog as frog2, froglet as froglet2, dragonfly as dragonfly2, worm as worm2 } from './pond.js';
 
 const ring = (pl, cx, cy, rx, ry, fill, w = 0.8, hatch = true) => pl.shape(ellipsePath(cx, cy, rx, ry), fill, { w, hatch });
 const water = (pl, seed = 9, y0 = 70, y1 = 98, col = '#7CC0DE') => {
@@ -321,7 +322,7 @@ const PARTS = {
 };
 
 export const SMALL = {
-  bee, spider, crab, dragonfly, stickleback, worm, monarch: butterfly, 'monarch-cat': monarchCat, chrysalis, silkworm, cocoon, silkmoth, tadpole, froglet, frog,
+  bee, spider, crab, dragonfly: dragonfly2, stickleback: stickleback2, worm: worm2, monarch: butterfly, 'monarch-cat': monarchCat, chrysalis, silkworm, cocoon, silkmoth, tadpole, froglet: froglet2, frog: frog2,
   'egg-thrush': (pl) => { fit(pl, 1.0, -4); eggPlate(pl, { base: '#7CC0DE', speck: { col: '#1D1A22', r: 1 }, n: 55, seed: 3, at: [[36, 62], [62, 66]], sizeK: 0.95 }); },
   'egg-blackbird': (pl) => { fit(pl, 1.0, -4); eggPlate(pl, { base: '#8FC4B0', speck: { col: '#9A6A4A', r: 0.7 }, n: 120, seed: 4, at: [[34, 64], [58, 60], [70, 70]], sizeK: 0.82 }); },
   'egg-robin': (pl) => { fit(pl, 1.0, -4); eggPlate(pl, { base: '#F3ECD8', speck: { col: '#B5603C', r: 0.8 }, n: 70, seed: 5, at: [[38, 64], [62, 66]], sizeK: 0.85, region: 'broad' }); },
