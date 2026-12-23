@@ -46,7 +46,10 @@ export function mount(ctx, args = {}) {
     const stand = safeB + (phone ? 106 : 96) + 22; // feet on the floor above the caption plate, not behind it
     figure(el, 'audrey', { pose: 'idle', height: ah, x: land ? vp.w * 0.1 : 10, bottom: stand, z: 3 });
     figure(el, 'mia', { pose: 'idle', height: ah * 0.94, x: land ? vp.w * 0.1 + ah * 0.55 : 10 + ah * 0.6, bottom: stand, z: 3 });
-    figure(el, 'wick', { pose: ch.no === 5 ? 'hooting' : 'idle', height: phone ? 90 : 120, x: vp.w - (phone ? 100 : 180), y: land ? vp.h * 0.3 : vp.h * 0.22, z: 3 });
+    const wkh = phone ? 90 : 120; const wkx = vp.w - (phone ? 100 : 180); const wky = land ? vp.h * 0.3 : vp.h * 0.22;
+    // a brass perch bracket under his feet: he never floats
+    const bar = h('div', 'perch-bar'); bar.style.left = `${Math.round(wkx - 6)}px`; bar.style.top = `${Math.round(wky + wkh * 0.93)}px`; bar.style.width = `${Math.round(wkh * 0.8 + 12)}px`; el.appendChild(bar);
+    figure(el, 'wick', { pose: ch.no === 5 ? 'hooting' : 'idle', height: wkh, x: wkx, y: wky, z: 3 });
     plateTitle();
     caption = makeCaption(ctx, el, { left: phone ? 8 : 24, right: phone ? 8 : land ? 200 : 24, bottom: safeB + (phone ? 6 : 10), minH: phone ? 106 : 96 });
     nextBtn = disc({ name: 'next', glyph: 'next', label: 'NEXT', size: sbtn, onPress: () => advance() });

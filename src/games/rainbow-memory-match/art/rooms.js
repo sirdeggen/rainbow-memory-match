@@ -269,7 +269,17 @@ function cabinetRoom(W, H, land) {
 const rg = (id, x1, y1, x2, y2, stops) => `<defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${r2(x1)}" y1="${r2(y1)}" x2="${r2(x2)}" y2="${r2(y2)}">${stops.map(([o, c, a = 1]) => `<stop offset="${o}" stop-color="${c}" stop-opacity="${a}"/>`).join('')}</linearGradient></defs>`;
 
 function pedestal(x, y, w, h, cast) {
-  return `<g><ellipse cx="${r2(x + w / 2)}" cy="${r2(y + h + 3)}" rx="${r2(w * 0.7)}" ry="5" fill="rgba(0,0,0,.4)"/><rect x="${r2(x)}" y="${r2(y)}" width="${r2(w)}" height="${r2(h)}" fill="#E4DCC8" stroke="#241F2B" stroke-width="2"/><rect x="${r2(x - 5)}" y="${r2(y - 6)}" width="${r2(w + 10)}" height="8" fill="#F1E8D4" stroke="#241F2B" stroke-width="2"/><g transform="translate(${r2(x + w / 2)} ${r2(y - 6)})" fill="#F4EEDD" stroke="#241F2B" stroke-width="2">${cast}</g></g>`;
+  const id = `pd${Math.round(x)}`;
+  const cx = x + w / 2;
+  return `<g><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FBF6E6"/><stop offset=".55" stop-color="#E4DCC8"/><stop offset="1" stop-color="#B8AD92"/></linearGradient><linearGradient id="${id}c" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFDF2"/><stop offset=".6" stop-color="#E8E0CA"/><stop offset="1" stop-color="#B9AE92"/></linearGradient></defs>
+ <ellipse cx="${r2(cx)}" cy="${r2(y + h + 5)}" rx="${r2(w * 0.8)}" ry="6" fill="rgba(0,0,0,.45)"/><ellipse cx="${r2(cx)}" cy="${r2(y + h + 14)}" rx="${r2(w * 0.5)}" ry="4" fill="rgba(255,255,255,.07)"/>
+ <rect x="${r2(x - 4)}" y="${r2(y + h - 10)}" width="${r2(w + 8)}" height="12" fill="#CFC6AE" stroke="#241F2B" stroke-width="2"/>
+ <rect x="${r2(x)}" y="${r2(y)}" width="${r2(w)}" height="${r2(h - 8)}" fill="url(#${id})" stroke="#241F2B" stroke-width="2"/>
+ <path d="M${r2(x + w * 0.16)} ${r2(y + 8)}V${r2(y + h - 16)}M${r2(x + w * 0.84)} ${r2(y + 8)}V${r2(y + h - 16)}" stroke="#241F2B" stroke-width="1" opacity=".35"/>
+ <rect x="${r2(x + w * 0.5)}" y="${r2(y)}" width="${r2(w * 0.5)}" height="${r2(h - 8)}" fill="url(#stH)" opacity=".0"/>
+ <rect x="${r2(x - 6)}" y="${r2(y - 7)}" width="${r2(w + 12)}" height="9" fill="#F4EEDC" stroke="#241F2B" stroke-width="2"/>
+ <rect x="${r2(cx - w * 0.28)}" y="${r2(y + h * 0.42)}" width="${r2(w * 0.56)}" height="12" rx="1.5" fill="#D9B552" stroke="#4A3210" stroke-width="1.6"/><path d="M${r2(cx - w * 0.2)} ${r2(y + h * 0.42 + 6)}h${r2(w * 0.4)}" stroke="#4A3210" stroke-width="1" opacity=".7"/>
+ <g transform="translate(${r2(cx)} ${r2(y - 7)})" fill="url(#${id}c)" stroke="#241F2B" stroke-width="1.8" stroke-linejoin="round">${cast}<g fill="none" stroke="#241F2B" stroke-width=".7" opacity=".45"><path d="M-14 -4l10 -8M-8 -2l12 -10M-2 0l12 -10"/></g></g></g>`;
 }
 const CASTS = [
   '<path d="M-22 0q-2 -16 8 -22q6 -10 14 -2q10 -2 16 6l8 -6l-2 12q-4 8 -12 10z"/><path d="M-14 -20l-2 -10l6 6"/>',
@@ -382,6 +392,14 @@ function greatHall(W, H, land) {
   const cw = land ? W * 0.26 : W * 0.56; const ch = land ? H * 0.34 : H * 0.28; const cx0 = W / 2 - cw / 2; const cy0 = wb - ch + 28;
   s += `<ellipse cx="${r2(W / 2)}" cy="${r2(cy0 + ch + 6)}" rx="${r2(cw * 0.6)}" ry="10" fill="rgba(0,0,0,.45)"/><rect x="${r2(cx0)}" y="${r2(cy0)}" width="${r2(cw)}" height="${r2(ch)}" fill="#4A2012" stroke="#1d0c07" stroke-width="3"/><image href="${WOOD()}" x="${r2(cx0)}" y="${r2(cy0)}" width="${r2(cw)}" height="${r2(ch)}" preserveAspectRatio="none"/>`;
   for (let i = 0; i < 2; i += 1) s += `<rect x="${r2(cx0 + 10)}" y="${r2(cy0 + 10 + i * (ch / 2 - 4))}" width="${r2(cw - 20)}" height="${r2(ch / 2 - 18)}" fill="#6a3118" stroke="#1d0c07" stroke-width="2.500"/>`;
+  {
+    const dx0 = cx0 + 10; const dy0 = cy0 + 10 + (ch / 2 - 4); const dw0 = cw - 20; const dh0 = ch / 2 - 18;
+    // the sixth drawer, shut: a violet ribbon tab, a brass handle and the keyhole that the Keeper's key fits
+    s += `<rect x="${r2(dx0 + dw0 / 2 - 26)}" y="${r2(dy0 + 7)}" width="52" height="15" fill="#7A4F9A" stroke="#E2BF63" stroke-width="2.4"/><rect x="${r2(dx0 + dw0 / 2 - 20)}" y="${r2(dy0 + 10)}" width="40" height="9" fill="none" stroke="#C9B0E0" stroke-width="1" opacity=".8"/>`;
+    s += `<path d="M${r2(dx0 + dw0 / 2 - 24)} ${r2(dy0 + dh0 * 0.74)}q24 14 48 0" fill="none" stroke="#4A3210" stroke-width="8" stroke-linecap="round"/><path d="M${r2(dx0 + dw0 / 2 - 24)} ${r2(dy0 + dh0 * 0.74)}q24 14 48 0" fill="none" stroke="#E2BF63" stroke-width="4.4" stroke-linecap="round"/>`;
+    s += `<circle cx="${r2(dx0 + dw0 / 2)}" cy="${r2(dy0 + dh0 * 0.46)}" r="9" fill="#E2BF63" stroke="#4A3210" stroke-width="2"/><circle cx="${r2(dx0 + dw0 / 2)}" cy="${r2(dy0 + dh0 * 0.43)}" r="2.6" fill="#241F2B"/><path d="M${r2(dx0 + dw0 / 2)} ${r2(dy0 + dh0 * 0.43)}l-2.4 8h4.8z" fill="#241F2B"/>`;
+    for (const px of [dx0 + 10, dx0 + dw0 - 10]) s += `<circle cx="${r2(px)}" cy="${r2(dy0 + 10)}" r="2.4" fill="#E2BF63" stroke="#4A3210" stroke-width="1"/>`;
+  }
   s += `<rect x="${r2(cx0 + 10)}" y="${r2(cy0 + 10 + (ch / 2 - 4))}" width="${r2(cw - 20)}" height="${r2(ch / 2 - 18)}" fill="none" stroke="#FFD890" stroke-width="3" opacity=".9"/><rect x="${r2(cx0 + 4)}" y="${r2(cy0 + 4 + (ch / 2 - 4))}" width="${r2(cw - 8)}" height="${r2(ch / 2 - 6)}" fill="none" stroke="#FFD890" stroke-width="10" opacity=".2"/>`;
   return s;
 }

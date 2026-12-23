@@ -379,3 +379,7 @@ body.page-hidden *, body.page-hidden *::before, body.page-hidden *::after { anim
 .kframe { display: grid; place-items: center; width: var(--kw); height: calc(var(--kw) * 1.2); border-radius: 50%; background: radial-gradient(ellipse at 50% 35%, #F8EFD6, #D8C59A 80%); box-shadow: 0 0 0 4px #B8903A, 0 0 0 6px #4A3210, 0 7px 8px rgba(0,0,0,.6), inset 0 2px 8px rgba(80,50,10,.45); }
 .kart svg { display: block; filter: drop-shadow(0 2px 2px rgba(0,0,0,.35)); }
 .ktag { display: block; margin: 10px auto 0; padding: 2px 8px; width: max-content; max-width: 130%; border-radius: 3px; background: linear-gradient(#e8cb7c, #c29a45 55%, #a37d2e); box-shadow: 0 2px 0 #4a3210; font: 400 15px/1.2 var(--font-display); color: #2b1608; text-transform: capitalize; }
+
+.perch-bar { position: absolute; z-index: 2; height: 9px; border-radius: 5px; background: linear-gradient(#f0d687, #b8903a 60%, #7d5c1f); box-shadow: 0 3px 0 #4a3210, 0 6px 6px rgba(0,0,0,.45); }
+.perch-bar::before, .perch-bar::after { content: ''; position: absolute; top: 8px; width: 7px; height: 26px; background: linear-gradient(90deg, #b8903a, #7d5c1f); border-radius: 0 0 3px 3px; }
+.perch-bar::before { left: 16%; } .perch-bar::after { right: 16%; }
