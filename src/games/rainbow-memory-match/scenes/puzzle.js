@@ -257,7 +257,7 @@ export function mount(ctx, args = {}) {
     if (!horiz && vert && near) return { pts: [{ x: a.x + a.w / 2, y: dy > 0 ? a.y + a.h - 7 : a.y + 7 }, { x: b.x + b.w / 2, y: dy > 0 ? b.y + 7 : b.y + b.h - 7 }], side: 'x', dir: 1 };
     if (horiz && !vert) return { pts: [pin(a, dx > 0, false), pin(b, dx < 0, false)] };
     if (!horiz) return { pts: [pin(a, true, dy > 0), pin(b, true, dy < 0)], side: 'x', dir: 1 };
-    return { pts: [pin(a, dx > 0, dy > 0), pin(b, dx < 0, dy < 0)] };
+    return { pts: [pin(a, dx > 0, dy > 0), pin(b, dx < 0, dy < 0)], diag: near };
   }
 
   function drawThreads() {
@@ -265,6 +265,8 @@ export function mount(ctx, args = {}) {
     for (const th of threads.values()) {
       const pp = pinPoints(th.ids[0], th.ids[1]);
       [th.a, th.b] = pp.pts; th.side = pp.side || 'y'; th.dir = pp.dir || 1;
+      // a finished pair on a diagonal would only draw a tiny cross where four cards meet: its seals say it all
+      if (th.taut && !th.beads && pp.diag) continue;
       const op = th.fading ? Math.max(0, th.life).toFixed(2) : 1;
       // a finished pair of two lies behind the cards; the silk of a loose pair or a growing group stays in sight
       if (th.taut && !th.beads) { under += `<g opacity="${op}">${threadLine(th)}</g>`; top += `<g opacity="${op}">${threadPins(th)}</g>`; } else top += `<g opacity="${op}">${threadLine(th)}${threadPins(th)}</g>`;
