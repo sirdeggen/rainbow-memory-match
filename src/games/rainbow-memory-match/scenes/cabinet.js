@@ -53,8 +53,11 @@ export function mount(ctx) {
     if (!g) continue;
     const r = g.getBoundingClientRect();
     const b = h('button', 'gv-hit', { type: 'button', 'aria-label': NAMES[id].replace('.', ''), 'data-btn': `visitor-${id}` });
+    const wr = win.getBoundingClientRect();
     const s = Math.max(64, r.width + 14);
-    placeBox(b, r.left + r.width / 2 - s / 2, r.top + r.height / 2 - s / 2, s, s);
+    let bx = r.left + r.width / 2 - s / 2; let by = r.top + r.height / 2 - s / 2;
+    by = Math.min(by, wr.bottom - 4 - s); by = Math.max(by, wr.top + 2); bx = Math.min(Math.max(bx, wr.left + 2), wr.right - 2 - s);
+    placeBox(b, bx, by, s, Math.min(s, wr.bottom - 4 - by));
     bindPress(b, () => { g.classList.remove('boing'); void g.getBoundingClientRect(); g.classList.add('boing'); ctx.sound.play('settle'); ctx.speech.say({ who: 'narrator', text: NAMES[id] }); ctx.captionText = NAMES[id]; });
     el.appendChild(b); vis.push(b);
   }

@@ -57,6 +57,7 @@ export function mount(ctx, args = {}) {
   );
   reader.start();
   if (args.replay) { done = false; }
+  ctx.update((s) => { s.story.ending = true; });
   ctx.sitting.finishedEnding = true;
   return {
     ready,

@@ -14,7 +14,7 @@ export function makeStage(ctx, roomId, { dim = 0 } = {}) {
     bg.width = c.width; bg.height = c.height;
     bg.getContext('2d').drawImage(c, 0, 0);
     el.classList.add('lit');
-  }).catch(() => { el.classList.add('lit'); });
+  }).catch((e) => { console.error('room failed', roomId, e); el.classList.add('lit'); });
   return { el, ready };
 }
 
