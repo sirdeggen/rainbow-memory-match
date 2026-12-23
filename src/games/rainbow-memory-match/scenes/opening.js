@@ -33,7 +33,7 @@ export function mount(ctx, args = {}) {
     const st = makeStage({ ...ctx, stage: host }, ROOM[b.id] || 'little');
     layer = st.el; readyP = st.ready;
     const el = layer;
-    const girl = (w, pose, hh, x, bottom, flip = false) => figure(el, w, { pose, height: hh, x, bottom, flip, z: 3 });
+    const girl = (w, pose, hh, x, bottom, flip = false) => figure(el, w, { pose, height: hh, x, bottom, flip, z: 3, look: w === 'audrey' ? 1 : -1 });
     const base = short ? 100 : safeB + (phone ? 120 : 112);
     const sh = (hh) => (short ? Math.round(hh * 0.8) : hh); // a phone on its side: the children stand above the caption strip
     if (b.id === 'street') {

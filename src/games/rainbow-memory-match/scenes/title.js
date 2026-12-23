@@ -47,7 +47,7 @@ export function mount(ctx) {
   const fy = land || phone || short ? dy : dy - 96; // portrait: the girls stand clear of the buttons
   const audX = short ? vp.w * 0.77 - audH * 0.3 : land ? vp.w * 0.74 : vp.w * 0.5 - audH * 0.3;
   const aud = figure(el, 'audrey', { pose: 'showing', height: audH, x: audX, y: fy - audH + 22, z: 4 });
-  const mia = figure(el, 'mia', { pose: 'idle', height: Math.round(audH * 0.9), x: short ? vp.w * 0.77 - audH * 0.78 : land ? vp.w * 0.63 : vp.w * 0.5 - audH * 0.78, y: fy - audH * 0.9 + 22, z: 3 });
+  const mia = figure(el, 'mia', { look: 1, pose: 'curious', height: Math.round(audH * 0.9), x: short ? vp.w * 0.77 - audH * 0.78 : land ? vp.w * 0.63 : vp.w * 0.5 - audH * 0.78, y: fy - audH * 0.9 + 22, z: 3 });
   const wickH = phone ? 96 : short ? 84 : land ? 112 : 110;
   const wick = figure(el, 'wick', { pose: 'idle', height: wickH, x: short ? L.cab.x + L.cab.w - wickH * 0.8 - 6 : land ? L.cab.x + L.cab.w - wickH * 0.8 - 8 : vp.w / 2 - wickH * 0.4, y: short ? L.cab.y - wickH + 4 : L.plate.y - 8 - wickH + 6, z: 2 });
   figs.push(aud, mia, wick);

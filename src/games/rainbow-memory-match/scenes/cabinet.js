@@ -113,15 +113,15 @@ export function mount(ctx) {
   if (short) {
     // a phone on its side: head and shoulders along the bottom edge, between the journal and the toggle
     figure(el, 'audrey', { pose: 'idle', height: 120, crop: true, x: 250, y: vp.h - 104, z: 6 });
-    figure(el, 'mia', { pose: 'idle', height: 112, crop: true, x: 370, y: vp.h - 98, z: 6 });
+    figure(el, 'mia', { look: -1, pose: 'idle', height: 112, crop: true, x: 370, y: vp.h - 98, z: 6 });
   } else if (!phone) {
     if (land) {
       // full length, standing in front of the desk on the floor of the room
       figure(el, 'audrey', { pose: 'idle', height: ah, x: ax, bottom: C.safeB + 2, z: 6 });
-      figure(el, 'mia', { pose: 'idle', height: ah * 0.95, x: ax + 150, bottom: C.safeB + 2, z: 6 });
+      figure(el, 'mia', { look: -1, pose: 'idle', height: ah * 0.95, x: ax + 150, bottom: C.safeB + 2, z: 6 });
     } else {
       figure(el, 'audrey', { pose: 'idle', height: ah, crop, x: ax, y: L.deskY + 4, z: 6 });
-      figure(el, 'mia', { pose: 'idle', height: ah * 0.95, crop, x: ax + ah * 0.82, y: L.deskY + 12, z: 6 });
+      figure(el, 'mia', { look: -1, pose: 'idle', height: ah * 0.95, crop, x: ax + ah * 0.82, y: L.deskY + 12, z: 6 });
     }
   }
   const size = phone || short ? 64 : 72;

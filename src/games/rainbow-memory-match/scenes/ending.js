@@ -37,8 +37,8 @@ export function mount(ctx, args = {}) {
   const ah = short ? 150 : land ? 250 : phone ? 150 : 260;
   const gy = short ? 100 : C.safeB + (phone ? 6 : 6) + (phone ? 106 : 96) + 14;
   const gx = short ? 120 : land ? 70 : phone ? 6 : 40;
-  figure(el, 'audrey', { pose: 'seated', height: ah, x: gx, bottom: gy, z: 4 });
-  figure(el, 'mia', { pose: 'seated', height: ah * 0.94, x: gx + ah * (phone ? 0.52 : 0.62), bottom: gy, z: 4 });
+  figure(el, 'audrey', { look: 1, pose: 'seated', height: ah, x: gx, bottom: gy, z: 4 });
+  figure(el, 'mia', { look: 1, pose: 'seated', height: ah * 0.94, x: gx + ah * (phone ? 0.52 : 0.62), bottom: gy, z: 4 });
   figure(el, 'wick', { pose: 'glad', height: short ? 66 : phone ? 76 : 110, x: short ? cabR.x + cabR.w - 90 : land ? cabR.x + 200 : cabR.x + cabR.w - (phone ? 80 : 130), y: short ? cabR.y - 4 : cabR.y - (phone ? 66 : 96), z: 5 });
   const note = h('div', 'keeper-note');
   note.innerHTML = '<p>Dear Audrey,</p><p>you looked closely and cared gently.</p><p>The Keeper</p>';

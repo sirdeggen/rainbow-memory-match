@@ -245,10 +245,10 @@ export function mount(ctx, args = {}) {
   const cap = makeCaption(ctx, el, { left: short ? tableX : land ? tableX : phone ? C.side : C.side + 112, right: short ? vp.w - tableX - tableW : C.side + (phone ? 0 : 150), bottom: short ? 5 : C.safeB + 6, minH: capH });
   if (short) cap.el.classList.add('short');
   cap.el.style.zIndex = '12'; cap.el.classList.add('slim');
-  if (short) figure(el, 'audrey', { pose: 'idle', height: 118, crop: true, x: -8, y: vp.h - 104, z: 6 });
-  else if (land) figure(el, 'audrey', { pose: 'idle', height: 300, x: -2, bottom: C.safeB + 4, z: 6 });
+  if (short) figure(el, 'audrey', { look: 1, pose: 'idle', height: 118, crop: true, x: -8, y: vp.h - 104, z: 6 });
+  else if (land) figure(el, 'audrey', { look: 1, pose: 'idle', height: 300, x: -2, bottom: C.safeB + 4, z: 6 });
   // (the phone has no room for her beside the controls and the caption)
-  else if (!phone) figure(el, 'audrey', { pose: 'idle', height: 112, crop: true, x: C.side - 8, bottom: C.safeB + 2, z: 6 });
+  else if (!phone) figure(el, 'audrey', { look: 1, pose: 'idle', height: 112, crop: true, x: C.side - 8, bottom: C.safeB + 2, z: 6 });
   if (!phone && !short) figure(el, 'wick', { pose: 'idle', height: 100, x: vp.w - C.side - 100, bottom: C.safeB + 6, z: 1 });
   function render(judge = false, pairIdx = -1) {
     cardsLayer.replaceChildren();

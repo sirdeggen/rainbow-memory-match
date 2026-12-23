@@ -45,8 +45,8 @@ export function mount(ctx, args = {}) {
   function intro() {
     const ah = short ? 200 : land ? 270 : phone ? 190 : 290;
     const stand = short ? 98 : safeB + (phone ? 106 : 96) + 22; // feet on the floor above the caption plate, not behind it
-    figure(el, 'audrey', { pose: 'idle', height: ah, x: short ? 130 : land ? vp.w * 0.1 : 10, bottom: stand, z: 3 });
-    figure(el, 'mia', { pose: 'idle', height: ah * 0.94, x: short ? 130 + 150 : land ? vp.w * 0.1 + ah * 0.55 : 10 + ah * 0.6, bottom: stand, z: 3 });
+    figure(el, 'audrey', { look: 1, pose: 'idle', height: ah, x: short ? 130 : land ? vp.w * 0.1 : 10, bottom: stand, z: 3 });
+    figure(el, 'mia', { look: -1, pose: 'idle', height: ah * 0.94, x: short ? 130 + 150 : land ? vp.w * 0.1 + ah * 0.55 : 10 + ah * 0.6, bottom: stand, z: 3 });
     const wkh = phone ? 90 : short ? 100 : 120; const wkx = vp.w - (phone ? 100 : short ? 230 : 180); const wky = short ? 110 : land ? vp.h * 0.3 : vp.h * 0.22;
     // a brass perch bracket under his feet: he never floats
     const bar = h('div', 'perch-bar'); bar.style.left = `${Math.round(wkx - 6)}px`; bar.style.top = `${Math.round(wky + wkh * 0.93)}px`; bar.style.width = `${Math.round(wkh * 0.8 + 12)}px`; el.appendChild(bar);
@@ -161,9 +161,9 @@ export function mount(ctx, args = {}) {
     // figures and Wick
     const ah = short ? 104 : land ? 290 : phone ? 112 : 230;
     const apose = done.length === puzzles.length ? (returned ? 'glad' : 'pointing') : done.length ? 'thinking' : 'looking';
-    if (short) figure(el, 'audrey', { pose: apose, height: ah, crop: true, x: 118, y: vp.h - 84, z: 4 });
-    else figure(el, 'audrey', { pose: apose, height: ah, crop: phone, x: land ? 8 : phone ? -20 : 6, bottom: safeB + 4, z: 4 });
-    if (short) { if (ctx.save.together) figure(el, 'mia', { pose: 'idle', height: ah * 0.95, crop: true, x: 240, y: vp.h - 80, z: 4 }); } else if (ctx.save.together) figure(el, 'mia', { pose: 'idle', height: ah * 0.95, crop: phone, x: land ? vp.w - ah * 0.6 : phone ? vp.w - ah * 0.8 : vp.w - ah * 0.65, bottom: safeB + 4, z: 4 });
+    if (short) figure(el, 'audrey', { look: 1, pose: apose, height: ah, crop: true, x: 118, y: vp.h - 84, z: 4 });
+    else figure(el, 'audrey', { look: 1, pose: apose, height: ah, crop: phone, x: land ? 8 : phone ? -20 : 6, bottom: safeB + 4, z: 4 });
+    if (short) { if (ctx.save.together) figure(el, 'mia', { look: -1, pose: 'idle', height: ah * 0.95, crop: true, x: 240, y: vp.h - 80, z: 4 }); } else if (ctx.save.together) figure(el, 'mia', { look: -1, pose: 'idle', height: ah * 0.95, crop: phone, x: land ? vp.w - ah * 0.6 : phone ? vp.w - ah * 0.8 : vp.w - ah * 0.65, bottom: safeB + 4, z: 4 });
     const wh = phone ? 70 : short ? 56 : 100;
     figure(el, 'wick', { pose: ctx.sitting.paused && complete ? 'asleep' : complete ? 'glad' : waiting ? 'pointing' : 'idle', height: wh, x: land ? I.x + I.w - wh * 0.8 - 4 : vp.w - wh - 12, y: short ? I.y + 4 : I.y - wh + 14, z: 7 });
     if (complete) interior.classList.add('glow');

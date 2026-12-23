@@ -80,19 +80,19 @@ export function mount(ctx, args = {}) {
     const frameL = R.x - R.pad - RIM; const frameR = R.x + R.bw + R.pad + RIM;
     const capTop = vp.h - C.bottom + C.safeB;
     const ah = Math.max(96, Math.min(170, Math.round((frameL - 92) / 0.988)));
-    audrey = figure(el, 'audrey', { pose: 'idle', height: ah, crop: true, x: Math.round(frameL - ah * 0.988 + 6), y: capTop - ah * 0.92, z: 4 });
+    audrey = figure(el, 'audrey', { look: 1, pose: 'idle', height: ah, crop: true, x: Math.round(frameL - ah * 0.988 + 6), y: capTop - ah * 0.92, z: 4 });
     const wh = Math.min(96, Math.round(vp.w - frameR - 4));
     if (together0) {
-      mia = figure(el, 'mia', { pose: 'idle', height: Math.max(96, Math.min(150, Math.round(vp.w - frameR - 4))), crop: true, x: frameR - 6, y: capTop - Math.max(96, Math.min(150, Math.round(vp.w - frameR - 4))) * 0.92, z: 4 });
+      mia = figure(el, 'mia', { look: -1, pose: 'idle', height: Math.max(96, Math.min(150, Math.round(vp.w - frameR - 4))), crop: true, x: frameR - 6, y: capTop - Math.max(96, Math.min(150, Math.round(vp.w - frameR - 4))) * 0.92, z: 4 });
       wick = figure(el, 'wick', { pose: 'watching', height: 70, x: vp.w - 8 - 62, y: capTop - 74, z: 5 });
     } else wick = figure(el, 'wick', { pose: 'idle', height: wh, x: Math.round(frameR + 4), y: capTop - wh - 2, z: 4 });
   } else if (land) {
     const ah = Math.min(330, Math.round(vp.h * 0.4));
-    audrey = figure(el, 'audrey', { pose: 'idle', height: ah, x: Math.max(0, (C.side + C.left - ah * 0.99) / 2), bottom: figBottom, z: 4 });
+    audrey = figure(el, 'audrey', { look: 1, pose: 'idle', height: ah, x: Math.max(0, (C.side + C.left - ah * 0.99) / 2), bottom: figBottom, z: 4 });
     const wh = 130;
     if (together0) {
       const mh = Math.min(300, ah - 20); const mx = vp.w - C.right + (C.right - 190) / 2;
-      mia = figure(el, 'mia', { pose: 'idle', height: mh, x: mx, bottom: figBottom, z: 4 });
+      mia = figure(el, 'mia', { look: -1, pose: 'idle', height: mh, x: mx, bottom: figBottom, z: 4 });
       wick = figure(el, 'wick', { pose: 'watching', height: 86, x: mx + mh * 0.34, y: vp.h - figBottom - mh + mh * 0.27, z: 5 });
     } else {
       const perch = h('div', 'perch'); perch.style.left = `${vp.w - C.right + (C.right - 90) / 2}px`; perch.style.top = `${vp.h - C.safeB - wh - 90}px`; perch.style.height = `${wh + 90}px`; el.appendChild(perch);
@@ -100,15 +100,15 @@ export function mount(ctx, args = {}) {
     }
   } else if (!phone) {
     // portrait: Audrey stands full length on the floor beside the caption, the same size in every scene
-    audrey = figure(el, 'audrey', { pose: 'idle', height: 250, x: 8, bottom: figBottom, z: 4 });
+    audrey = figure(el, 'audrey', { look: 1, pose: 'idle', height: 250, x: 8, bottom: figBottom, z: 4 });
     if (together0) {
-      mia = figure(el, 'mia', { pose: 'idle', height: 236, x: vp.w - 150, bottom: figBottom, z: 4 });
+      mia = figure(el, 'mia', { look: -1, pose: 'idle', height: 236, x: vp.w - 150, bottom: figBottom, z: 4 });
       wick = figure(el, 'wick', { pose: 'watching', height: 80, x: vp.w - 150 + 78, y: vp.h - figBottom - 236 + 60, z: 5 });
     } else wick = figure(el, 'wick', { pose: 'idle', height: 120, x: vp.w - 130, bottom: figBottom + 40, z: 4 });
   } else {
     // phone: her head and shoulders peek over the top-left corner of the full-width caption plate
-    audrey = figure(el, 'audrey', { pose: 'idle', height: 104, crop: true, x: -8, bottom: figBottom + 106 - 26, z: 4 });
-    if (together0) mia = figure(el, 'mia', { pose: 'idle', height: 96, crop: true, x: vp.w - 110, bottom: figBottom + 106 - 26, z: 4 });
+    audrey = figure(el, 'audrey', { look: 1, pose: 'idle', height: 104, crop: true, x: -8, bottom: figBottom + 106 - 26, z: 4 });
+    if (together0) mia = figure(el, 'mia', { look: -1, pose: 'idle', height: 96, crop: true, x: vp.w - 110, bottom: figBottom + 106 - 26, z: 4 });
     wick = figure(el, 'wick', { pose: 'idle', height: 84, x: together0 ? vp.w / 2 - 34 : vp.w - 86, bottom: figBottom + 106 - 8, z: 4 });
   }
 
@@ -401,11 +401,11 @@ export function mount(ctx, args = {}) {
         caption.say({ who: 'narrator', text: ev.say || set.say });
         wick.setPose('glad'); later(() => wick.setPose('idle'), 1400);
         for (const id of ev.cards) { const e = els.get(id); e.d.classList.remove('shine'); void e.d.offsetWidth; e.d.classList.add('shine'); }
-        audrey.setPose('glad'); later(() => audrey.setPose('idle'), 1500);
+        audrey.setPose('glad'); mia?.setPose('delighted'); later(() => { audrey.setPose('idle'); mia?.setPose('idle'); }, 1500);
       } else if (ev.type === 'miss') {
         ctx.sound.play('slack');
         caption.say(puzzle.ring ? { who: 'narrator', text: text('notLink') } : missLines());
-        wick.setPose('thinking'); audrey.setPose('thinking'); later(() => { wick.setPose('idle'); audrey.setPose('idle'); }, 1800);
+        wick.setPose('thinking'); audrey.setPose('thinking'); mia?.setPose('curious'); later(() => { wick.setPose('idle'); audrey.setPose('idle'); mia?.setPose('idle'); }, 1800);
       } else if (ev.type === 'stuck') {
         // a pair that is not a link keeps its own line; the 'left alone' line belongs to the pair that has just been mounted
         if (!missed) {

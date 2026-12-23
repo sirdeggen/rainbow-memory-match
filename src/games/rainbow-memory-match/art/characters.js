@@ -25,41 +25,77 @@ function arm(sx, sy, side, a1, a2, sleeve, cuff, { l1 = 30, l2 = 27 } = {}) {
 }
 
 const POSES = {
-  idle: { l: [9, 6], r: [9, 6], tilt: 0, eyes: 'open', mouth: 'smile' },
-  glad: { l: [135, 20], r: [148, 15], tilt: -4, eyes: 'arcs', mouth: 'open' },
-  thinking: { l: [24, -60], r: [14, 8], tilt: 8, eyes: 'up', mouth: 'o' },
-  carrying: { l: [24, -62], r: [24, -62], tilt: 0, eyes: 'down', mouth: 'smile' },
-  looking: { l: [9, 6], r: [50, 148], tilt: 0, eyes: 'open', mouth: 'o', glass: true },
-  showing: { l: [9, 6], r: [40, 85], tilt: -2, eyes: 'open', mouth: 'smile', lens: true },
-  pointing: { l: [9, 6], r: [82, -4], tilt: 5, eyes: 'open', mouth: 'open' },
-  kneeling: { l: [24, -62], r: [24, -62], tilt: 0, eyes: 'down', mouth: 'smile', kneel: true },
-  seated: { l: [9, 6], r: [9, 6], tilt: 0, eyes: 'open', mouth: 'smile', kneel: true },
+  // gaze: where the eyes rest ([x, y], pupil steps); brows: [lift, tilt, arch] for the left then the right brow
+  idle: { l: [9, 6], r: [9, 6], tilt: 0, eyes: 'open', mouth: 'smile', brows: [[0.5, 0, 2.6], [0.5, 0, 2.6]], gaze: [0, 0.2] },
+  glad: { l: [135, 20], r: [148, 15], tilt: -4, eyes: 'arcs', mouth: 'grin', brows: [[3.4, 0, 3.6], [3.4, 0, 3.6]], cheek: 0.55 },
+  thinking: { l: [24, -60], r: [14, 8], tilt: 8, eyes: 'open', mouth: 'smirk', brows: [[4.2, 1.6, 3.4], [0.6, -1.4, 2.2]], gaze: [-1, -1.3] },
+  carrying: { l: [24, -62], r: [24, -62], tilt: 0, eyes: 'open', open: 0.72, mouth: 'smile', brows: [[0, -0.4, 2.2], [0, -0.4, 2.2]], gaze: [0, 1.4] },
+  looking: { l: [9, 6], r: [50, 148], tilt: 0, eyes: 'open', wide: 1.1, mouth: 'smallo', brows: [[2.4, 0.6, 3.2], [2.4, 0.6, 3.2]], glass: true },
+  showing: { l: [9, 6], r: [40, 85], tilt: -2, eyes: 'open', mouth: 'smile', brows: [[1.6, 0, 3], [1.6, 0, 3]], lens: true },
+  pointing: { l: [9, 6], r: [82, -4], tilt: 5, eyes: 'open', wide: 1.08, mouth: 'open', brows: [[2.8, 0.4, 3.4], [2.8, 0.4, 3.4]], gaze: [1, 0] },
+  kneeling: { l: [24, -62], r: [24, -62], tilt: 0, eyes: 'open', open: 0.72, mouth: 'smile', brows: [[0, -0.4, 2.2], [0, -0.4, 2.2]], gaze: [0, 1.4] },
+  seated: { l: [9, 6], r: [9, 6], tilt: 0, eyes: 'open', mouth: 'smile', brows: [[0.5, 0, 2.6], [0.5, 0, 2.6]], gaze: [0, 0.2], kneel: true },
+  curious: { l: [9, 6], r: [9, 6], tilt: 6, eyes: 'open', wide: 1.05, mouth: 'smile', brows: [[3.4, 1, 3.2], [0.4, -0.6, 2.4]], gaze: [0, -0.3] },
+  delighted: { l: [100, 20], r: [100, 20], tilt: -3, eyes: 'open', wide: 1.12, mouth: 'grin', brows: [[3.8, 0.4, 3.8], [3.8, 0.4, 3.8]], cheek: 0.5 },
 };
 
-function face(cx, cy, pose) {
+const clampN = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+/**
+ * The face: round eyes with a coloured iris, a pupil, a lid line and a catch-light, brows that say what she thinks,
+ * and a mouth with a shape for each feeling. No lash wings, no lipstick (docs/BIBLE.md). `look` is -1, 0 or 1:
+ * which way she turns her eyes (towards the work).
+ */
+function face(cx, cy, pose, spec, look) {
   const D = 62;
   const ex = 0.19 * D; const ey = cy + 0.04 * D;
+  const wide = pose.wide || 1; const open = pose.open ?? 1;
+  const g = pose.gaze || [0, 0];
+  const gx = clampN(g[0] + look * 1.3, -1.4, 1.4); const gy = clampN(g[1], -1.5, 1.6);
+  const iris = spec.iris || '#5C8FC2'; const brow = spec.browC || '#7a5a26';
   let eyes = '';
-  if (pose.eyes === 'arcs') {
-    eyes = [-1, 1].map((s) => `<path d="M${r2(cx + s * ex - 4.2)} ${r2(ey + 1)}q4.200 -6 8.400 0" fill="none" stroke="${INK}" stroke-width="1.8" stroke-linecap="round"/>`).join('');
-  } else {
-    const dx = pose.eyes === 'up' ? -1.6 : 0; const dy = pose.eyes === 'up' ? -2 : pose.eyes === 'down' ? 1.8 : 0;
-    eyes = [-1, 1].map((s) => `<g class="eye"><ellipse cx="${r2(cx + s * ex)}" cy="${r2(ey)}" rx="4.6" ry="4.8" fill="#fff" stroke="${INK}" stroke-width=".7"/>${dot(cx + s * ex + dx, ey + dy, 3.2)}${dot(cx + s * ex + dx + 1.1, ey + dy - 1.2, 1)}<path class="lid" d="M${r2(cx + s * ex - 5)} ${r2(ey - 5.2)}h10v10.400h-10z" fill="${SKIN}" opacity="0"/></g>`).join('');
+  for (const s of [-1, 1]) {
+    const x = cx + s * ex;
+    if (pose.eyes === 'arcs') {
+      // a happy eye: a closed upturned arc with a soft cheek line under it
+      eyes += `<path d="M${r2(x - 4.8)} ${r2(ey + 1.4)}q4.800 -7.200 9.600 0" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round"/><path d="M${r2(x - 3.6)} ${r2(ey + 4.4)}q3.600 1.800 7.200 0" fill="none" stroke="#c98a6a" stroke-width=".8" stroke-linecap="round" opacity=".6"/>`;
+      continue;
+    }
+    const rx = 5.1 * wide; const ry = 5.5 * wide;
+    const px = x + gx; const py = ey + gy;
+    const lid = (1 - open) * 2 * ry; // how far the upper lid is drawn down
+    eyes += `<g class="eye"><ellipse cx="${r2(x)}" cy="${r2(ey)}" rx="${r2(rx)}" ry="${r2(ry)}" fill="#fffdf6" stroke="${INK}" stroke-width=".8"/>`
+      + `<circle cx="${r2(px)}" cy="${r2(py)}" r="3.800" fill="${iris}" stroke="#1f2a3a" stroke-width=".5"/><circle cx="${r2(px)}" cy="${r2(py)}" r="1.900" fill="#14101a"/>`
+      + `<circle cx="${r2(px + 1.3)}" cy="${r2(py - 1.4)}" r="1.050" fill="#fff"/><circle cx="${r2(px - 1.1)}" cy="${r2(py + 1.2)}" r=".5" fill="#fff" opacity=".8"/>`
+      + (lid > 0.2 ? `<path d="M${r2(x - rx - 0.4)} ${r2(ey - ry - 0.4)}h${r2(2 * rx + 0.8)}v${r2(lid + 0.4)}q${r2(-rx)} ${r2(-1.6)} ${r2(-2 * rx - 0.8)} 0z" fill="${SKIN}"/>` : '')
+      + `<path d="M${r2(x - rx - 0.3)} ${r2(ey - ry + lid + 1.4)}Q${r2(x)} ${r2(ey - ry - 1.6 + lid)} ${r2(x + rx + 0.3)} ${r2(ey - ry + lid + 1.4)}" fill="none" stroke="${INK}" stroke-width="1.500" stroke-linecap="round"/>`
+      + `<path class="lid" d="M${r2(x - 5.6)} ${r2(ey - 6.2)}h11.200v12.400h-11.200z" fill="${SKIN}" opacity="0"/></g>`;
   }
-  const brow = [-1, 1].map((s) => `<path d="M${r2(cx + s * ex - 5.5)} ${r2(ey - 9 + (pose.eyes === 'up' ? -1.5 : 0))}q5.500 -3.200 11 0" fill="none" stroke="#7a5a26" stroke-width="1.3" stroke-linecap="round" opacity=".8"/>`).join('');
-  const my = cy + 0.04 * D + 0.1 * D + 0.06 * D + 7;
-  const mouth = pose.mouth === 'open'
-    ? `<path d="M${cx - 6.500} ${my - 1}q6.500 9 13 0z" fill="#8a2a2a" stroke="${INK}" stroke-width="1.1" stroke-linejoin="round"/><path d="M${cx - 4} ${my}h8" stroke="#fff" stroke-width="1.600"/>`
-    : pose.mouth === 'o'
-      ? `<ellipse cx="${cx}" cy="${my + 1.500}" rx="2.800" ry="3.300" fill="#8a2a2a" stroke="${INK}" stroke-width="1.1"/>`
-      : `<path d="M${cx - 5.500} ${my - 0.5}q5.500 6 11 0" fill="none" stroke="${INK}" stroke-width="1.4" stroke-linecap="round"/>`;
+  const bs = pose.brows || [[0.5, 0, 2.6], [0.5, 0, 2.6]];
+  const brows = [-1, 1].map((s, k) => {
+    const [lift, tilt, arch] = bs[k];
+    const by = ey - 10.2 - lift;
+    const inX = cx + s * 3.6; const outX = cx + s * (ex + 6);
+    const inY = by - tilt; const outY = by + tilt * 0.5 + 1.2;
+    return `<path d="M${r2(outX)} ${r2(outY)}Q${r2((inX + outX) / 2)} ${r2((inY + outY) / 2 - arch)} ${r2(inX)} ${r2(inY)}" fill="none" stroke="${brow}" stroke-width="1.700" stroke-linecap="round" opacity=".92"/>`;
+  }).join('');
+  const my = cy + 19.4;
+  const dark = '#8a2a2a';
+  const mouths = {
+    smile: `<path d="M${cx - 5.5} ${my - 0.5}q5.500 6.200 11 0" fill="none" stroke="${INK}" stroke-width="1.500" stroke-linecap="round"/><path d="M${cx - 6.3} ${my - 1.4}q-.8 1.300 .3 2.200M${cx + 6.3} ${my - 1.4}q.8 1.300 -.3 2.200" fill="none" stroke="${INK}" stroke-width=".8" stroke-linecap="round" opacity=".7"/>`,
+    grin: `<path d="M${cx - 7.500} ${my - 1.500}Q${cx} ${my + 11} ${cx + 7.500} ${my - 1.500}Q${cx} ${my + 0.500} ${cx - 7.500} ${my - 1.500}z" fill="${dark}" stroke="${INK}" stroke-width="1.200" stroke-linejoin="round"/><path d="M${cx - 6} ${my - 0.600}Q${cx} ${my + 1.600} ${cx + 6} ${my - 0.600}v1.800Q${cx} ${my + 3.200} ${cx - 6} ${my + 1.200}z" fill="#fffdf6"/><ellipse cx="${cx}" cy="${my + 5.500}" rx="3.300" ry="1.900" fill="#d8707a"/>`,
+    open: `<path d="M${cx - 6} ${my - 1}q6 8.500 12 0z" fill="${dark}" stroke="${INK}" stroke-width="1.100" stroke-linejoin="round"/><path d="M${cx - 4} ${my - 0.200}h8" stroke="#fffdf6" stroke-width="1.600"/><ellipse cx="${cx}" cy="${my + 4}" rx="2.400" ry="1.200" fill="#d8707a"/>`,
+    smallo: `<ellipse cx="${cx}" cy="${my + 1.500}" rx="2.600" ry="3" fill="${dark}" stroke="${INK}" stroke-width="1.100"/>`,
+    smirk: `<path d="M${cx - 4.800} ${my + 1}q4.800 2.800 9.800 -2.200" fill="none" stroke="${INK}" stroke-width="1.500" stroke-linecap="round"/><path d="M${cx + 5.600} ${my - 1.400}q.9 1.200 -.2 2.200" fill="none" stroke="${INK}" stroke-width=".8" stroke-linecap="round" opacity=".7"/>`,
+  };
   const nose = `<path d="M${cx - 1.800} ${r2(cy + 0.04 * D + 9.500)}q1.800 2 3.600 0" fill="none" stroke="#a5703f" stroke-width="1.100" stroke-linecap="round"/>`;
-  const cheeks = [-1, 1].map((s) => `<circle cx="${r2(cx + s * 0.28 * D)}" cy="${r2(cy + 0.17 * D + 4)}" r="4.600" fill="#D87A8C" opacity=".35"/>`).join('');
-  return cheeks + eyes + brow + nose + mouth;
+  const ch = pose.cheek ?? 0.38;
+  const cheeks = [-1, 1].map((s) => `<circle cx="${r2(cx + s * 0.28 * D)}" cy="${r2(cy + 0.17 * D + 4)}" r="${r2(4.4 + ch * 2)}" fill="#D87A8C" opacity="${r2(ch)}"/>`).join('');
+  return cheeks + eyes + brows + nose + (mouths[pose.mouth] || mouths.smile);
 }
 
 /** A girl. spec: { hair, hairStyle: 'pony'|'long', top, topCuff, bottoms, boots, accent } */
-function girl(spec, poseName) {
+function girl(spec, poseName, look = 0) {
   const pose = POSES[poseName] || POSES.idle;
   const { hair, top, cuff, bottoms, boots } = spec;
   const hairDark = mix(hair, '#3a2a10', 0.45);
@@ -114,7 +150,7 @@ function girl(spec, poseName) {
   const head = [];
   head.push(sh(spline([[cx - 31, cy + 2], [cx - 28, cy - 22], [cx, cy - 31], [cx + 28, cy - 22], [cx + 31, cy + 2], [cx + 25, cy + 24], [cx, cy + 32], [cx - 25, cy + 24]], true, 0.5), SKIN, { w: 1.400, hatch: false }));
   head.push(`<ellipse cx="${cx - 31}" cy="${cy + 6}" rx="4" ry="6" fill="${SKIN}" stroke="${INK}" stroke-width="1"/><ellipse cx="${cx + 31}" cy="${cy + 6}" rx="4" ry="6" fill="${SKIN}" stroke="${INK}" stroke-width="1"/>`);
-  head.push(face(cx, cy, pose));
+  head.push(face(cx, cy, pose, spec, look));
   // fringe and cap of hair
   head.push(sh(spline([[cx - 33, cy + 4], [cx - 32, cy - 22], [cx - 12, cy - 38], [cx + 14, cy - 38], [cx + 33, cy - 20], [cx + 33, cy + 2], [cx + 28, cy - 12], [cx + 12, cy - 20], [cx - 4, cy - 24], [cx - 16, cy - 16], [cx - 28, cy - 4]], true, 0.5), hair, { w: 1.300 }));
   head.push(`<path d="M${cx - 24} ${cy - 24}q12 -10 30 -8M${cx - 14} ${cy - 30}q14 -6 28 0M${cx + 4} ${cy - 22}q10 -2 18 8" stroke="${hairDark}" stroke-width="1" fill="none" stroke-linecap="round" opacity=".8"/>`);
@@ -136,19 +172,19 @@ function girl(spec, poseName) {
 }
 
 const PEOPLE = {
-  audrey: { hair: CAST.audrey.hair, hairStyle: 'pony', top: '#EFE3C8', cuff: '#D9C9A0', bottoms: '#2F5D50', boots: '#4A2A1A', dungarees: true, key: true },
-  mia: { hair: CAST.mia.hair, hairStyle: 'long', top: '#C58A2B', cuff: '#EFE3C8', bottoms: '#2B3552', boots: '#2a2226', band: '#C58A2B', dungarees: false },
+  audrey: { hair: CAST.audrey.hair, iris: '#5C8FC2', browC: '#8a6a2e', hairStyle: 'pony', top: '#EFE3C8', cuff: '#D9C9A0', bottoms: '#2F5D50', boots: '#4A2A1A', dungarees: true, key: true },
+  mia: { hair: CAST.mia.hair, iris: '#6B4A2C', browC: '#2a1d16', hairStyle: 'long', top: '#C58A2B', cuff: '#EFE3C8', bottoms: '#2B3552', boots: '#2a2226', band: '#C58A2B', dungarees: false },
 };
 
 /**
  * A person as an svg string. `crop` shows only the waist up (the drawer hides the rest). The viewBox is
  * 120 by 280 (full) or 120 by 170 (waist up). `scale` is a css height in px.
  */
-export function personSvg(who, { pose = 'idle', crop = false, height = 280 } = {}) {
+export function personSvg(who, { pose = 'idle', crop = false, height = 280, look = 0 } = {}) {
   const spec = PEOPLE[who];
   const vb = crop ? '-24 0 168 170' : '-24 0 168 280';
   const w = Math.round((height * 168) / (crop ? 170 : 280));
-  return `<svg class="person ${who} pose-${pose}" xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="${w}" height="${height}" aria-hidden="true"><defs>${HATCH}</defs><g class="breathe">${girl(spec, pose)}</g></svg>`;
+  return `<svg class="person ${who} pose-${pose}" xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="${w}" height="${height}" aria-hidden="true"><defs>${HATCH}</defs><g class="breathe">${girl(spec, pose, look)}</g></svg>`;
 }
 
 export const POSE_NAMES = Object.keys(POSES);
