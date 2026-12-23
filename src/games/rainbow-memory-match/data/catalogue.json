@@ -1,0 +1,570 @@
+{
+ "species": {
+  "hen": {
+   "name": "Hen",
+   "latin": "Gallus gallus domesticus"
+  },
+  "duck": {
+   "name": "Mallard duck",
+   "latin": "Anas platyrhynchos"
+  },
+  "cow": {
+   "name": "Cow",
+   "latin": "Bos taurus"
+  },
+  "sheep": {
+   "name": "Sheep",
+   "latin": "Ovis aries"
+  },
+  "cat": {
+   "name": "Cat",
+   "latin": "Felis catus"
+  },
+  "swan": {
+   "name": "Mute swan",
+   "latin": "Cygnus olor"
+  },
+  "hare": {
+   "name": "Brown hare",
+   "latin": "Lepus europaeus"
+  },
+  "kangaroo": {
+   "name": "Red kangaroo",
+   "latin": "Osphranter rufus"
+  },
+  "horse": {
+   "name": "Horse",
+   "latin": "Equus ferus caballus"
+  },
+  "deer": {
+   "name": "Roe deer",
+   "latin": "Capreolus capreolus"
+  },
+  "dog": {
+   "name": "Dog",
+   "latin": "Canis lupus familiaris"
+  },
+  "fox": {
+   "name": "Red fox",
+   "latin": "Vulpes vulpes"
+  },
+  "badger": {
+   "name": "Badger",
+   "latin": "Meles meles"
+  },
+  "rabbit": {
+   "name": "Rabbit",
+   "latin": "Oryctolagus cuniculus"
+  },
+  "heron": {
+   "name": "Grey heron",
+   "latin": "Ardea cinerea"
+  },
+  "otter": {
+   "name": "Otter",
+   "latin": "Lutra lutra"
+  },
+  "zebra": {
+   "name": "Plains zebra",
+   "latin": "Equus quagga"
+  },
+  "tiger": {
+   "name": "Tiger",
+   "latin": "Panthera tigris"
+  },
+  "giraffe": {
+   "name": "Giraffe",
+   "latin": "Giraffa camelopardalis"
+  },
+  "peacock": {
+   "name": "Peacock",
+   "latin": "Pavo cristatus"
+  },
+  "cheetah": {
+   "name": "Cheetah",
+   "latin": "Acinonyx jubatus"
+  },
+  "leopard": {
+   "name": "Leopard",
+   "latin": "Panthera pardus"
+  },
+  "oak": {
+   "name": "English oak",
+   "latin": "Quercus robur"
+  },
+  "pine": {
+   "name": "Scots pine",
+   "latin": "Pinus sylvestris"
+  },
+  "ginkgo": {
+   "name": "Ginkgo",
+   "latin": "Ginkgo biloba"
+  },
+  "holly": {
+   "name": "Holly",
+   "latin": "Ilex aquifolium"
+  },
+  "yew": {
+   "name": "Yew",
+   "latin": "Taxus baccata"
+  },
+  "spruce": {
+   "name": "Norway spruce",
+   "latin": "Picea abies"
+  },
+  "larch": {
+   "name": "European larch",
+   "latin": "Larix decidua"
+  },
+  "birch": {
+   "name": "Silver birch",
+   "latin": "Betula pendula"
+  },
+  "sycamore": {
+   "name": "Sycamore",
+   "latin": "Acer pseudoplatanus"
+  },
+  "thrush": {
+   "name": "Song thrush",
+   "latin": "Turdus philomelos"
+  },
+  "blackbird": {
+   "name": "Blackbird",
+   "latin": "Turdus merula"
+  },
+  "robin": {
+   "name": "European robin",
+   "latin": "Erithacus rubecula"
+  },
+  "owl": {
+   "name": "Barn owl",
+   "latin": "Tyto alba"
+  },
+  "monarch": {
+   "name": "Monarch butterfly",
+   "latin": "Danaus plexippus"
+  },
+  "silkmoth": {
+   "name": "Silk moth",
+   "latin": "Bombyx mori"
+  },
+  "frog": {
+   "name": "Common frog",
+   "latin": "Rana temporaria"
+  },
+  "hawthorn": {
+   "name": "Hawthorn",
+   "latin": "Crataegus monogyna"
+  },
+  "worm": {
+   "name": "Earthworm",
+   "latin": "Lumbricus terrestris"
+  },
+  "bee": {
+   "name": "Honey bee",
+   "latin": "Apis mellifera"
+  },
+  "spider": {
+   "name": "Garden spider",
+   "latin": "Araneus diadematus"
+  },
+  "crab": {
+   "name": "Brown crab",
+   "latin": "Cancer pagurus"
+  },
+  "pondweed": {
+   "name": "Floating pondweed",
+   "latin": "Potamogeton natans"
+  },
+  "stickleback": {
+   "name": "Three-spined stickleback",
+   "latin": "Gasterosteus aculeatus"
+  },
+  "dragonfly": {
+   "name": "Emperor dragonfly",
+   "latin": "Anax imperator"
+  },
+  "ladybird": {
+   "name": "Seven-spot ladybird",
+   "latin": "Coccinella septempunctata"
+  },
+  "hedgehog": {
+   "name": "Hedgehog",
+   "latin": "Erinaceus europaeus"
+  },
+  "stag": {
+   "name": "Stag beetle",
+   "latin": "Lucanus cervus"
+  },
+  "moth": {
+   "name": "Large yellow underwing",
+   "latin": "Noctua pronuba"
+  }
+ },
+ "views": {
+  "hen": {
+   "sp": "hen",
+   "kind": "animal"
+  },
+  "chick": {
+   "sp": "hen",
+   "kind": "animal"
+  },
+  "duck": {
+   "sp": "duck",
+   "kind": "animal"
+  },
+  "duckling": {
+   "sp": "duck",
+   "kind": "animal"
+  },
+  "cow": {
+   "sp": "cow",
+   "kind": "animal"
+  },
+  "calf": {
+   "sp": "cow",
+   "kind": "animal"
+  },
+  "sheep": {
+   "sp": "sheep",
+   "kind": "animal"
+  },
+  "lamb": {
+   "sp": "sheep",
+   "kind": "animal"
+  },
+  "cat": {
+   "sp": "cat",
+   "kind": "animal"
+  },
+  "kitten": {
+   "sp": "cat",
+   "kind": "animal"
+  },
+  "cygnet": {
+   "sp": "swan",
+   "kind": "animal"
+  },
+  "leveret": {
+   "sp": "hare",
+   "kind": "animal"
+  },
+  "joey": {
+   "sp": "kangaroo",
+   "kind": "animal"
+  },
+  "foal": {
+   "sp": "horse",
+   "kind": "animal"
+  },
+  "track-duck": {
+   "sp": "duck",
+   "kind": "track"
+  },
+  "deer": {
+   "sp": "deer",
+   "kind": "animal"
+  },
+  "track-deer": {
+   "sp": "deer",
+   "kind": "track"
+  },
+  "track-cat": {
+   "sp": "cat",
+   "kind": "track"
+  },
+  "dog": {
+   "sp": "dog",
+   "kind": "animal"
+  },
+  "track-dog": {
+   "sp": "dog",
+   "kind": "track"
+  },
+  "fox": {
+   "sp": "fox",
+   "kind": "animal"
+  },
+  "track-fox": {
+   "sp": "fox",
+   "kind": "track"
+  },
+  "badger": {
+   "sp": "badger",
+   "kind": "animal"
+  },
+  "track-badger": {
+   "sp": "badger",
+   "kind": "track"
+  },
+  "rabbit": {
+   "sp": "rabbit",
+   "kind": "animal"
+  },
+  "track-rabbit": {
+   "sp": "rabbit",
+   "kind": "track"
+  },
+  "heron": {
+   "sp": "heron",
+   "kind": "animal"
+  },
+  "track-heron": {
+   "sp": "heron",
+   "kind": "track"
+  },
+  "otter": {
+   "sp": "otter",
+   "kind": "animal"
+  },
+  "track-otter": {
+   "sp": "otter",
+   "kind": "track"
+  },
+  "part-zebra": {
+   "sp": "zebra",
+   "kind": "part"
+  },
+  "zebra": {
+   "sp": "zebra",
+   "kind": "animal"
+  },
+  "part-tiger": {
+   "sp": "tiger",
+   "kind": "part"
+  },
+  "tiger": {
+   "sp": "tiger",
+   "kind": "animal"
+  },
+  "part-giraffe": {
+   "sp": "giraffe",
+   "kind": "part"
+  },
+  "giraffe": {
+   "sp": "giraffe",
+   "kind": "animal"
+  },
+  "part-peacock": {
+   "sp": "peacock",
+   "kind": "part"
+  },
+  "peacock": {
+   "sp": "peacock",
+   "kind": "animal"
+  },
+  "part-cheetah": {
+   "sp": "cheetah",
+   "kind": "part"
+  },
+  "cheetah": {
+   "sp": "cheetah",
+   "kind": "animal"
+  },
+  "part-leopard": {
+   "sp": "leopard",
+   "kind": "part"
+  },
+  "leopard": {
+   "sp": "leopard",
+   "kind": "animal"
+  },
+  "leaf-oak": {
+   "sp": "oak",
+   "kind": "leaf"
+  },
+  "tree-oak": {
+   "sp": "oak",
+   "kind": "tree"
+  },
+  "leaf-pine": {
+   "sp": "pine",
+   "kind": "leaf"
+  },
+  "tree-pine": {
+   "sp": "pine",
+   "kind": "tree"
+  },
+  "leaf-ginkgo": {
+   "sp": "ginkgo",
+   "kind": "leaf"
+  },
+  "tree-ginkgo": {
+   "sp": "ginkgo",
+   "kind": "tree"
+  },
+  "leaf-holly": {
+   "sp": "holly",
+   "kind": "leaf"
+  },
+  "tree-holly": {
+   "sp": "holly",
+   "kind": "tree"
+  },
+  "winter-pine": {
+   "sp": "pine",
+   "kind": "winter"
+  },
+  "winter-holly": {
+   "sp": "holly",
+   "kind": "winter"
+  },
+  "winter-yew": {
+   "sp": "yew",
+   "kind": "winter"
+  },
+  "winter-spruce": {
+   "sp": "spruce",
+   "kind": "winter"
+  },
+  "winter-ginkgo": {
+   "sp": "ginkgo",
+   "kind": "winter"
+  },
+  "winter-larch": {
+   "sp": "larch",
+   "kind": "winter"
+  },
+  "winter-birch": {
+   "sp": "birch",
+   "kind": "winter"
+  },
+  "winter-sycamore": {
+   "sp": "sycamore",
+   "kind": "winter"
+  },
+  "acorn": {
+   "sp": "oak",
+   "kind": "seed"
+  },
+  "leaf-sycamore": {
+   "sp": "sycamore",
+   "kind": "leaf"
+  },
+  "key-sycamore": {
+   "sp": "sycamore",
+   "kind": "seed"
+  },
+  "tree-sycamore": {
+   "sp": "sycamore",
+   "kind": "tree"
+  },
+  "cone-pine": {
+   "sp": "pine",
+   "kind": "seed"
+  },
+  "egg-thrush": {
+   "sp": "thrush",
+   "kind": "egg"
+  },
+  "thrush": {
+   "sp": "thrush",
+   "kind": "animal"
+  },
+  "egg-blackbird": {
+   "sp": "blackbird",
+   "kind": "egg"
+  },
+  "blackbird": {
+   "sp": "blackbird",
+   "kind": "animal"
+  },
+  "egg-robin": {
+   "sp": "robin",
+   "kind": "egg"
+  },
+  "robin": {
+   "sp": "robin",
+   "kind": "animal"
+  },
+  "egg-owl": {
+   "sp": "owl",
+   "kind": "egg"
+  },
+  "owl": {
+   "sp": "owl",
+   "kind": "animal"
+  },
+  "monarch-cat": {
+   "sp": "monarch",
+   "kind": "stage"
+  },
+  "chrysalis": {
+   "sp": "monarch",
+   "kind": "stage"
+  },
+  "monarch": {
+   "sp": "monarch",
+   "kind": "animal"
+  },
+  "silkworm": {
+   "sp": "silkmoth",
+   "kind": "stage"
+  },
+  "cocoon": {
+   "sp": "silkmoth",
+   "kind": "stage"
+  },
+  "silkmoth": {
+   "sp": "silkmoth",
+   "kind": "animal"
+  },
+  "tadpole": {
+   "sp": "frog",
+   "kind": "stage"
+  },
+  "froglet": {
+   "sp": "frog",
+   "kind": "stage"
+  },
+  "frog": {
+   "sp": "frog",
+   "kind": "animal"
+  },
+  "hawthorn": {
+   "sp": "hawthorn",
+   "kind": "tree"
+  },
+  "haw": {
+   "sp": "hawthorn",
+   "kind": "seed"
+  },
+  "worm": {
+   "sp": "worm",
+   "kind": "animal"
+  },
+  "soil": {
+   "sp": null,
+   "kind": "object"
+  },
+  "leaf-hawthorn": {
+   "sp": "hawthorn",
+   "kind": "leaf"
+  },
+  "bee": {
+   "sp": "bee",
+   "kind": "animal"
+  },
+  "spider": {
+   "sp": "spider",
+   "kind": "animal"
+  },
+  "crab": {
+   "sp": "crab",
+   "kind": "animal"
+  },
+  "pondweed": {
+   "sp": "pondweed",
+   "kind": "plant"
+  },
+  "stickleback": {
+   "sp": "stickleback",
+   "kind": "animal"
+  },
+  "dragonfly": {
+   "sp": "dragonfly",
+   "kind": "animal"
+  }
+ }
+}
