@@ -169,7 +169,7 @@ function title(W, H, land) {
   // enamel ribbon tabs under the plate
   RIB.forEach((c, i) => { s += `<rect x="${r2(plate.x + plate.w * 0.2 + i * plate.w * 0.1)}" y="${r2(plate.y + plate.h + 2)}" width="${r2(plate.w * 0.07)}" height="9" fill="${c}" stroke="#4A3210" stroke-width="1.500"/>`; });
   // desk edge
-  const dy = land ? H * 0.8 : W < 500 ? H * 0.66 : H * 0.84;
+  const dy = land ? H * 0.8 : W < 500 ? H * 0.66 : H * 0.78;
   s += `<defs><linearGradient id="dk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2E5A40"/><stop offset="1" stop-color="#162A1E"/></linearGradient></defs>`;
   s += `<rect x="0" y="${r2(dy)}" width="${W}" height="${r2(H - dy)}" fill="url(#dk)"/><rect x="0" y="${r2(dy - 10)}" width="${W}" height="12" fill="#7B3A1F" stroke="#1d0c07" stroke-width="2"/><rect x="0" y="${r2(dy - 10)}" width="${W}" height="4" fill="#B8903A"/>`;
   // an open drawer with cards and the key on the desk
@@ -185,7 +185,8 @@ function title(W, H, land) {
 export function cabinetLayout(W, H, K) {
   const phone = K === 'phone'; const land = K === 'land';
   const top = (phone ? 47 : 24) + 100;
-  const dw = phone ? 168 : land ? 200 : 220; const dh = phone ? 100 : land ? 124 : 128; const gap = 14;
+  const sc = phone ? 1 : land ? Math.max(1, Math.min(W / 1024, H / 768)) : Math.max(1, Math.min(W / 768, H / 1024));
+  const dw = Math.round((phone ? 168 : land ? 200 : 220) * sc); const dh = Math.round((phone ? 100 : land ? 124 : 128) * sc); const gap = 14;
   const cols = phone ? 2 : 3; const rows = phone ? 3 : 2;
   const cabW = cols * dw + (cols - 1) * gap + 28; const cabH = rows * dh + (rows - 1) * gap + 28;
   const cab = land ? { x: 34, y: top + 44, w: cabW, h: cabH } : { x: (W - cabW) / 2, y: phone ? top + 150 : top + 226, w: cabW, h: cabH };

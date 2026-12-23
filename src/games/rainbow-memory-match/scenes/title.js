@@ -26,7 +26,7 @@ export function mount(ctx) {
 
   // people and Wick
   const audH = land ? Math.round(vp.h * 0.4) : phone ? 200 : Math.round(vp.h * 0.32);
-  const dy = (vp.w > vp.h ? 0.8 : phone ? 0.66 : 0.84) * vp.h;
+  const dy = (vp.w > vp.h ? 0.8 : phone ? 0.66 : 0.78) * vp.h;
   const audX = land ? vp.w * 0.755 : vp.w * 0.5 - audH * 0.3;
   const aud = figure(el, 'audrey', { pose: 'looking', height: audH, x: audX, y: dy - audH + 22, z: 4 });
   const mia = figure(el, 'mia', { pose: 'idle', height: Math.round(audH * 0.9), x: land ? vp.w * 0.655 : vp.w * 0.5 - audH * 0.78, y: dy - audH * 0.9 + 22, z: 3 });

@@ -79,10 +79,10 @@ export function mount(ctx, args = {}) {
     interior = h('div', 'interior'); placeBox(interior, I.x, I.y, I.w, I.h); interior.style.setProperty('--ribbon', ribbon);
     interior.innerHTML = '<div class="felt"></div><div class="rim-stripe"></div>';
     el.appendChild(interior);
-    const pad = 36;
+    const pad = phone ? 30 : 26;
     // jar on the right (landscape) or below (portrait, phone)
-    const jarS = phone ? 130 : land ? 200 : 180;
-    if (!phone) { const avail = land ? I.h - 2 * pad - 20 : (I.h - 2 * pad - jarS - 30) / 2; sheetH = Math.round(Math.min(land ? 300 : 260, avail)); sheetW = Math.round(sheetH * 0.79); const nn = puzzles.length; const colsN = land ? nn : 2; const fitW = Math.floor(((land ? I.w - 2 * pad - jarS - 20 : I.w - 2 * pad) - (colsN + 1) * 12) / colsN); if (sheetW > fitW) { sheetW = fitW; sheetH = Math.round(sheetW / 0.79); } }
+    const jarS = phone ? 130 : land ? 200 : 150;
+    if (!phone) { const avail = land ? I.h - 2 * pad - 20 : (I.h - 2 * pad - jarS - 30) / 2; sheetH = Math.round(Math.min(land ? 320 : 300, avail)); sheetW = Math.round(sheetH * 0.79); const nn = puzzles.length; const colsN = land ? nn : 2; const fitW = Math.floor(((land ? I.w - 2 * pad - jarS - 20 : I.w - 2 * pad) - (colsN + 1) * 12) / colsN); if (sheetW > fitW) { sheetW = fitW; sheetH = Math.round(sheetW / 0.79); } }
     const sheetsArea = land ? { x: I.x + pad, y: I.y + pad, w: I.w - 2 * pad - jarS - 20, h: I.h - 2 * pad } : { x: I.x + pad, y: I.y + pad, w: I.w - 2 * pad, h: I.h - 2 * pad - jarS - 10 };
     const n = puzzles.length;
     const cols = land ? n : 2; const rows = Math.ceil(n / cols);
@@ -239,7 +239,7 @@ export function mount(ctx, args = {}) {
       btns.appendChild(disc({ name: 'vnext', glyph: 'next', label: 'NEXT', size: phone ? 64 : 72, onPress: () => { ctx.sound.play('page'); openViewer(null, (bi + 1) % solvedList.length); } }));
     }
     btns.appendChild(disc({ name: 'closeView', glyph: 'x', label: 'CLOSE', size: phone ? 64 : 72, onPress: () => { ctx.sound.play('tick'); closeViewer(); } }));
-    btns.style.bottom = `${safeB + 6}px`;
+    btns.style.bottom = `${safeB + 6}px`; if (phone) btns.style.gap = '6px';
     viewer.appendChild(btns);
     el.appendChild(viewer);
   }
