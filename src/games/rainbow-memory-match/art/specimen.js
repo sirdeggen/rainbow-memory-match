@@ -2,12 +2,13 @@
 import { VIEWS } from '../logic/data.js';
 import { Plate, plateSvg } from './plate.js';
 import { ANIMALS } from './specimen/animals.js';
+import { FARM } from './specimen/farm.js';
 import { BEASTS } from './specimen/beasts.js';
 import { BIRDS } from './specimen/birds.js';
 import { SMALL } from './specimen/small.js';
 import { PLANTS } from './specimen/plants.js';
 
-const DRAWERS = { ...ANIMALS, ...BEASTS, ...BIRDS, ...SMALL, ...PLANTS };
+const DRAWERS = { ...ANIMALS, ...FARM, ...BEASTS, ...BIRDS, ...SMALL, ...PLANTS };
 
 export function viewSeed(name) {
   let h = 7;

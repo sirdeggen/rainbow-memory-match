@@ -45,3 +45,18 @@ test('no ink or paint of a rendered plate reaches the card edge', async () => {
   }
   assert.deepEqual(bad, [], `subject marks beyond the card border: ${bad.join(' ')}`);
 });
+
+test('a young farm animal is drawn smaller and rounder than its parent, with its own marks', () => {
+  const width = (view) => {
+    let box = null;
+    const orig = Plate.prototype.svg;
+    Plate.prototype.svg = function svg(...a) { const f = this.fitParams(); if (f) box = f.box; return orig.apply(this, a); };
+    try { specimenSvg(view); } finally { Plate.prototype.svg = orig; }
+    return { w: box[2] - box[0], h: box[3] - box[1] };
+  };
+  const [cow, calf, sheep, lamb] = ['cow', 'calf', 'sheep', 'lamb'].map(width);
+  assert.ok(calf.w < cow.w * 0.92, `calf ${calf.w} against cow ${cow.w}`);
+  assert.ok(calf.h / calf.w > cow.h / cow.w && lamb.h / lamb.w > sheep.h / sheep.w, 'the young stand taller on longer legs');
+  for (const [a, b] of [['cow', 'calf'], ['sheep', 'lamb']]) assert.notEqual(specimenSvg(a), specimenSvg(b));
+  assert.ok(/#E8C894/i.test(specimenSvg('calf')) && /#F1E3C6/i.test(specimenSvg('lamb')), 'the calf is tan and the lamb has a pale face');
+});
