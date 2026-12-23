@@ -121,6 +121,7 @@ body.page-hidden *, body.page-hidden *::before, body.page-hidden *::after { anim
 .card.mounted .tab { display: block; left: 38%; width: 24%; top: -3.5%; height: 6.4%; background: var(--ribbon, #B8323F); border: 1.5px solid #B8903A; border-radius: 2px 2px 0 0; z-index: 2; }
 .card .seal { display: none; position: absolute; left: 50%; bottom: 2.2%; width: 18%; aspect-ratio: 1; margin-left: -9%; border-radius: 50%; z-index: 3; place-items: center; background: var(--gc, #B8323F); color: var(--gt, #fff); font: 700 var(--sf, 13px)/1 Andika, sans-serif; box-shadow: 0 0 0 1.5px #4A3210, 0 1px 3px rgba(0,0,0,.5), inset 0 1px 1px rgba(255,255,255,.45); }
 .card.mounted .seal { display: grid; }
+.cards.ringed .seal { left: auto; right: 6%; top: 5.5%; bottom: auto; margin-left: 0; }
 .card.shine .glint { display: block; inset: 0; overflow: hidden; pointer-events: none; }
 .card.shine .glint::after { content: ''; position: absolute; top: -20%; bottom: -20%; width: 30%; left: -40%; background: linear-gradient(90deg, transparent, rgba(255,250,210,.7), transparent); transform: skewX(-20deg); animation: sweep 500ms ease-out forwards; }
 @keyframes sweep { to { left: 120%; } }

@@ -121,7 +121,7 @@ export function mount(ctx, args = {}) {
   pool.dataset.room = chapter; el.appendChild(pool);
 
   // ---------------------------------------------------------------------------- cards
-  const cardsEl = h('div', 'cards'); cardsEl.style.setProperty('--ribbon', ribbon); cardsEl.style.setProperty('--sf', `${Math.max(11, Math.round(R.w * 0.105))}px`); el.appendChild(cardsEl);
+  const cardsEl = h('div', `cards${puzzle.ring ? ' ringed' : ''}`); cardsEl.style.setProperty('--ribbon', ribbon); cardsEl.style.setProperty('--sf', `${Math.max(11, Math.round(R.w * 0.105))}px`); el.appendChild(cardsEl);
   // taut silk runs behind the cards (it shows only in the gutters, never across a picture); pins and loose silk sit on top
   const threadsUnder = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   threadsUnder.setAttribute('class', 'threads under'); threadsUnder.setAttribute('width', vp.w); threadsUnder.setAttribute('height', vp.h);
