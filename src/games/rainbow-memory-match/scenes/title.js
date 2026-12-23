@@ -29,13 +29,14 @@ export function mount(ctx) {
   // people and Wick
   const audH = land ? Math.round(vp.h * 0.4) : phone ? 200 : Math.round(vp.h * 0.32);
   const dy = (vp.w > vp.h ? 0.8 : phone ? 0.66 : 0.78) * vp.h;
+  const fy = land || phone ? dy : dy - 96; // portrait: the girls stand clear of the buttons
   const audX = land ? vp.w * 0.755 : vp.w * 0.5 - audH * 0.3;
-  const aud = figure(el, 'audrey', { pose: 'looking', height: audH, x: audX, y: dy - audH + 22, z: 4 });
-  const mia = figure(el, 'mia', { pose: 'idle', height: Math.round(audH * 0.9), x: land ? vp.w * 0.655 : vp.w * 0.5 - audH * 0.78, y: dy - audH * 0.9 + 22, z: 3 });
+  const aud = figure(el, 'audrey', { pose: 'looking', height: audH, x: audX, y: fy - audH + 22, z: 4 });
+  const mia = figure(el, 'mia', { pose: 'idle', height: Math.round(audH * 0.9), x: land ? vp.w * 0.655 : vp.w * 0.5 - audH * 0.78, y: fy - audH * 0.9 + 22, z: 3 });
   const wickH = phone ? 96 : land ? 112 : 110;
   const wick = figure(el, 'wick', { pose: 'idle', height: wickH, x: land ? L.cab.x + L.cab.w - wickH * 0.8 - 8 : vp.w / 2 - wickH * 0.4, y: L.plate.y - 8 - wickH + 6, z: 2 });
   figs.push(aud, mia, wick);
-  for (const f of [aud, mia]) { const hh = parseFloat(f.el.firstChild.getAttribute('height')); const cut = parseFloat(f.el.style.top) + hh - (dy - 6); if (cut > 0) f.el.style.clipPath = `inset(-60px -60px ${Math.round(cut)}px -60px)`; }
+  for (const f of [aud, mia]) { const hh = parseFloat(f.el.firstChild.getAttribute('height')); const cut = parseFloat(f.el.style.top) + hh - (fy - 6); if (cut > 0) f.el.style.clipPath = `inset(-60px -60px ${Math.round(cut)}px -60px)`; }
 
   // buttons on the desk
   const row = h('div', 'title-buttons');
