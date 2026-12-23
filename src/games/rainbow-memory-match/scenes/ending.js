@@ -64,7 +64,7 @@ export function mount(ctx, args = {}) {
   };
   const reader = lineReader(cap, lines, showChoices);
   nextBtn = disc({ name: 'next', glyph: 'next', label: 'NEXT', size: phone ? 64 : 84, onPress: () => adv() });
-  if (short) { nextBtn.style.right = '8px'; nextBtn.style.bottom = '8px'; } else if (land) { nextBtn.style.right = '24px'; nextBtn.style.bottom = `${C.safeB + 6}px`; } else { nextBtn.style.right = '12px'; nextBtn.style.bottom = `${C.safeB + (phone ? 120 : 126)}px`; }
+  if (short) { nextBtn.style.right = '8px'; nextBtn.style.bottom = '8px'; } else if (land) { nextBtn.style.right = '24px'; nextBtn.style.bottom = `${C.safeB + 6}px`; } else { nextBtn.style.right = '12px'; nextBtn.style.bottom = `${C.safeB + (phone ? 150 : 126)}px`; }
   el.appendChild(nextBtn);
   const adv = () => { if (done || ctx.busy) return; ctx.sound.play('page'); if (reader.index >= lines.length - 1) { showChoices(); return; } reader.next(); };
   cap.el.addEventListener('pointerdown', adv);
