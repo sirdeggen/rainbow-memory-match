@@ -47,7 +47,7 @@ export function mount(ctx, args = {}) {
   const ctrlH = land ? 0 : phone ? 90 : 104;
   const tableW = vp.w - 2 * C.side - sideR;
   const shelfGap = phone ? 8 : 12;
-  const tableH = vp.h - tableY - C.safeB - capH - shelfH - ctrlH - shelfGap * 3 - 6;
+  const tableH = vp.h - tableY - C.safeB - capH - shelfH - ctrlH - shelfGap * 3 - 6 + (land || phone ? 0 : 12);
   const gapS = phone ? 8 : 16;
   const spotW = (tableW - 2 * 14 - (cols - 1) * gapS) / cols; const spotH = (tableH - 2 * 14 - (rows - 1) * gapS) / rows;
   const midGap = phone ? 12 : 22;
@@ -89,7 +89,7 @@ export function mount(ctx, args = {}) {
     let x = vp.w - C.side - total;
     for (const b of ctrl) { placeBox(b, x + (wOf(b) - parseInt(b.style.getPropertyValue('--d'), 10)) / 2, C.safeT + 4); el.appendChild(b); x += wOf(b) + 14; }
   } else {
-    const y = vp.h - C.safeB - capH - shelfGap - ctrlH + 4;
+    const y = vp.h - C.safeB - capH - shelfGap - ctrlH - 6;
     let row = ctrl;
     if (phone) {
       placeBox(undoB, 8 + 2 * 74, C.safeT + 4); el.appendChild(undoB);
@@ -231,7 +231,7 @@ export function mount(ctx, args = {}) {
   const cap = makeCaption(ctx, el, { left: C.side + (phone ? 0 : 150), right: C.side + (phone ? 0 : 150), bottom: C.safeB + 6, minH: capH });
   cap.el.style.zIndex = '12'; cap.el.classList.add('slim');
   if (!phone) {
-    figure(el, 'audrey', { pose: 'idle', height: 128, crop: true, x: C.side - 6, bottom: C.safeB + 2, z: 6 });
+    figure(el, 'audrey', { pose: 'idle', height: land ? 128 : 112, crop: true, x: C.side - 6, bottom: C.safeB + 2, z: 6 });
     figure(el, 'wick', { pose: 'idle', height: 100, x: vp.w - C.side - 100, bottom: C.safeB + 6, z: 1 });
   }
   function render(judge = false, pairIdx = -1) {
