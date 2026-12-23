@@ -6,7 +6,7 @@ import { kind } from '../logic/layout.js';
 
 export function mount(ctx, args = {}) {
   const { vp } = ctx;
-  const phone = kind(vp) === 'phone';
+  const phone = kind(vp) === 'phone'; const short = kind(vp) === 'short';
   const { el, ready } = makeStage(ctx, 'title', { dim: 0.72 });
   const note = h('article', 'note', { 'aria-label': 'A note for grown-ups' });
   note.dataset.ui = '1';
@@ -24,13 +24,14 @@ export function mount(ctx, args = {}) {
   note.style.top = `${top}px`; note.style.bottom = `${bottom}px`;
   const wide = !phone && vp.w > vp.h; const nw = wide ? Math.min(920, vp.w - 48) : 640;
   if (wide) { note.classList.add('two'); note.style.top = `${24 + 114}px`; note.style.bottom = 'auto'; note.style.maxHeight = `${vp.h - 138 - 40}px`; }
-  note.style.left = `${phone ? 12 : Math.max(24, (vp.w - nw) / 2)}px`; note.style.right = `${phone ? 12 : Math.max(24, (vp.w - nw) / 2)}px`;
+  if (short) { note.classList.add('two'); note.style.top = '6px'; note.style.bottom = 'auto'; note.style.maxHeight = `${vp.h - 12}px`; }
+  note.style.left = `${short ? 112 : phone ? 12 : Math.max(24, (vp.w - nw) / 2)}px`; note.style.right = `${short ? 112 : phone ? 12 : Math.max(24, (vp.w - nw) / 2)}px`;
   note.insertAdjacentHTML('beforeend', '<i class="fade"></i>');
   el.appendChild(note);
-  const close = disc({ name: 'close', glyph: 'x', label: 'CLOSE', size: phone ? 64 : 72, onPress: () => { ctx.sound.play('tick'); ctx.go(args.from === 'cabinet' ? 'cabinet' : 'title'); } });
-  close.style.right = `${phone ? 8 : 24}px`; close.style.top = `${(phone ? 47 : 24) + 4}px`;
-  const homeBtn = disc({ name: 'home', glyph: 'home', label: 'HOME', size: phone ? 64 : 72, onPress: () => { ctx.sound.play('tick'); ctx.speech.cancel(); ctx.onHome(); } });
-  placeBox(homeBtn, phone ? 8 : 24, (phone ? 47 : 24) + 4);
+  const close = disc({ name: 'close', glyph: 'x', label: 'CLOSE', size: phone || short ? 64 : 72, onPress: () => { ctx.sound.play('tick'); ctx.go(args.from === 'cabinet' ? 'cabinet' : 'title'); } });
+  close.style.right = `${phone || short ? 8 : 24}px`; close.style.top = `${(phone ? 47 : short ? 6 : 24) + 4}px`;
+  const homeBtn = disc({ name: 'home', glyph: 'home', label: 'HOME', size: phone || short ? 64 : 72, onPress: () => { ctx.sound.play('tick'); ctx.speech.cancel(); ctx.onHome(); } });
+  placeBox(homeBtn, phone || short ? 8 : 24, (phone ? 47 : short ? 6 : 24) + 4);
   el.append(homeBtn, close);
   return { ready, destroy() {}, state() { return {}; } };
 }

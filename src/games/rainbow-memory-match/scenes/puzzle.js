@@ -53,8 +53,9 @@ export function mount(ctx, args = {}) {
   ctx.sceneArgs = { keep: true, puzzleId: puzzle.id, key: play.key };
   const vp = ctx.vp;
   const K = kind(vp);
-  const phone = K === 'phone'; const land = K === 'land';
+  const phone = K === 'phone'; const land = K === 'land'; const short = K === 'short';
   const C = chrome(vp);
+  const RIM = C.rim; // the felt margin round the board
   const chapter = play.chapter;
   const ch = CHAPTER[chapter];
   const ribbon = RIBBON[ch ? ch.ribbon : 'orange'];
@@ -74,7 +75,18 @@ export function mount(ctx, args = {}) {
   let audrey; let wick; let mia = null;
   const figBottom = C.safeB + 4;
   const together0 = ctx.save.together;
-  if (land) {
+  if (short) {
+    // a phone on its side: Audrey (head and shoulders) stands left of the drawer and Wick on the right, both above the caption strip, never over a card or the line
+    const frameL = R.x - R.pad - RIM; const frameR = R.x + R.bw + R.pad + RIM;
+    const capTop = vp.h - C.bottom + C.safeB;
+    const ah = Math.max(96, Math.min(170, Math.round((frameL - 92) / 0.988)));
+    audrey = figure(el, 'audrey', { pose: 'idle', height: ah, crop: true, x: Math.round(frameL - ah * 0.988 + 6), y: capTop - ah * 0.92, z: 4 });
+    const wh = Math.min(96, Math.round(vp.w - frameR - 4));
+    if (together0) {
+      mia = figure(el, 'mia', { pose: 'idle', height: Math.max(96, Math.min(150, Math.round(vp.w - frameR - 4))), crop: true, x: frameR - 6, y: capTop - Math.max(96, Math.min(150, Math.round(vp.w - frameR - 4))) * 0.92, z: 4 });
+      wick = figure(el, 'wick', { pose: 'watching', height: 70, x: vp.w - 8 - 62, y: capTop - 74, z: 5 });
+    } else wick = figure(el, 'wick', { pose: 'idle', height: wh, x: Math.round(frameR + 4), y: capTop - wh - 2, z: 4 });
+  } else if (land) {
     const ah = Math.min(330, Math.round(vp.h * 0.4));
     audrey = figure(el, 'audrey', { pose: 'idle', height: ah, x: Math.max(0, (C.side + C.left - ah * 0.99) / 2), bottom: figBottom, z: 4 });
     const wh = 130;
@@ -102,22 +114,22 @@ export function mount(ctx, args = {}) {
 
   // ---------------------------------------------------------------------------- drawer and slots
   const drawerEl = h('div', 'drawer');
-  placeBox(drawerEl, R.x - R.pad - 18, R.y - R.pad - 18, R.bw + 2 * (R.pad + 18), R.bh + 2 * (R.pad + 18));
+  placeBox(drawerEl, R.x - R.pad - RIM, R.y - R.pad - RIM, R.bw + 2 * (R.pad + RIM), R.bh + 2 * (R.pad + RIM));
   drawerEl.style.setProperty('--ribbon', ribbon);
   drawerEl.innerHTML = '<div class="felt"></div><div class="rim-stripe"></div>';
   const feltEl = drawerEl.firstChild;
-  feltEl.style.inset = '18px';
+  feltEl.style.inset = `${RIM}px`;
   el.appendChild(drawerEl);
   const slotsEl = h('div', 'slots');
   el.appendChild(slotsEl);
   R.slots.forEach((s, i) => {
     const d = h('div', 'slot');
     placeBox(d, s.x - 4, s.y - 4, s.w + 8, s.h + 8);
-    if (!phone) d.innerHTML = `<i>${i + 1}</i>`;
+    if (!phone && !short) d.innerHTML = `<i>${i + 1}</i>`;
     slotsEl.appendChild(d);
   });
   // lamp light on the felt
-  const pool = h('div', 'felt-light'); placeBox(pool, R.x - R.pad - 18, R.y - R.pad - 18, R.bw + 2 * (R.pad + 18), R.bh + 2 * (R.pad + 18));
+  const pool = h('div', 'felt-light'); placeBox(pool, R.x - R.pad - RIM, R.y - R.pad - RIM, R.bw + 2 * (R.pad + RIM), R.bh + 2 * (R.pad + RIM));
   pool.dataset.room = chapter; el.appendChild(pool);
 
   // ---------------------------------------------------------------------------- cards
@@ -156,22 +168,32 @@ export function mount(ctx, args = {}) {
   }
 
   // ---------------------------------------------------------------------------- controls
-  const size = phone ? 64 : 72;
-  const big = phone ? 64 : 84;
+  const size = phone || short ? 64 : 72;
+  const big = phone || short ? 64 : 84;
   const bar = topBar(ctx, el, { back: () => leave() });
   const y0 = C.safeT + 4;
   let right = vp.w - C.side;
-  const place = (b, w = widthOf(b)) => { right -= w; placeBox(b, right, y0); right -= phone ? 9 : 14; };
+  // a phone on its side stacks the right-hand controls in a rail; every other size lays them in a row
+  const rail = [];
+  const place = (b, w = widthOf(b)) => {
+    if (short) { rail.push(b); return; }
+    right -= w; placeBox(b, right, y0); right -= phone ? 9 : 14;
+  };
   const hintBtn = disc({ name: 'hint', glyph: 'hint', label: 'HINT', size: big, onPress: () => hint() });
   const pips = h('span', 'pips', {}, '<i></i><i></i><i></i>'); hintBtn.querySelector('.disc').appendChild(pips);
   el.appendChild(hintBtn); place(hintBtn);
   let lookBtn = null;
   if (puzzle.mode === 'memory') {
     lookBtn = disc({ name: 'look', glyph: 'close', label: 'CLOSE', size: big, onPress: () => primary() });
-    el.appendChild(lookBtn); setLabel(lookBtn, phone ? 'AGAIN' : 'LOOK AGAIN'); const lookW = widthOf(lookBtn); setLabel(lookBtn, 'CLOSE'); place(lookBtn, lookW);
+    el.appendChild(lookBtn); setLabel(lookBtn, phone || short ? 'AGAIN' : 'LOOK AGAIN'); const lookW = widthOf(lookBtn); setLabel(lookBtn, 'CLOSE'); place(lookBtn, lookW);
   }
   const undoBtn = disc({ name: 'undo', glyph: 'undo', label: 'UNDO', size, repeat: true, onPress: () => undo() });
   el.appendChild(undoBtn); place(undoBtn);
+  if (short) {
+    // the right rail reads top to bottom as the bar reads right to left: Undo, Again, Hint
+    let railY = C.safeT;
+    for (const b of rail.reverse()) { placeBox(b, vp.w - C.side - C.right / 2 - widthOf(b) / 2 + 4, railY); railY += b.offsetHeight + 8; }
+  }
   if (land) {
     const plate = h('div', 'name-plate', {}, `<span>${ch ? ch.drawer : 'The Sorting Table'}</span>`);
     plate.style.left = `${C.side + 72 * 2 + 18 * 2 + 12}px`; plate.style.top = `${y0 + 18}px`;
@@ -180,10 +202,12 @@ export function mount(ctx, args = {}) {
 
   // caption plate and figures band
   let capLeft = C.side; let capRight = C.side; let capBottom = C.safeB + 6; let capMin = 96;
-  if (land) { capLeft = C.side + C.left; capRight = C.side + C.right; }
+  if (short) { capLeft = C.side + C.left; capRight = C.side + C.right; capBottom = C.safeB; capMin = 86; }
+  else if (land) { capLeft = C.side + C.left; capRight = C.side + C.right; }
   else if (!phone) { capLeft = 172; capRight = 140; capBottom = C.safeB + 10; capMin = 110; }
   else { capLeft = 8; capRight = 8; capBottom = C.safeB + 6; capMin = 106; }
   const caption = makeCaption(ctx, el, { left: capLeft, right: capRight, bottom: capBottom, minH: capMin });
+  if (short) caption.el.classList.add('short');
   caption.el.style.zIndex = '6';
 
   // ---------------------------------------------------------------------------- the loop
@@ -338,7 +362,7 @@ export function mount(ctx, args = {}) {
     // primary button
     if (lookBtn) {
       const survey = st.phase === 'survey';
-      setLabel(lookBtn, survey ? 'CLOSE' : phone ? 'AGAIN' : 'LOOK AGAIN');
+      setLabel(lookBtn, survey ? 'CLOSE' : phone || short ? 'AGAIN' : 'LOOK AGAIN');
       setGlyph(lookBtn, survey ? 'close' : 'look');
       setDisabled(lookBtn, st.phase === 'solved' || !!st.bench);
     }
@@ -646,9 +670,9 @@ export function mount(ctx, args = {}) {
     const nw = Math.round(R.w * 1.15 * (vp.w < 500 ? 0.75 : 1) * (K === 'land' ? 1 : 0.95));
     const nh = Math.round(nw * 1.25);
     const tray = h('div', 'bench');
-    const bx = R.x - R.pad - 18; const bwid = R.bw + 2 * (R.pad + 18);
-    const bhh = Math.min(R.bh + 2 * (R.pad + 18), nh * 2 + 70);
-    placeBox(tray, bx, R.y - R.pad - 18, bwid, bhh);
+    const bx = R.x - R.pad - RIM; const bwid = R.bw + 2 * (R.pad + RIM);
+    const bhh = Math.min(R.bh + 2 * (R.pad + RIM), nh * 2 + 70);
+    placeBox(tray, bx, R.y - R.pad - RIM, bwid, bhh);
     tray.dataset.ui = '1';
     tray.innerHTML = '<div class="bench-edge"></div>';
     const gapN = Math.max(12, (bwid - nw * 3) / 4);

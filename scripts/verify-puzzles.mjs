@@ -12,6 +12,7 @@ export const VIEWPORTS = [
   { id: '768x1024', w: 768, h: 1024, min: 110 },
   { id: '744x1133', w: 744, h: 1133, min: 110 },
   { id: '390x844', w: 390, h: 844, min: 64 },
+  { id: '844x390', w: 844, h: 390, min: 64 },
 ];
 
 export function expandSets(p) {
@@ -101,17 +102,18 @@ export function cardWidth(p, vp) {
   const phone = vp.w < 500;
   const land = !phone && vp.w > vp.h;
   const [cols, rows] = phone ? p.layout.tall : p.layout.wide;
-  const safeT = phone ? 47 : 24;
-  const safeB = phone ? 34 : 20;
-  const top = phone ? 96 : 124;
-  const side = phone ? 8 : 24;
-  const pad = phone ? 8 : 14;
-  const gap = phone ? 8 : 14;
-  const left = land ? Math.round(vp.w * 0.15) : 0;
-  const right = land ? Math.round(vp.w * 0.122) : 0;
-  const bottom = phone ? 205 : land ? 96 : 256;
+  const short = land && vp.h <= 520; // a phone on its side: rails at both sides, a caption strip below
+  const safeT = short ? 4 : phone ? 47 : 24;
+  const safeB = short ? 5 : phone ? 34 : 20;
+  const top = short ? 0 : phone ? 96 : 124;
+  const side = phone || short ? 8 : 24;
+  const pad = short ? 6 : phone ? 8 : 14;
+  const gap = phone || short ? 8 : 14;
+  const left = short ? 104 : land ? Math.round(vp.w * 0.15) : 0;
+  const right = short ? 104 : land ? Math.round(vp.w * 0.122) : 0;
+  const bottom = short ? 92 : phone ? 205 : land ? 96 : 256;
   const bw = vp.w - 2 * side - left - right - 2 * pad;
-  const bh = vp.h - safeT - top - bottom - safeB - (phone ? 12 : 16) - 2 * pad;
+  const bh = vp.h - safeT - top - bottom - safeB - (short ? 12 : phone ? 12 : 16) - 2 * pad;
   return Math.min((bw - (cols - 1) * gap) / cols, (0.8 * (bh - (rows - 1) * gap)) / rows, 200);
 }
 

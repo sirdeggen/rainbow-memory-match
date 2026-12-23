@@ -15,7 +15,7 @@ const SET = { ladybird: 'settle', hedgehog: 'settle', stag: 'knock', frog: 'spla
 
 export function mount(ctx, args = {}) {
   const { vp } = ctx;
-  const K = kind(vp); const land = K === 'land'; const phone = K === 'phone';
+  const K = kind(vp); const land = K === 'land'; const phone = K === 'phone'; const short = K === 'short';
   const C = chrome(vp);
   const id = args.drawer; const ch = CHAPTER[id]; const vis = ch.visitor;
   const { el, ready } = makeStage(ctx, id);
@@ -28,10 +28,10 @@ export function mount(ctx, args = {}) {
 
   // the three homes, in the chapter's order
   const homes = ORDER[id].map((i) => vis.homes[i]);
-  const hw = phone ? 114 : land ? 300 : 230; const hh = phone ? 180 : land ? 330 : 300;
-  const top = C.safeT + 100;
-  const gap = Math.max(10, (vp.w - 2 * C.side - 3 * hw) / 2);
-  const startX = Math.max(C.side, (vp.w - (3 * hw + 2 * gap)) / 2);
+  const hw = phone ? 114 : short ? 196 : land ? 300 : 230; const hh = phone ? 180 : short ? 186 : land ? 330 : 300;
+  const top = short ? 6 : C.safeT + 100;
+  const gap = short ? 10 : Math.max(10, (vp.w - 2 * C.side - 3 * hw) / 2);
+  const startX = short ? 112 + (vp.w - 224 - (3 * hw + 2 * gap)) / 2 : Math.max(C.side, (vp.w - (3 * hw + 2 * gap)) / 2);
   const hEls = homes.map((hm, i) => {
     const d = h('div', 'home', { 'data-btn': `home-${hm.id}`, role: 'button', 'aria-label': hm.name, tabindex: '0' });
     placeBox(d, startX + i * (hw + gap), top, hw, hh);
@@ -42,11 +42,12 @@ export function mount(ctx, args = {}) {
 
   // Audrey kneels at the left with the leaf; the leaf and visitor sit in front of her
   // the same figure size as in the puzzle and the drawer: full length in portrait, a bust beside the caption on the phone
-  const ah = land ? 280 : phone ? 104 : 250;
-  const aud = figure(el, 'audrey', { pose: 'kneeling', height: ah, x: phone ? -8 : land ? 14 : 8, bottom: phone ? C.safeB + 6 + 106 - 26 : C.safeB + 6, z: 4, crop: phone });
+  const ah = short ? 108 : land ? 280 : phone ? 104 : 250;
+  const aud = short ? figure(el, 'audrey', { pose: 'kneeling', height: ah, x: -6, y: vp.h - 96, z: 4, crop: true }) : figure(el, 'audrey', { pose: 'kneeling', height: ah, x: phone ? -8 : land ? 14 : 8, bottom: phone ? C.safeB + 6 + 106 - 26 : C.safeB + 6, z: 4, crop: phone });
   if (land) figure(el, 'mia', { pose: 'idle', height: ah * 0.9, x: 150, bottom: C.safeB + 6, z: 3 });
-  const wk = figure(el, 'wick', { pose: 'idle', height: phone ? 80 : 120, x: vp.w - (phone ? 90 : 150), bottom: C.safeB + 10, z: 4 });
-  const cap = makeCaption(ctx, el, { left: phone ? 8 : land ? 330 : 170, right: phone ? 8 : land ? 170 : 150, bottom: C.safeB + 6, minH: phone ? 106 : 96 });
+  const wk = short ? figure(el, 'wick', { pose: 'idle', height: 74, x: vp.w - 88, bottom: 6, z: 4 }) : figure(el, 'wick', { pose: 'idle', height: phone ? 80 : 120, x: vp.w - (phone ? 90 : 150), bottom: C.safeB + 10, z: 4 });
+  const cap = makeCaption(ctx, el, { left: short ? 112 : phone ? 8 : land ? 330 : 170, right: short ? 112 : phone ? 8 : land ? 170 : 150, bottom: short ? 5 : C.safeB + 6, minH: short ? 86 : phone ? 106 : 96 });
+  if (short) cap.el.classList.add('short');
   cap.el.style.zIndex = '8';
 
   const size = VISITOR_SIZE[vis.id];
@@ -54,7 +55,7 @@ export function mount(ctx, args = {}) {
   const leaf = h('div', 'leaf', { 'data-btn': 'leaf', role: 'button', 'aria-label': `Leaf with the ${vis.id}`, tabindex: '0' });
   leaf.style.width = `${leafW}px`; leaf.style.height = `${Math.round(leafW * 0.62)}px`;
   leaf.innerHTML = `<svg viewBox="0 0 160 100" class="leaf-art"><path d="M6 60Q40 6 150 30Q130 94 40 92Q18 90 6 60z" fill="#6B8F3A" stroke="#241F2B" stroke-width="3"/><path d="M8 62Q60 52 148 32" stroke="#2F5A2A" stroke-width="2" fill="none"/><path d="M60 56l-6 -22M90 48l-4 -26M118 40l-2 -22" stroke="#2F5A2A" stroke-width="1.600" fill="none"/></svg><span class="rider">${visitorSvg(vis.id, { pose: 'rest', width: Math.round(Math.min(size, leafW * 0.8) * (vis.id === 'hedgehog' ? 0.92 : 1)) })}</span>`;
-  const home0 = { x: land ? 330 : vp.w * 0.5 - leafW / 2 - (phone ? 0 : 60), y: vp.h - C.safeB - (phone ? 100 : 96) - leafW * 0.62 - (phone ? 60 : 30) };
+  const home0 = short ? { x: 112 + (vp.w - 224) / 2 - leafW / 2, y: 296 - leafW * 0.62 } : { x: land ? 330 : vp.w * 0.5 - leafW / 2 - (phone ? 0 : 60), y: vp.h - C.safeB - (phone ? 100 : 96) - leafW * 0.62 - (phone ? 60 : 30) };
   const L = { x: home0.x, y: home0.y, vx: 0, vy: 0, tx: home0.x, ty: home0.y, dragging: false };
   leaf.style.transform = `translate(${L.x}px, ${L.y}px)`;
   leaf.style.zIndex = '7';
@@ -108,8 +109,9 @@ export function mount(ctx, args = {}) {
   }
   function showNext() {
     const all = CHAPTERS.every((c) => ctx.save.returns[c.id]) && PUZZLES.every((p) => ctx.save.puzzles[p.id]?.done);
-    const n = disc({ name: 'next', glyph: 'next', label: 'NEXT', size: phone ? 64 : 84, onPress: () => { ctx.sound.play('tick'); if (all && !ctx.save.story.ending) ctx.go('ending'); else ctx.go('drawer', { drawer: id }); } });
-    n.style.right = '16px'; n.style.bottom = `${C.safeB + (phone ? 120 : 110)}px`; el.appendChild(n);
+    const n = disc({ name: 'next', glyph: 'next', label: 'NEXT', size: phone || short ? 64 : 84, onPress: () => { ctx.sound.play('tick'); if (all && !ctx.save.story.ending) ctx.go('ending'); else ctx.go('drawer', { drawer: id }); } });
+    if (short) { n.style.right = '8px'; n.style.top = '6px'; } else { n.style.right = '16px'; n.style.bottom = `${C.safeB + (phone ? 120 : 110)}px`; }
+    el.appendChild(n);
     nextBtn = n;
   }
   let nextBtn = null;

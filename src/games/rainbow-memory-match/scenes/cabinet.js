@@ -33,7 +33,7 @@ export function furthestNo(save) {
 
 export function mount(ctx) {
   const { vp } = ctx;
-  const K = kind(vp); const phone = K === 'phone'; const land = K === 'land';
+  const K = kind(vp); const phone = K === 'phone'; const land = K === 'land'; const short = K === 'short';
   const save = ctx.save;
   const L = cabinetLayout(vp.w, vp.h, K);
   const C = chrome(vp);
@@ -78,18 +78,18 @@ export function mount(ctx) {
     el.appendChild(d); fronts.push({ id: c.id, el: d, state: st });
   });
   // Wick sits on the suggested drawer, or sleeps on the desk when everything is done
-  const wh = phone ? 80 : 104;
+  const wh = phone ? 80 : short ? 66 : 104;
   if (sug) {
     const r = L.drawers[CHAPTERS.findIndex((c) => c.id === sug)];
     // never under the Back button: on the first drawer he sits further along its top
     figure(el, 'wick', { pose: 'idle', height: wh, x: Math.max(r.x + r.w - wh * 0.9 - 8, r.y < 200 ? 196 : 0), y: r.y - wh + 4, z: 7 });
-  } else figure(el, 'wick', { pose: 'asleep', height: wh, x: phone ? 12 : land ? vp.w * 0.62 : 190, y: phone ? L.deskY + 6 : land ? L.deskY - wh + 20 : vp.h - C.safeB - 122 - 12, z: 7 });
+  } else figure(el, 'wick', { pose: 'asleep', height: wh, x: phone ? 12 : short ? 640 : land ? vp.w * 0.62 : 190, y: phone ? L.deskY + 6 : short ? vp.h - wh - 4 : land ? L.deskY - wh + 20 : vp.h - C.safeB - 122 - 12, z: 7 });
 
   // the desk
   const desk = h('div', 'desk-front'); desk.style.top = `${L.deskY - 10}px`; el.appendChild(desk);
   // keepsake plates on the desk: one oval brass frame for every visitor she has taken home, with the animal engraved in it
   const domes = CHAPTERS.filter((c) => save.returns[c.id]);
-  if (land || !phone) {
+  if ((land || !phone) && !short) {
     // the Keeper's blotter, quill and key fill the desk behind them
     const blot = h('div', 'blotter', { 'aria-hidden': 'true' });
     if (land) placeBox(blot, 196, L.deskY + 14, 520, vp.h - L.deskY - 14 - 24); else placeBox(blot, 12, L.deskY + 8, vp.w - 24, 0);
@@ -98,7 +98,7 @@ export function mount(ctx) {
     }
     el.appendChild(blot);
   }
-  if (domes.length && !phone) {
+  if (domes.length && !phone && !short) {
     const kw = land ? 92 : 80; const gapK = land ? 10 : 12;
     const x0 = land ? 214 : vp.w - 18 - domes.length * (kw + gapK);
     const y0 = land ? L.deskY + 22 : L.deskY + 30;
@@ -110,7 +110,11 @@ export function mount(ctx) {
   const crop = true;
   const ah = phone ? 0 : land ? 275 : 156;
   const ax = land ? vp.w - 2 * 150 - 40 : 8;
-  if (!phone) {
+  if (short) {
+    // a phone on its side: head and shoulders along the bottom edge, between the journal and the toggle
+    figure(el, 'audrey', { pose: 'idle', height: 120, crop: true, x: 250, y: vp.h - 104, z: 6 });
+    figure(el, 'mia', { pose: 'idle', height: 112, crop: true, x: 370, y: vp.h - 98, z: 6 });
+  } else if (!phone) {
     if (land) {
       // full length, standing in front of the desk on the floor of the room
       figure(el, 'audrey', { pose: 'idle', height: ah, x: ax, bottom: C.safeB + 2, z: 6 });
@@ -120,24 +124,29 @@ export function mount(ctx) {
       figure(el, 'mia', { pose: 'idle', height: ah * 0.95, crop, x: ax + ah * 0.82, y: L.deskY + 12, z: 6 });
     }
   }
-  const size = phone ? 64 : 72;
+  const size = phone || short ? 64 : 72;
   const dy = land ? L.deskY + 34 : phone ? L.deskY + 22 : vp.h - C.safeB - 122;
   const journal = h('button', 'journal-btn', { type: 'button', 'data-btn': 'journal', 'aria-label': 'Field journal' });
   journal.innerHTML = '<span class="book"><i></i><b></b></span><span class="plate">JOURNAL</span>';
-  if (phone) placeBox(journal, vp.w - 112, C.safeT + 2); else placeBox(journal, land ? 40 : 24, dy - 4);
+  if (phone) placeBox(journal, vp.w - 112, C.safeT + 2); else if (short) placeBox(journal, 120, vp.h - 118); else placeBox(journal, land ? 40 : 24, dy - 4);
   bindPress(journal, () => { ctx.sound.play('page'); ctx.go('journal'); });
   el.appendChild(journal);
-  if (!phone) { const lamp = h('div', 'lamp'); placeBox(lamp, land ? 156 : vp.w - 90, L.deskY - 54); el.appendChild(lamp); }
+  if (!phone && !short) { const lamp = h('div', 'lamp'); placeBox(lamp, land ? 156 : vp.w - 90, L.deskY - 54); el.appendChild(lamp); }
   // toggles
   const sBtn = disc({ name: 'sound', glyph: 'bell', label: 'SOUND', size, toggle: true, onPress: () => { const n = (ctx.save.sound + 2) % 3; ctx.update((s) => { s.sound = n; }); ctx.sound.setMode(n); ctx.sound.play('tick'); paint(); } });
   const vBtn = disc({ name: 'voice', glyph: 'mouth', label: 'VOICE', size, toggle: true, onPress: () => { const on = !ctx.save.voice; ctx.update((s) => { s.voice = on; }); ctx.speech.setOn(on); ctx.sound.play('tick'); paint(); } });
-  const tBtn = disc({ name: 'together', glyph: 'together', label: 'TOGETHER', size: phone ? 64 : 84, toggle: true, onPress: () => { const on = !ctx.save.together; ctx.update((s) => { s.together = on; }); ctx.sound.play('tick'); paint(); } });
+  const tBtn = disc({ name: 'together', glyph: 'together', label: 'TOGETHER', size: phone || short ? 64 : 84, toggle: true, onPress: () => { const on = !ctx.save.together; ctx.update((s) => { s.together = on; }); ctx.sound.play('tick'); paint(); } });
   let gu = null;
-  if (!phone) { gu = disc({ name: 'grownups', glyph: 'keyhole', label: 'GROWN-UPS', size, onPress: () => { ctx.sound.play('tick'); ctx.go('grownups', { from: 'cabinet' }); } }); gu.style.right = '24px'; gu.style.top = `${24 + 4}px`; el.appendChild(gu); }
+  if (!phone) { gu = disc({ name: 'grownups', glyph: 'keyhole', label: 'GROWN-UPS', size, onPress: () => { ctx.sound.play('tick'); ctx.go('grownups', { from: 'cabinet' }); } }); gu.style.right = short ? '8px' : '24px'; gu.style.top = `${(short ? 6 : 24) + 4}px`; el.appendChild(gu); }
   const gap = phone ? 10 : 22;
   let rx = vp.w - (phone ? 8 : 28);
   if (land) rx = vp.w - 24 - widthOf(gu) - gap;
-  for (const b of [tBtn, vBtn, sBtn]) { el.appendChild(b); rx -= widthOf(b); placeBox(b, rx, land ? C.safeT + 4 : dy - 6); rx -= gap; }
+  if (short) {
+    // right rail: Grown-ups, Sound, Voice from the top; Together sits on the desk beside the journal row
+    let ry = 6 + 4 + gu.offsetHeight + 8;
+    for (const b of [sBtn, vBtn]) { el.appendChild(b); placeBox(b, vp.w - 8 - C.right / 2 - widthOf(b) / 2 + 4, ry); ry += b.offsetHeight + 8; }
+    el.appendChild(tBtn); placeBox(tBtn, 600, vp.h - tBtn.offsetHeight - 6);
+  } else for (const b of [tBtn, vBtn, sBtn]) { el.appendChild(b); rx -= widthOf(b); placeBox(b, rx, land ? C.safeT + 4 : dy - 6); rx -= gap; }
   const paint = () => { setOn(sBtn, ctx.save.sound === 2); sBtn.classList.toggle('muted', ctx.save.sound === 0); setOn(vBtn, ctx.save.voice); setOn(tBtn, ctx.save.together); };
   paint();
 

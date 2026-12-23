@@ -13,7 +13,7 @@ const placeName = (home) => ({ rosebush: 'the rose bush', leafpile: 'the leaf pi
 
 export function mount(ctx, args = {}) {
   const { vp } = ctx;
-  const K = kind(vp); const phone = K === 'phone'; const land = K === 'land';
+  const K = kind(vp); const phone = K === 'phone'; const short = K === 'short'; const land = K === 'land' || short; // a phone on its side lays its sheets in a row like a tablet does, in less room
   const id = args.drawer;
   const ch = CHAPTER[id];
   const C = chrome(vp);
@@ -28,13 +28,14 @@ export function mount(ctx, args = {}) {
   const timers = new Set();
   const later = (fn, ms) => { const t = setTimeout(() => { timers.delete(t); if (!destroyed) fn(); }, ms); timers.add(t); };
   const safeB = C.safeB;
+  const sideW = 104; // the rails of a phone on its side
   let interior = null; let sheets = []; let jarEl = null; let viewer = null; let caption = null; let introReader = null; let nextBtn = null;
-  const sbtn = phone ? 64 : 84;
+  const sbtn = phone || short ? 64 : 84;
 
   let sheetW = phone ? 120 : 150; let sheetH = phone ? 150 : 190;
 
   function plateTitle() {
-    if (phone) return;
+    if (phone || short) return;
     const plate = h('div', 'name-plate big', {}, `<span>${ch.drawer.toUpperCase()}</span>`);
     plate.style.left = `${C.side + 72 * 2 + 18 * 2 + 12}px`; plate.style.top = `${C.safeT + 22}px`;
     el.appendChild(plate);
@@ -42,20 +43,21 @@ export function mount(ctx, args = {}) {
 
   // ------------------------------------------------------------------ intro
   function intro() {
-    const ah = land ? 270 : phone ? 190 : 290;
-    const stand = safeB + (phone ? 106 : 96) + 22; // feet on the floor above the caption plate, not behind it
-    figure(el, 'audrey', { pose: 'idle', height: ah, x: land ? vp.w * 0.1 : 10, bottom: stand, z: 3 });
-    figure(el, 'mia', { pose: 'idle', height: ah * 0.94, x: land ? vp.w * 0.1 + ah * 0.55 : 10 + ah * 0.6, bottom: stand, z: 3 });
-    const wkh = phone ? 90 : 120; const wkx = vp.w - (phone ? 100 : 180); const wky = land ? vp.h * 0.3 : vp.h * 0.22;
+    const ah = short ? 200 : land ? 270 : phone ? 190 : 290;
+    const stand = short ? 98 : safeB + (phone ? 106 : 96) + 22; // feet on the floor above the caption plate, not behind it
+    figure(el, 'audrey', { pose: 'idle', height: ah, x: short ? 130 : land ? vp.w * 0.1 : 10, bottom: stand, z: 3 });
+    figure(el, 'mia', { pose: 'idle', height: ah * 0.94, x: short ? 130 + 150 : land ? vp.w * 0.1 + ah * 0.55 : 10 + ah * 0.6, bottom: stand, z: 3 });
+    const wkh = phone ? 90 : short ? 100 : 120; const wkx = vp.w - (phone ? 100 : short ? 230 : 180); const wky = short ? 110 : land ? vp.h * 0.3 : vp.h * 0.22;
     // a brass perch bracket under his feet: he never floats
     const bar = h('div', 'perch-bar'); bar.style.left = `${Math.round(wkx - 6)}px`; bar.style.top = `${Math.round(wky + wkh * 0.93)}px`; bar.style.width = `${Math.round(wkh * 0.8 + 12)}px`; el.appendChild(bar);
     figure(el, 'wick', { pose: ch.no === 5 ? 'hooting' : 'idle', height: wkh, x: wkx, y: wky, z: 3 });
     plateTitle();
-    caption = makeCaption(ctx, el, { left: phone ? 8 : 24, right: phone ? 8 : land ? 200 : 24, bottom: safeB + (phone ? 6 : 10), minH: phone ? 106 : 96 });
+    caption = makeCaption(ctx, el, { left: short ? 112 : phone ? 8 : 24, right: short ? 112 : phone ? 8 : land ? 200 : 24, bottom: short ? 5 : safeB + (phone ? 6 : 10), minH: short ? 86 : phone ? 106 : 96 });
+    if (short) caption.el.classList.add('short');
     nextBtn = disc({ name: 'next', glyph: 'next', label: 'NEXT', size: sbtn, onPress: () => advance() });
-    if (land) { nextBtn.style.right = '24px'; nextBtn.style.bottom = `${safeB + 6}px`; } else { nextBtn.style.right = '12px'; nextBtn.style.bottom = `${safeB + (phone ? 120 : 126)}px`; }
-    const skip = disc({ name: 'skip', glyph: 'skip', label: 'SKIP', size: phone ? 64 : 72, onPress: () => { ctx.sound.play('tick'); endIntro(); } });
-    skip.style.right = `${phone ? 8 : 24}px`; skip.style.top = `${C.safeT + 4}px`;
+    if (short) { nextBtn.style.right = '8px'; nextBtn.style.bottom = '8px'; } else if (land) { nextBtn.style.right = '24px'; nextBtn.style.bottom = `${safeB + 6}px`; } else { nextBtn.style.right = '12px'; nextBtn.style.bottom = `${safeB + (phone ? 120 : 126)}px`; }
+    const skip = disc({ name: 'skip', glyph: 'skip', label: 'SKIP', size: phone || short ? 64 : 72, onPress: () => { ctx.sound.play('tick'); endIntro(); } });
+    skip.style.right = `${phone || short ? 8 : 24}px`; skip.style.top = `${C.safeT + 4}px`;
     el.append(nextBtn, skip);
     caption.el.style.zIndex = '8';
     caption.el.addEventListener('pointerdown', () => advance());
@@ -72,6 +74,7 @@ export function mount(ctx, args = {}) {
 
   // ------------------------------------------------------------------ interior
   function layoutInterior() {
+    if (short) return { x: 112, y: 6, w: vp.w - 224, h: 284 };
     const top = C.safeT + C.top - 4;
     // portrait and phone: the interior ends above Audrey's head and the caption, so nothing is covered
     const bottom = phone ? 298 : land ? safeB + 84 + 40 + 20 + 84 : safeB + 4 + 230 + 8;
@@ -86,9 +89,9 @@ export function mount(ctx, args = {}) {
     interior = h('div', 'interior'); placeBox(interior, I.x, I.y, I.w, I.h); interior.style.setProperty('--ribbon', ribbon);
     interior.innerHTML = '<div class="felt"></div><div class="rim-stripe"></div>';
     el.appendChild(interior);
-    const pad = phone ? 30 : 26;
+    const pad = short ? 20 : phone ? 30 : 26;
     // jar on the right (landscape) or below (portrait, phone)
-    const jarS = phone ? 118 : land ? 200 : 150;
+    const jarS = phone ? 118 : short ? 104 : land ? 200 : 150;
     const jarInGrid = !land && puzzles.length % 2 === 1;
     { const avail = land ? I.h - 2 * pad - 20 : (I.h - 2 * pad - (jarInGrid ? 0 : jarS) - 30) / Math.ceil((puzzles.length + (jarInGrid ? 1 : 0)) / 2); sheetH = Math.round(Math.min(land ? 320 : phone ? 170 : 300, avail)); sheetW = Math.round(sheetH * 0.79); const nn = puzzles.length; const colsN = land ? nn : 2; const fitW = Math.floor(((land ? I.w - 2 * pad - jarS - 20 : I.w - 2 * pad) - (colsN + 1) * 12) / colsN); if (sheetW > fitW) { sheetW = fitW; sheetH = Math.round(sheetW / 0.79); } }
     const sheetsArea = land ? { x: I.x + pad, y: I.y + pad, w: I.w - 2 * pad - jarS - 20, h: I.h - 2 * pad } : { x: I.x + pad, y: I.y + pad, w: I.w - 2 * pad, h: I.h - 2 * pad - (jarInGrid ? 0 : jarS + 10) };
@@ -130,7 +133,7 @@ export function mount(ctx, args = {}) {
       ctx.sound.play('drawer'); ctx.go('return', { drawer: id });
     });
     el.appendChild(jarEl);
-    if (land) {
+    if (land && !short) {
       // the rest of the vignette on the felt: a brass magnifier, tweezers and a ribbon-tied tag
       const vg = h('div', 'vignette', { 'aria-hidden': 'true' });
       placeBox(vg, jx - 6, I.y + 14, jarS + 12, I.h - 28);
@@ -156,28 +159,32 @@ export function mount(ctx, args = {}) {
     const waiting = ready2 && !returned;
 
     // figures and Wick
-    const ah = land ? 290 : phone ? 112 : 230;
-    figure(el, 'audrey', { pose: done.length === puzzles.length ? (returned ? 'glad' : 'pointing') : done.length ? 'thinking' : 'looking', height: ah, crop: phone, x: land ? 8 : phone ? -20 : 6, bottom: safeB + 4, z: 4 });
-    if (ctx.save.together) figure(el, 'mia', { pose: 'idle', height: ah * 0.95, crop: phone, x: land ? vp.w - ah * 0.6 : phone ? vp.w - ah * 0.8 : vp.w - ah * 0.65, bottom: safeB + 4, z: 4 });
-    const wh = phone ? 70 : 100;
-    figure(el, 'wick', { pose: ctx.sitting.paused && complete ? 'asleep' : complete ? 'glad' : waiting ? 'pointing' : 'idle', height: wh, x: land ? I.x + I.w - wh * 0.8 - 4 : vp.w - wh - 12, y: I.y - wh + 14, z: 7 });
+    const ah = short ? 104 : land ? 290 : phone ? 112 : 230;
+    const apose = done.length === puzzles.length ? (returned ? 'glad' : 'pointing') : done.length ? 'thinking' : 'looking';
+    if (short) figure(el, 'audrey', { pose: apose, height: ah, crop: true, x: 118, y: vp.h - 84, z: 4 });
+    else figure(el, 'audrey', { pose: apose, height: ah, crop: phone, x: land ? 8 : phone ? -20 : 6, bottom: safeB + 4, z: 4 });
+    if (short) { if (ctx.save.together) figure(el, 'mia', { pose: 'idle', height: ah * 0.95, crop: true, x: 240, y: vp.h - 80, z: 4 }); } else if (ctx.save.together) figure(el, 'mia', { pose: 'idle', height: ah * 0.95, crop: phone, x: land ? vp.w - ah * 0.6 : phone ? vp.w - ah * 0.8 : vp.w - ah * 0.65, bottom: safeB + 4, z: 4 });
+    const wh = phone ? 70 : short ? 56 : 100;
+    figure(el, 'wick', { pose: ctx.sitting.paused && complete ? 'asleep' : complete ? 'glad' : waiting ? 'pointing' : 'idle', height: wh, x: land ? I.x + I.w - wh * 0.8 - 4 : vp.w - wh - 12, y: short ? I.y + 4 : I.y - wh + 14, z: 7 });
     if (complete) interior.classList.add('glow');
 
     // the three equal choices
     const row = h('div', 'choices'); el.appendChild(row);
     const stay = disc({ name: 'stay', glyph: 'stay', label: 'STAY', size: sbtn, onPress: () => { ctx.sound.play('tick'); openViewer(null); } });
-    const nd = disc({ name: 'nextDrawer', glyph: 'nextdrawer', label: phone ? 'NEXT' : 'NEXT DRAWER', size: sbtn, onPress: () => { ctx.sound.play('drawer'); ctx.go('drawer', { drawer: nextChapter(id) }); } });
+    const nd = disc({ name: 'nextDrawer', glyph: 'nextdrawer', label: phone || short ? 'NEXT' : 'NEXT DRAWER', size: sbtn, onPress: () => { ctx.sound.play('drawer'); ctx.go('drawer', { drawer: nextChapter(id) }); } });
     const tb = disc({ name: 'table', glyph: 'table', label: 'TABLE', size: sbtn, onPress: () => { ctx.sound.play('tick'); ctx.go('table'); } });
     row.append(stay, nd, tb);
     if (ctx.sitting.paused) {
-      const rest = disc({ name: 'rest', glyph: 'moon', label: 'REST', size: phone ? 64 : 72, onPress: () => { ctx.sound.play('lamp'); ctx.go('title'); } });
-      row.appendChild(rest);
+      const rest = disc({ name: 'rest', glyph: 'moon', label: 'REST', size: phone || short ? 64 : 72, onPress: () => { ctx.sound.play('lamp'); ctx.go('title'); } });
+      if (short) { placeBox(rest, 8, 214); el.appendChild(rest); } else row.appendChild(rest);
     }
     row.style.bottom = `${safeB + 6}px`;
-    if (phone) { row.style.left = '124px'; row.style.right = '4px'; row.style.gap = '10px'; }
+    if (short) { row.style.bottom = 'auto'; row.style.top = '6px'; row.style.left = 'auto'; row.style.right = '8px'; row.style.flexDirection = 'column'; row.style.gap = '8px'; row.style.width = `${sideW - 8}px`; row.style.alignItems = 'center'; }
+    else if (phone) { row.style.left = '124px'; row.style.right = '4px'; row.style.gap = '10px'; }
     else if (!land) { row.style.left = '150px'; row.style.right = ctx.save.together ? '150px' : '12px'; row.style.gap = '22px'; }
     // caption
-    caption = makeCaption(ctx, el, { left: land ? 250 : phone ? 8 : 150, right: land ? 250 : phone ? 8 : ctx.save.together ? 150 : 12, bottom: phone ? 156 : safeB + 6 + 84 + 34 + 10, minH: phone ? 78 : 70 });
+    caption = makeCaption(ctx, el, { left: short ? 112 : land ? 250 : phone ? 8 : 150, right: short ? 112 : land ? 250 : phone ? 8 : ctx.save.together ? 150 : 12, bottom: short ? 5 : phone ? 156 : safeB + 6 + 84 + 34 + 10, minH: short ? 86 : phone ? 78 : 70 });
+    if (short) caption.el.classList.add('short');
     caption.el.classList.add('slim'); caption.el.style.zIndex = '6';
     caption.el.style.display = 'none';
 
@@ -249,7 +256,8 @@ export function mount(ctx, args = {}) {
     }
     const vtop = C.safeT + C.top + 2;
     viewer.style.top = `${vtop}px`;
-    const area = { x: 24, y: 6, w: vp.w - 48, h: vp.h - vtop - 6 - safeB - 150 };
+    if (short) viewer.style.left = '104px';
+    const area = short ? { x: 8, y: 4, w: vp.w - 104 - 8 - 104, h: vp.h - vtop - 104 } : { x: 24, y: 6, w: vp.w - 48, h: vp.h - vtop - 6 - safeB - 150 };
     let best = 40;
     for (let w = 210; w >= 44; w -= 2) {
       let lines = 1; let used = 0;
@@ -276,16 +284,18 @@ export function mount(ctx, args = {}) {
       body.appendChild(box);
     }
     viewer.appendChild(body);
-    const vcap = makeCaption(ctx, viewer, { left: 12, right: 12, bottom: safeB + (phone ? 96 : 100), minH: 70 });
+    const vcap = makeCaption(ctx, viewer, { left: short ? 8 : 12, right: short ? 104 : 12, bottom: short ? 5 : safeB + (phone ? 96 : 100), minH: short ? 86 : 70 });
+    if (short) vcap.el.classList.add('short');
     vcap.el.style.zIndex = '55'; vcap.el.style.display = 'none'; const vsay = vcap.say; vcap.say = (l, o) => { vcap.el.style.display = ''; vsay(l, o); };
     const btns = h('div', 'view-buttons');
     if (shown) btns.appendChild(disc({ name: 'play', glyph: 'play', label: 'PLAY AGAIN', size: sbtn, onPress: () => { ctx.sound.play('tick'); ctx.play = null; ctx.speech.cancel(); ctx.go('puzzle', { puzzleId: shown.id, replay: true, fresh: true }); } }));
     if (browse && solvedList.length > 1) {
-      btns.prepend(disc({ name: 'vprev', glyph: 'prev', label: 'PREV', size: phone ? 64 : 72, onPress: () => { ctx.sound.play('page'); openViewer(null, (bi + solvedList.length - 1) % solvedList.length); } }));
-      btns.appendChild(disc({ name: 'vnext', glyph: 'next', label: 'NEXT', size: phone ? 64 : 72, onPress: () => { ctx.sound.play('page'); openViewer(null, (bi + 1) % solvedList.length); } }));
+      btns.prepend(disc({ name: 'vprev', glyph: 'prev', label: 'PREV', size: phone || short ? 64 : 72, onPress: () => { ctx.sound.play('page'); openViewer(null, (bi + solvedList.length - 1) % solvedList.length); } }));
+      btns.appendChild(disc({ name: 'vnext', glyph: 'next', label: 'NEXT', size: phone || short ? 64 : 72, onPress: () => { ctx.sound.play('page'); openViewer(null, (bi + 1) % solvedList.length); } }));
     }
-    btns.appendChild(disc({ name: 'closeView', glyph: 'x', label: 'CLOSE', size: phone ? 64 : 72, onPress: () => { ctx.sound.play('tick'); closeViewer(); } }));
+    btns.appendChild(disc({ name: 'closeView', glyph: 'x', label: 'CLOSE', size: phone || short ? 64 : 72, onPress: () => { ctx.sound.play('tick'); closeViewer(); } }));
     btns.style.bottom = `${safeB + 6}px`; if (phone) btns.style.gap = '6px';
+    if (short) { btns.style.bottom = 'auto'; btns.style.top = '4px'; btns.style.left = 'auto'; btns.style.right = '8px'; btns.style.flexDirection = 'column'; btns.style.gap = '6px'; btns.style.width = '96px'; btns.style.alignItems = 'center'; }
     viewer.appendChild(btns);
     el.appendChild(viewer);
   }

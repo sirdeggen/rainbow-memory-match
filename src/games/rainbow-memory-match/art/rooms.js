@@ -10,6 +10,9 @@ import { barBottom } from '../logic/layout.js';
 // behind the control bar.
 let FX = null;
 const fix = (n, x, y, w, h) => { if (FX) FX.push({ n, x, y, w, h }); };
+/** A phone on its side: the controls stand in rails 104 px wide at both edges, so nothing is hung there. */
+const isShort = (W, H) => W > H && H <= 520;
+const RAIL = 112;
 
 const woodUrl = () => texture('mahogany').toDataURL('image/jpeg', 0.8);
 let woodCache = null;
@@ -107,7 +110,7 @@ function hall(W, H, land) {
   s += dado(W, dadoTop, wb);
   s += floor(W, H, wb);
   // the fanlight and the morning beam
-  const bar = barBottom(W) + 10;
+  const bar = barBottom(W, H) + 10;
   const fx = land ? W * 0.56 : W * 0.5; const fw = land ? 150 : 170; const fy = Math.max(land ? 20 : H * 0.06, bar);
   s += arched(fx - fw / 2, fy, fw, dadoTop - fy - 10, { id: 'fan' });
   fix('fanlight', fx - fw / 2 - 4, fy - 4, fw + 8, dadoTop - fy);
@@ -116,15 +119,16 @@ function hall(W, H, land) {
   // pictures on the wall: framed silhouettes of a moth and a shell, as in a museum
   const frame = (x, y, w, h, inner) => `<g><rect x="${r2(x)}" y="${r2(y)}" width="${r2(w)}" height="${r2(h)}" fill="#E2BF63" stroke="#4A3210" stroke-width="3"/><rect x="${r2(x + 6)}" y="${r2(y + 6)}" width="${r2(w - 12)}" height="${r2(h - 12)}" fill="#F1E6C6"/>${inner}</g>`;
   const fy2 = Math.max(land ? 36 : H * 0.07, bar - 20 + 2);
-  const mx = W < 500 ? 8 : W * 0.08;
+  const mx = W < 500 ? 8 : isShort(W, H) ? RAIL + 8 : W * 0.08;
   fix('moth picture', mx, fy2 + 20, 84, 104);
   s += frame(mx, fy2 + 20, 84, 104, `<path d="M${r2(mx + 42)} ${fy2 + 58}q-24 -22 -28 4q4 22 28 12q24 10 28 -12q-4 -26 -28 -4z" fill="#D9A24A" stroke="#241F2B" stroke-width="1.600"/><path d="M${r2(mx + 42)} ${fy2 + 58}v40" stroke="#241F2B" stroke-width="2"/>`);
-  if (land) fix('shell picture', W * 0.74, fy2 + 24, 96, 76);
-  if (land) s += frame(W * 0.74, fy2 + 24, 96, 76, `<path d="M${r2(W * 0.74 + 48)} ${fy2 + 100}q-34 -4 -28 -34q26 -22 54 4q-6 22 -26 30z" fill="#E9A5A0" stroke="#241F2B" stroke-width="1.600"/><path d="M${r2(W * 0.74 + 30)} ${fy2 + 80}q18 -10 34 0M${r2(W * 0.74 + 36)} ${fy2 + 90}q12 -6 24 0" fill="none" stroke="#241F2B" stroke-width="1"/>`);
+  if (land && !isShort(W, H)) fix('shell picture', W * 0.74, fy2 + 24, 96, 76);
+  if (land && !isShort(W, H)) s += frame(W * 0.74, fy2 + 24, 96, 76, `<path d="M${r2(W * 0.74 + 48)} ${fy2 + 100}q-34 -4 -28 -34q26 -22 54 4q-6 22 -26 30z" fill="#E9A5A0" stroke="#241F2B" stroke-width="1.600"/><path d="M${r2(W * 0.74 + 30)} ${fy2 + 80}q18 -10 34 0M${r2(W * 0.74 + 36)} ${fy2 + 90}q12 -6 24 0" fill="none" stroke="#241F2B" stroke-width="1"/>`);
   // the clock at the right, umbrella stand at the left
   const cw = land ? 98 : 90; const ch = Math.min(land ? H * 0.5 : H * 0.34, wb + 22 - bar);
-  fix('clock', land ? W * 0.865 : W * 0.78, wb + 22 - ch, cw, ch);
-  s += clock(land ? W * 0.865 : W * 0.78, wb + 22 - ch, cw, ch);
+  const clx = isShort(W, H) ? W - RAIL - cw - 6 : land ? W * 0.865 : W * 0.78;
+  fix('clock', clx, wb + 22 - ch, cw, ch);
+  s += clock(clx, wb + 22 - ch, cw, ch);
   s += umbrellaStand(land ? W * 0.075 : W * 0.1, wb + (H - wb) * 0.36, land ? 1 : 0.9);
   // a runner of red carpet down the middle
   const cx0 = W * 0.5; const top = wb + 4;
@@ -136,14 +140,21 @@ const RIB = ['#B8323F', '#D9A92E', '#4F8A4A', '#3A68A8', '#7A4F9A', '#D9782B'];
 
 /** Where the title's cabinet and name plate are (shared by the picture and the lettering). */
 export function titleLayout(W, H, land) {
+  if (isShort(W, H)) {
+    // a phone on its side: the cabinet and its plate on the left, the children large on the right, the buttons on the desk
+    const cab = { x: 112, y: 114, w: 450, h: 184 };
+    const plate = { x: 124, y: 26, w: 368, h: 76 };
+    const gap = 8; const dw = (cab.w - 28 - gap * 2) / 3; const dh = (cab.h - 28 - gap) / 2;
+    return { cab, plate, drawers: Array.from({ length: 6 }, (_, i) => ({ x: cab.x + 14 + (i % 3) * (dw + gap), y: cab.y + 14 + Math.floor(i / 3) * (dh + gap), w: dw, h: dh })) };
+  }
   if (W < 500) {
     const cab = { x: W * 0.05, y: H * 0.27, w: W * 0.9, h: H * 0.27 };
-    const plate = { x: W * 0.06, y: barBottom(W) + 2, w: W * 0.88, h: H * 0.27 - barBottom(W) - 2 };
+    const plate = { x: W * 0.06, y: barBottom(W, H) + 2, w: W * 0.88, h: H * 0.27 - barBottom(W, H) - 2 };
     const gap = 8; const dw = (cab.w - 28 - gap * 2) / 3; const dh = (cab.h - 28 - gap) / 2;
     return { cab, plate, drawers: Array.from({ length: 6 }, (_, i) => ({ x: cab.x + 14 + (i % 3) * (dw + gap), y: cab.y + 14 + Math.floor(i / 3) * (dh + gap), w: dw, h: dh })) };
   }
   const cab = land ? { x: W * 0.05, y: H * 0.32, w: W * 0.57, h: H * 0.4 } : { x: W * 0.07, y: H * 0.3, w: W * 0.86, h: H * 0.32 };
-  const plate = land ? { x: cab.x + cab.w * 0.08, y: Math.max(H * 0.17, barBottom(W) + 2), w: cab.w * 0.84, h: H * 0.13 } : { x: W * 0.1, y: Math.max(H * 0.115, barBottom(W) + 2), w: W * 0.8, h: H * 0.16 };
+  const plate = land ? { x: cab.x + cab.w * 0.08, y: Math.max(H * 0.17, barBottom(W, H) + 2), w: cab.w * 0.84, h: H * 0.13 } : { x: W * 0.1, y: Math.max(H * 0.115, barBottom(W, H) + 2), w: W * 0.8, h: H * 0.16 };
   const cols = 3; const rows = 2;
   const gap = 10; const dw = (cab.w - 28 - gap * (cols - 1)) / cols; const dh = (cab.h - 28 - gap * (rows - 1)) / rows;
   const drawers = [];
@@ -157,7 +168,7 @@ function title(W, H, land) {
   let s = wall(W, H, 0, wb, { id: 'tt' });
   s += dado(W, wb - Math.max(70, H * 0.09), wb) + floor(W, H, wb, { cx: land ? 0.4 : 0.5 });
   // the window and the beam
-  const wx = land ? W * 0.7 : W * 0.02; const ww = land ? W * 0.2 : W * 0.12; const wy = land ? Math.max(H * 0.06, barBottom(W) + 8) : H * 0.22; const wh = land ? H * 0.56 - wy : H * 0.34;
+  const wx = isShort(W, H) ? W * 0.63 : land ? W * 0.7 : W * 0.02; const ww = isShort(W, H) ? W * 0.12 : land ? W * 0.2 : W * 0.12; const wy = land ? Math.max(H * 0.06, barBottom(W, H) + 8) : H * 0.22; const wh = land ? H * 0.56 - wy : H * 0.34;
   fix('window', wx, wy, ww, wh);
   s += arched(wx, wy, ww, wh, { id: 'tw' });
   s += beam(wx + ww / 2, wy + wh * 0.6, land ? W * 0.12 : W * 0.7, H * 0.96, ww * 0.35, ww * 1.1, '#FFE7A8', 0.3, 'tb');
@@ -184,11 +195,11 @@ function title(W, H, land) {
   // enamel ribbon tabs under the plate
   RIB.forEach((c, i) => { s += `<rect x="${r2(plate.x + plate.w * 0.2 + i * plate.w * 0.1)}" y="${r2(plate.y + plate.h + 2)}" width="${r2(plate.w * 0.07)}" height="9" fill="${c}" stroke="#4A3210" stroke-width="1.500"/>`; });
   // desk edge
-  const dy = land ? H * 0.8 : W < 500 ? H * 0.66 : H * 0.78;
+  const dy = isShort(W, H) ? H * 0.82 : land ? H * 0.8 : W < 500 ? H * 0.66 : H * 0.78;
   s += `<defs><linearGradient id="dk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2E5A40"/><stop offset="1" stop-color="#162A1E"/></linearGradient></defs>`;
   s += `<rect x="0" y="${r2(dy)}" width="${W}" height="${r2(H - dy)}" fill="url(#dk)"/><rect x="0" y="${r2(dy - 10)}" width="${W}" height="12" fill="#7B3A1F" stroke="#1d0c07" stroke-width="2"/><rect x="0" y="${r2(dy - 10)}" width="${W}" height="4" fill="#B8903A"/>`;
   // the Keeper's blotter with an open ledger, and a pool of lamplight across the desk (landscape; the portrait desk is under the buttons)
-  if (land) {
+  if (land && !isShort(W, H)) {
     const bx = W * 0.665; const bw = W * 0.325; const by = dy + 12; const bh = H - dy - 26;
     s += `<defs><radialGradient id="tbl" cx=".55" cy=".2" r=".8"><stop offset="0" stop-color="#FFE29A" stop-opacity=".4"/><stop offset="1" stop-color="#FFE29A" stop-opacity="0"/></radialGradient></defs>`;
     s += `<rect x="${r2(bx)}" y="${r2(by)}" width="${r2(bw)}" height="${r2(bh)}" rx="7" fill="#4A1620" stroke="#B8903A" stroke-width="3"/><rect x="${r2(bx + 8)}" y="${r2(by + 8)}" width="${r2(bw - 16)}" height="${r2(bh - 16)}" rx="4" fill="none" stroke="#B8903A" stroke-width="1" opacity=".55"/>`;
@@ -215,25 +226,26 @@ function study(W, H, land) {
   // a worn oxblood rug under the place where Audrey stands
   s += `<ellipse cx="${r2(land ? 96 : W * 0.12)}" cy="${r2(H * 0.93)}" rx="${r2(land ? 150 : W * 0.3)}" ry="${r2(H * 0.05)}" fill="#6E1520" stroke="#B8903A" stroke-width="3" opacity=".9"/><ellipse cx="${r2(land ? 96 : W * 0.12)}" cy="${r2(H * 0.93)}" rx="${r2(land ? 124 : W * 0.25)}" ry="${r2(H * 0.037)}" fill="none" stroke="#B8903A" stroke-width="1.5" opacity=".7"/>`;
   // pinned engraved plates: a leaf, a moth, a shell and a feather, each held by a brass pin
-  const bar0 = barBottom(W);
+  const bar0 = barBottom(W, H);
   const plates = [
     { x: 22, y: land ? 168 : bar0 + 6, r: -5, g: '<path d="M0 -20Q16 -6 0 18Q-16 -6 0 -20zM0 -16V20" fill="#A8C078" stroke="#2a3a1a" stroke-width="1.4"/>' },
     { x: 96, y: land ? 160 : bar0 + 2, r: 4, g: '<path d="M0 -4Q-20 -22 -22 -4Q-18 14 0 8Q18 14 22 -4Q20 -22 0 -4zM0 -10V14" fill="#D9B07A" stroke="#4a3320" stroke-width="1.4"/><path d="M-3 -10l-5 -8M3 -10l5 -8" stroke="#4a3320" stroke-width="1.2"/>' },
     { x: 58, y: land ? 262 : bar0 + 100, r: -3, g: '<path d="M-16 8Q-18 -14 4 -16Q20 -14 18 4Q14 18 -4 16Q-10 10 -2 4Q6 2 6 -4" fill="#F0C8A8" stroke="#6a3a22" stroke-width="1.4"/>' },
   ];
+  if (isShort(W, H)) plates.length = 0; // a phone on its side has no wall to spare: the rails and the table cover it
   for (const p of plates) fix('pinned plate', p.x, p.y, 64, 82);
   for (const p of plates) s += `<g transform="translate(${r2(p.x)} ${r2(p.y)}) rotate(${p.r})"><rect x="0" y="0" width="64" height="82" fill="#F1E6C6" stroke="#4A3320" stroke-width="2"/><rect x="5" y="5" width="54" height="72" fill="none" stroke="#4A3320" stroke-width=".8" opacity=".6"/><g transform="translate(32 40)">${p.g}</g><path d="M14 70h36" stroke="#4A3320" stroke-width=".8" opacity=".6"/><circle cx="32" cy="5" r="4.2" fill="#E2BF63" stroke="#4A3210" stroke-width="1.2"/></g>`;
   // a shelf of glass domes on brass brackets
   const sy = land ? 372 : bar0 + 214; const sx = land ? 14 : 14;
-  s += `<rect x="${sx}" y="${sy}" width="156" height="10" fill="#7B3A1F" stroke="#1d0c07" stroke-width="2.4"/><rect x="${sx}" y="${sy}" width="156" height="3" fill="rgba(255,200,140,.35)"/>`;
-  for (const bx of [sx + 20, sx + 124]) s += `<path d="M${bx} ${sy + 10}v16l-12 -4v-12" fill="#B8903A" stroke="#4A3210" stroke-width="1.6"/>`;
-  [[0.2, '<ellipse cx="0" cy="-8" rx="9" ry="6" fill="#F4EEDD" stroke="#241F2B" stroke-width="1.2"/>'], [0.62, '<path d="M-10 -2Q-12 -18 2 -16Q12 -12 8 -2z" fill="#E8C9A0" stroke="#241F2B" stroke-width="1.2"/>']].forEach(([fx, g]) => {
+  if (!isShort(W, H)) s += `<rect x="${sx}" y="${sy}" width="156" height="10" fill="#7B3A1F" stroke="#1d0c07" stroke-width="2.4"/><rect x="${sx}" y="${sy}" width="156" height="3" fill="rgba(255,200,140,.35)"/>`;
+  if (!isShort(W, H)) for (const bx of [sx + 20, sx + 124]) s += `<path d="M${bx} ${sy + 10}v16l-12 -4v-12" fill="#B8903A" stroke="#4A3210" stroke-width="1.6"/>`;
+  if (!isShort(W, H)) [[0.2, '<ellipse cx="0" cy="-8" rx="9" ry="6" fill="#F4EEDD" stroke="#241F2B" stroke-width="1.2"/>'], [0.62, '<path d="M-10 -2Q-12 -18 2 -16Q12 -12 8 -2z" fill="#E8C9A0" stroke="#241F2B" stroke-width="1.2"/>']].forEach(([fx, g]) => {
     const cx = sx + 156 * fx + 20;
     s += `<g transform="translate(${r2(cx)} ${sy})"><path d="M-22 0Q-24 -50 0 -54Q24 -50 22 0z" fill="rgba(210,235,240,.16)" stroke="rgba(235,248,250,.7)" stroke-width="1.6"/><circle cx="0" cy="-56" r="3" fill="#E2BF63" stroke="#4A3210" stroke-width="1"/>${g}<ellipse cx="0" cy="0" rx="24" ry="4" fill="#B8903A" stroke="#4A3210" stroke-width="1.4"/></g>`;
   });
   // the pendant lamp: a green glass shade on a cord, and the pool of warm light it throws down the wall to the rug
   const lx = land ? 98 : W * 0.5; const ly = land ? 150 : 100;
-  if (land) {
+  if (land && !isShort(W, H)) {
     s += `<defs><linearGradient id="syl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE29A" stop-opacity=".55"/><stop offset="1" stop-color="#FFE29A" stop-opacity="0"/></linearGradient></defs>`;
     s += `<path d="M${r2(lx - 26)} ${r2(ly + 16)}L${r2(lx - 150)} ${r2(H)}H${r2(lx + 150)}L${r2(lx + 26)} ${r2(ly + 16)}z" fill="url(#syl)"/>`;
     s += `<path d="M${r2(lx)} 0V${r2(ly - 20)}" stroke="#241F2B" stroke-width="3"/><path d="M${r2(lx - 30)} ${r2(ly + 18)}Q${r2(lx - 26)} ${r2(ly - 20)} ${r2(lx)} ${r2(ly - 22)}Q${r2(lx + 26)} ${r2(ly - 20)} ${r2(lx + 30)} ${r2(ly + 18)}z" fill="#3E8F6A" stroke="#1d3a2a" stroke-width="2.4"/><path d="M${r2(lx - 18)} ${r2(ly - 12)}Q${r2(lx - 16)} ${r2(ly + 4)} ${r2(lx - 20)} ${r2(ly + 14)}" stroke="rgba(255,255,255,.5)" stroke-width="2.4" fill="none"/><rect x="${r2(lx - 32)}" y="${r2(ly + 16)}" width="64" height="5" fill="#B8903A" stroke="#4A3210" stroke-width="1.4"/><ellipse cx="${r2(lx)}" cy="${r2(ly + 22)}" rx="14" ry="5" fill="#FFF1B4"/>`;
@@ -243,24 +255,24 @@ function study(W, H, land) {
 
 /** Where things sit in the cabinet room (shared by the picture and the live layers). */
 export function cabinetLayout(W, H, K) {
-  const phone = K === 'phone'; const land = K === 'land';
+  const phone = K === 'phone'; const land = K === 'land' || K === 'short';
   const top = (phone ? 47 : 24) + 100;
   const sc = phone ? 1 : land ? Math.max(1, Math.min(W / 1024, H / 768)) : Math.max(1, Math.min(W / 768, H / 1024));
-  const dw = Math.round((phone ? 168 : land ? 200 : 220) * sc); const dh = Math.round((phone ? 100 : land ? 146 : 128) * sc); const gap = 14;
+  const dw = K === 'short' ? 130 : Math.round((phone ? 168 : land ? 200 : 220) * sc); const dh = K === 'short' ? 98 : Math.round((phone ? 100 : land ? 146 : 128) * sc); const gap = K === 'short' ? 10 : 14;
   const cols = phone ? 2 : 3; const rows = phone ? 3 : 2;
   const cabW = cols * dw + (cols - 1) * gap + 28; const cabH = rows * dh + (rows - 1) * gap + 28;
-  const cab = land ? { x: 34, y: top + 44, w: cabW, h: cabH } : { x: (W - cabW) / 2, y: phone ? top + 150 : barBottom(W) + 24 + 168 + 30, w: cabW, h: cabH };
-  const win = land ? { x: cab.x + cab.w + 40, y: Math.max(top + 26, barBottom(W) + 16), w: W - (cab.x + cab.w + 40) - 34, h: Math.min(cab.h - 20, 310) }
-    : phone ? { x: 14, y: top + 24, w: W - 28, h: 112 } : { x: (W - 640) / 2, y: barBottom(W) + 24, w: 640, h: 168 };
+  const cab = K === 'short' ? { x: RAIL, y: 34, w: cabW, h: cabH } : land ? { x: 34, y: top + 44, w: cabW, h: cabH } : { x: (W - cabW) / 2, y: phone ? top + 150 : barBottom(W, H) + 24 + 168 + 30, w: cabW, h: cabH };
+  const win = K === 'short' ? { x: cab.x + cab.w + 34, y: 38, w: W - RAIL - 14 - (cab.x + cab.w + 34), h: cab.h - 24 } : land ? { x: cab.x + cab.w + 40, y: Math.max(top + 26, barBottom(W, H) + 16), w: W - (cab.x + cab.w + 40) - 34, h: Math.min(cab.h - 20, 310) }
+    : phone ? { x: 14, y: top + 24, w: W - 28, h: 112 } : { x: (W - 640) / 2, y: barBottom(W, H) + 24, w: 640, h: 168 };
   fix('garden window', win.x - 14, win.y - 14, win.w + 28, win.h + 28);
   const drawers = [];
   for (let i = 0; i < 6; i += 1) drawers.push({ x: cab.x + 14 + (i % cols) * (dw + gap), y: cab.y + 14 + Math.floor(i / cols) * (dh + gap), w: dw, h: dh });
-  const deskY = land ? Math.max(cab.y + cab.h + 34, H * 0.7) : cab.y + cab.h + (phone ? 34 : 30);
+  const deskY = K === 'short' ? cab.y + cab.h + 30 : land ? Math.max(cab.y + cab.h + 34, H * 0.7) : cab.y + cab.h + (phone ? 34 : 30);
   return { cab, win, drawers, deskY, dw, dh };
 }
 
 function cabinetRoom(W, H, land) {
-  const K = W < 500 ? 'phone' : land ? 'land' : 'portrait';
+  const K = W < 500 ? 'phone' : isShort(W, H) ? 'short' : land ? 'land' : 'portrait';
   const L = cabinetLayout(W, H, K);
   const wb = L.deskY - 8;
   let s = wall(W, H, 0, wb, { id: 'cb', base: '#1F3B33', base2: '#14281f', motif: '#B8903A', op: 0.16 });
@@ -311,10 +323,11 @@ function gallery(W, H, land) {
   s += dado(W, wb - Math.max(80, H * 0.11), wb);
   s += floor(W, H, wb, { tint: 'rgba(10,22,18,.35)', sheen: 'rgba(157,180,176,.20)', cx: land ? 0.62 : 0.55 });
   // tall windows on the right, grey-green light and rain
-  const nW = land ? 3 : 2; const ww = land ? W * 0.1 : W * 0.2;
-  const gBottom = H * 0.04 + wb - H * 0.12 - Math.max(80, H * 0.11) * 0.2; const gy0 = Math.max(H * 0.04, barBottom(W) + 10);
+  const nW = land && !isShort(W, H) ? 3 : 2; const ww = land ? W * 0.1 : W * 0.2;
+  const gBottom = H * 0.04 + wb - H * 0.12 - Math.max(80, H * 0.11) * 0.2; const gy0 = Math.max(H * 0.04, barBottom(W, H) + 10);
   for (let i = 0; i < nW; i += 1) {
     const x = (land ? W * 0.58 : W * 0.52) + i * (ww + (land ? W * 0.045 : W * 0.06));
+    fix('window', x, gy0, ww, gBottom - gy0);
     s += arched(x, gy0, ww, gBottom - gy0, { id: `gw${i}`, glow: '#9DB4B0', sky: ['#B7C8C6', '#8FA7A6'], frame: '#14281f' });
     s += `<g clip-path="inset(0)" stroke="rgba(255,255,255,.35)" stroke-width="1.200">${Array.from({ length: 10 }, (_, k) => `<path d="M${r2(x + 6 + k * (ww / 10))} ${r2(gy0 + H * 0.02 + (k * 37) % 40)}l-3 ${r2(30 + (k * 13) % 30)}"/>`).join('')}</g>`;
   }
@@ -322,7 +335,7 @@ function gallery(W, H, land) {
   // plaster casts along the left wall
   const n = land ? 3 : 2;
   for (let i = 0; i < n; i += 1) {
-    const sc = 1 - i * 0.18; const px = W * (0.05 + i * (land ? 0.15 : 0.22)); const ph = (land ? 74 : 64) * sc;
+    const sc = 1 - i * 0.18; const px = isShort(W, H) ? W * (0.69 + i * 0.1) : W * (0.05 + i * (land ? 0.15 : 0.22)); const ph = (land ? 74 : 64) * sc;
     s += pedestal(px, wb - ph + 12 + i * 8, 56 * sc, ph, CASTS[i % 3].replace(/stroke-width="2"/g, ''));
   }
   // wet footprints leading in
@@ -371,13 +384,14 @@ function nursery(W, H, land) {
   let s = wall(W, H, 0, wb, { id: 'n4', base: '#232B52', base2: '#161c3a', motif: '#B8903A', op: 0.3 });
   s += dado(W, wb - Math.max(70, H * 0.1), wb) + floor(W, H, wb, { sheen: 'rgba(255,180,94,.18)', cx: 0.5 });
   // window with blossom and blue evening
-  const wx = land ? W * 0.62 : W * 0.54; const ww = land ? W * 0.22 : W * 0.34; const wy = Math.max(H * 0.07, barBottom(W) + 14); const wh = wb - Math.max(70, H * 0.1) - wy - 14;
+  const wx = isShort(W, H) ? W * 0.62 - 20 : land ? W * 0.62 : W * 0.54; const ww = land ? W * 0.22 : W * 0.34; const wy = Math.max(H * 0.07, barBottom(W, H) + 14); const wh = wb - Math.max(70, H * 0.1) - wy - 14;
+  fix('window', wx - 12, wy - 12, ww + 24, wh + 24);
   s += `<rect x="${r2(wx - 12)}" y="${r2(wy - 12)}" width="${r2(ww + 24)}" height="${r2(wh + 24)}" fill="#4A2012" stroke="#1d0c07" stroke-width="3"/><rect x="${r2(wx)}" y="${r2(wy)}" width="${r2(ww)}" height="${r2(wh)}" fill="#3A4C7A"/>${rg('ns', 0, wy, 0, wy + wh, [[0, '#2A3A6A'], [1, '#6A7AAA']])}${rect(wx, wy, ww, wh, 'url(#ns)')}`;
   s += `<g stroke="#4A2012" stroke-width="5"><path d="M${r2(wx + ww / 2)} ${r2(wy)}V${r2(wy + wh)}M${r2(wx)} ${r2(wy + wh * 0.5)}H${r2(wx + ww)}"/></g>`;
   for (let i = 0; i < 22; i += 1) { const bxp = wx + ((i * 53) % ww); const byp = wy + ((i * 31) % (wh * 0.6)); s += `<circle cx="${r2(bxp)}" cy="${r2(byp)}" r="${5 + (i % 3)}" fill="#F7D7E0" stroke="#C98AA0" stroke-width="1"/>`; }
   s += `<path d="M${r2(wx - 10)} ${r2(wy + 30)}Q${r2(wx + ww * 0.4)} ${r2(wy + 10)} ${r2(wx + ww + 10)} ${r2(wy + 50)}" stroke="#4A2012" stroke-width="7" fill="none"/>`;
   // shelf with nests under glass domes
-  const sy = Math.max(land ? H * 0.22 : H * 0.17, barBottom(W) + 16); const sx = W * 0.05; const sw = land ? W * 0.45 : W * 0.4;
+  const sy = Math.max(land ? H * 0.22 : H * 0.17, barBottom(W, H) + 16); const sx = W * 0.05; const sw = land ? W * 0.45 : W * 0.4;
   s += `<rect x="${r2(sx)}" y="${r2(sy + 56)}" width="${r2(sw)}" height="10" fill="#6a3a1c" stroke="#1d0c07" stroke-width="2.500"/>`;
   for (let i = 0; i < 3; i += 1) { const dx = sx + 20 + i * (sw / 3); s += `<g><path d="M${r2(dx)} ${r2(sy + 56)}v-38a22 22 0 0 1 44 0v38z" fill="rgba(200,225,255,.18)" stroke="rgba(220,240,255,.7)" stroke-width="2.500"/><ellipse cx="${r2(dx + 22)}" cy="${r2(sy + 50)}" rx="19" ry="6" fill="#B8905A" stroke="#4a3010" stroke-width="1.500"/><ellipse cx="${r2(dx + 16)}" cy="${r2(sy + 44)}" rx="5" ry="6.500" fill="${['#7CC0DE', '#8FC4B0', '#F3ECD8'][i]}" stroke="#241F2B" stroke-width="1"/><ellipse cx="${r2(dx + 28)}" cy="${r2(sy + 45)}" rx="5" ry="6.500" fill="${['#7CC0DE', '#8FC4B0', '#F3ECD8'][i]}" stroke="#241F2B" stroke-width="1"/></g>`; }
   // rocking horse
@@ -396,7 +410,7 @@ function greatHall(W, H, land) {
   let s = wall(W, H, 0, wb, { id: 'g5', base: '#2a1630', base2: '#160b1c', motif: '#7A6AA8', op: 0.16 });
   s += dado(W, wb - Math.max(80, H * 0.11), wb) + floor(W, H, wb, { sheen: 'rgba(214,224,245,.16)', cx: 0.5 });
   // skylight and the moon
-  const sx = W * 0.5; const sw = land ? W * 0.3 : W * 0.5; const sk0 = barBottom(W) + 6;
+  const sx = W * 0.5; const sw = land ? W * 0.3 : W * 0.5; const sk0 = barBottom(W, H) + 6;
   fix('skylight', sx - sw / 2, sk0, sw, H * 0.22);
   s += `<g transform="translate(0 ${r2(sk0)})">`;
   s += `<path d="M${r2(sx - sw / 2)} 0H${r2(sx + sw / 2)}L${r2(sx + sw * 0.38)} ${r2(H * 0.22)}H${r2(sx - sw * 0.38)}z" fill="#1d1a3e" stroke="#B8903A" stroke-width="4"/>${rg('sk', 0, 0, 0, H * 0.22, [[0, '#14122A'], [1, '#6A5A9A']])}<path d="M${r2(sx - sw / 2 + 6)} 0H${r2(sx + sw / 2 - 6)}L${r2(sx + sw * 0.36)} ${r2(H * 0.22 - 6)}H${r2(sx - sw * 0.36)}z" fill="url(#sk)"/>`;
@@ -464,7 +478,7 @@ function rafters(W, H, land) {
   // slats between the rafters
   for (let i = 0; i < 9; i += 1) s += `<path d="M${r2(W * (0.04 + i * 0.115))} ${r2(H * (0.02 + (i % 3) * 0.02))}l${r2(i % 2 ? 14 : -14)} ${r2(H * 0.8)}" stroke="rgba(0,0,0,.35)" stroke-width="3"/>`;
   // the round attic window and its beam
-  const wx = land ? W * 0.2 : W * 0.24; const wr = Math.min(W, H) * 0.1; const wy = Math.max(H * 0.26, barBottom(W) + wr + 18);
+  const wx = land ? W * 0.2 : W * 0.24; const wr = Math.min(W, H) * 0.1; const wy = Math.max(H * 0.26, barBottom(W, H) + wr + 18);
   fix('attic window', wx - wr - 12, wy - wr - 12, 2 * wr + 24, 2 * wr + 24);
   s += `<circle cx="${r2(wx)}" cy="${r2(wy)}" r="${r2(wr + 12)}" fill="#3a2214" stroke="#1d0c07" stroke-width="4"/><circle cx="${r2(wx)}" cy="${r2(wy)}" r="${r2(wr)}" fill="#FFE7A8"/><path d="M${r2(wx - wr)} ${r2(wy)}H${r2(wx + wr)}M${r2(wx)} ${r2(wy - wr)}V${r2(wy + wr)}" stroke="#3a2214" stroke-width="6"/><circle cx="${r2(wx)}" cy="${r2(wy)}" r="${r2(wr * 2.4)}" fill="#FFE7A8" opacity=".14"/>`;
   s += beam(wx, wy, land ? W * 0.62 : W * 0.55, H * 0.98, wr * 0.8, wr * 2.2, '#FFE7A8', 0.36, 'br');
@@ -483,13 +497,13 @@ function rafters(W, H, land) {
 /** The two open windows of the night hall, as rects. */
 export function nightWindows(W, H, land) {
   const wb = land ? H * 0.58 : H * 0.54;
-  return (land ? [W * 0.06, W * 0.82] : [W * 0.03, W * 0.8]).map((x) => ({ x, y: H * 0.3, w: W * (land ? 0.11 : 0.17), h: wb - H * 0.3 - 20 }));
+  return (isShort(W, H) ? [RAIL + 4, W - RAIL - 4 - W * 0.11] : land ? [W * 0.06, W * 0.82] : [W * 0.03, W * 0.8]).map((x) => ({ x, y: H * 0.3, w: W * (land ? 0.11 : 0.17), h: wb - H * 0.3 - 20 }));
 }
 
 function night(W, H, land) {
   let s = greatHall(W, H, land);
   const wb = land ? H * 0.58 : H * 0.54;
-  for (const wx of land ? [W * 0.06, W * 0.82] : [W * 0.03, W * 0.8]) {
+  for (const wx of isShort(W, H) ? [RAIL + 4, W - RAIL - 4 - W * 0.11] : land ? [W * 0.06, W * 0.82] : [W * 0.03, W * 0.8]) {
     const ww = W * (land ? 0.11 : 0.17);
     s += arched(wx, H * 0.3, ww, wb - H * 0.3 - 20, { id: `nw${Math.round(wx)}`, glow: '#9a8ad0', sky: ['#14122A', '#3a3a6a'], frame: '#1d0c07' });
     s += `<path d="M${r2(wx + 6)} ${r2(wb - 30)}q${r2(ww * 0.25)} -20 ${r2(ww * 0.5)} -6t${r2(ww * 0.45)} 6v30h-${r2(ww - 12)}z" fill="#10231c" opacity=".9"/>`;
@@ -504,14 +518,15 @@ export const POST = {
   street: streetPost,
   title(x, W, H, land) {
     const { plate } = titleLayout(W, H, land);
-    const lines = land ? ['RAINBOW MEMORY MATCH'] : ['RAINBOW MEMORY', 'MATCH'];
+    const one = land && !isShort(W, H); // one line on a tablet on its side, two lines everywhere else
+    const lines = one ? ['RAINBOW MEMORY MATCH'] : ['RAINBOW MEMORY', 'MATCH'];
     const maxW = plate.w * 0.8;
-    let size = plate.h * (land ? 0.5 : 0.34);
+    let size = plate.h * (one ? 0.5 : 0.34);
     x.textAlign = 'center'; x.textBaseline = 'middle';
     const font = (n) => `${n}px "Goudy Bookletter 1911", Georgia, serif`;
     x.font = font(size);
     const widest = () => Math.max(...lines.map((l) => x.measureText(l.split('').join('\u200A')).width));
-    x.font = font(100); size = Math.min(plate.h * (land ? 0.62 : 0.4), (100 * maxW) / widest()); x.font = font(size);
+    x.font = font(100); size = Math.min(plate.h * (one ? 0.62 : 0.4), (100 * maxW) / widest()); x.font = font(size);
     const cy = plate.y + plate.h / 2; const lh = size * 1.1;
     lines.forEach((l, i) => {
       const yy = cy + (i - (lines.length - 1) / 2) * lh;

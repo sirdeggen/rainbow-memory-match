@@ -21,7 +21,7 @@ export function placeName(save) {
 export function mount(ctx) {
   const { vp } = ctx;
   const k = kind(vp);
-  const land = k === 'land'; const phone = k === 'phone';
+  const land = k === 'land'; const phone = k === 'phone'; const short = k === 'short';
   const { el, ready } = makeStage(ctx, 'title');
   const save = ctx.save;
   const L = titleLayout(vp.w, vp.h, vp.w > vp.h);
@@ -41,14 +41,15 @@ export function mount(ctx) {
   });
 
   // people and Wick
-  const audH = land ? Math.round(vp.h * 0.4) : phone ? 200 : Math.round(vp.h * 0.32);
-  const dy = (vp.w > vp.h ? 0.8 : phone ? 0.66 : 0.78) * vp.h;
-  const fy = land || phone ? dy : dy - 96; // portrait: the girls stand clear of the buttons
-  const audX = land ? vp.w * 0.755 : vp.w * 0.5 - audH * 0.3;
+  // the heroine is the biggest thing on the title after the cabinet: a third of the height or more at every size
+  const audH = short ? Math.round(vp.h * 0.64) : land ? Math.round(vp.h * 0.46) : phone ? 232 : Math.round(vp.h * 0.36);
+  const dy = (short ? 0.82 : vp.w > vp.h ? 0.8 : phone ? 0.66 : 0.78) * vp.h;
+  const fy = land || phone || short ? dy : dy - 96; // portrait: the girls stand clear of the buttons
+  const audX = short ? vp.w * 0.77 - audH * 0.3 : land ? vp.w * 0.74 : vp.w * 0.5 - audH * 0.3;
   const aud = figure(el, 'audrey', { pose: 'showing', height: audH, x: audX, y: fy - audH + 22, z: 4 });
-  const mia = figure(el, 'mia', { pose: 'idle', height: Math.round(audH * 0.9), x: land ? vp.w * 0.655 : vp.w * 0.5 - audH * 0.78, y: fy - audH * 0.9 + 22, z: 3 });
-  const wickH = phone ? 96 : land ? 112 : 110;
-  const wick = figure(el, 'wick', { pose: 'idle', height: wickH, x: land ? L.cab.x + L.cab.w - wickH * 0.8 - 8 : vp.w / 2 - wickH * 0.4, y: L.plate.y - 8 - wickH + 6, z: 2 });
+  const mia = figure(el, 'mia', { pose: 'idle', height: Math.round(audH * 0.9), x: short ? vp.w * 0.77 - audH * 0.78 : land ? vp.w * 0.63 : vp.w * 0.5 - audH * 0.78, y: fy - audH * 0.9 + 22, z: 3 });
+  const wickH = phone ? 96 : short ? 84 : land ? 112 : 110;
+  const wick = figure(el, 'wick', { pose: 'idle', height: wickH, x: short ? L.cab.x + L.cab.w - wickH * 0.8 - 6 : land ? L.cab.x + L.cab.w - wickH * 0.8 - 8 : vp.w / 2 - wickH * 0.4, y: short ? L.cab.y - wickH + 4 : L.plate.y - 8 - wickH + 6, z: 2 });
   figs.push(aud, mia, wick);
   for (const f of [aud, mia]) { const hh = parseFloat(f.el.querySelector('svg').getAttribute('height')); const cut = parseFloat(f.el.style.top) + hh - (fy - 6); if (cut > 0) f.el.style.clipPath = `inset(-60px -60px ${Math.round(cut)}px -60px)`; }
 
@@ -56,19 +57,19 @@ export function mount(ctx) {
   const row = h('div', 'title-buttons');
   el.appendChild(row);
   if (save.hasSave) {
-    row.appendChild(plaque({ name: 'continue', glyph: 'look', label: 'CONTINUE', sub: placeName(save), w: phone ? 310 : 320, hgt: phone ? 84 : 96, onPress: () => { ctx.sound.play('tick'); continueGame(); } }));
-    row.appendChild(plaque({ name: 'newGame', glyph: 'clear', label: 'NEW GAME', w: phone ? 310 : 252, hgt: phone ? 64 : 84, tone: 'brass', onPress: () => { ctx.sound.play('tick'); ctx.go('confirm'); } }));
+    row.appendChild(plaque({ name: 'continue', glyph: 'look', label: 'CONTINUE', sub: placeName(save), w: phone ? 310 : 320, hgt: phone ? 84 : short ? 68 : 96, onPress: () => { ctx.sound.play('tick'); continueGame(); } }));
+    row.appendChild(plaque({ name: 'newGame', glyph: 'clear', label: 'NEW GAME', w: phone ? 310 : short ? 200 : 252, hgt: phone ? 64 : short ? 68 : 84, tone: 'brass', onPress: () => { ctx.sound.play('tick'); ctx.go('confirm'); } }));
   } else {
-    row.appendChild(plaque({ name: 'begin', glyph: 'look', label: 'BEGIN', w: phone ? 310 : 300, hgt: phone ? 84 : 96, onPress: () => { ctx.sound.play('drawer'); ctx.go('opening'); } }));
+    row.appendChild(plaque({ name: 'begin', glyph: 'look', label: 'BEGIN', w: phone ? 310 : short ? 230 : 300, hgt: phone ? 84 : short ? 68 : 96, onPress: () => { ctx.sound.play('drawer'); ctx.go('opening'); } }));
   }
-  row.appendChild(plaque({ name: 'table', glyph: 'table', label: phone ? 'SORTING TABLE' : 'SORTING TABLE', w: phone ? 310 : 286, hgt: phone ? 64 : 84, tone: 'brass wide', onPress: () => { ctx.sound.play('tick'); ctx.go('table'); } }));
+  row.appendChild(plaque({ name: 'table', glyph: 'table', label: phone ? 'SORTING TABLE' : 'SORTING TABLE', w: phone ? 310 : short ? 300 : 286, hgt: phone ? 64 : short ? 68 : 84, tone: 'brass wide', onPress: () => { ctx.sound.play('tick'); ctx.go('table'); } }));
   row.dataset.mode = k;
 
   // home and grown-ups
-  const top = disc({ name: 'home', glyph: 'home', label: 'HOME', size: phone ? 64 : 72, onPress: () => { ctx.sound.play('tick'); ctx.speech.cancel(); ctx.onHome(); } });
-  placeBox(top, phone ? 8 : 24, (phone ? 47 : 24) + 4);
-  const gu = disc({ name: 'grownups', glyph: 'keyhole', label: 'GROWN-UPS', size: phone ? 64 : 72, onPress: () => { ctx.sound.play('tick'); ctx.go('grownups', { from: 'title' }); } });
-  gu.style.right = `${phone ? 8 : 24}px`; gu.style.top = `${(phone ? 47 : 24) + 4}px`;
+  const top = disc({ name: 'home', glyph: 'home', label: 'HOME', size: phone || short ? 64 : 72, onPress: () => { ctx.sound.play('tick'); ctx.speech.cancel(); ctx.onHome(); } });
+  placeBox(top, phone || short ? 8 : 24, (phone ? 47 : short ? 6 : 24) + 4);
+  const gu = disc({ name: 'grownups', glyph: 'keyhole', label: 'GROWN-UPS', size: phone || short ? 64 : 72, onPress: () => { ctx.sound.play('tick'); ctx.go('grownups', { from: 'title' }); } });
+  gu.style.right = `${phone || short ? 8 : 24}px`; gu.style.top = `${(phone ? 47 : short ? 6 : 24) + 4}px`;
   el.append(top, gu);
 
   if (save.welcomeBack && !ctx.sitting.welcomed) {

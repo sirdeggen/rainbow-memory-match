@@ -19,6 +19,20 @@ export async function play({ page, shot, reload, assert, tap, drag }) {
     if (scene) await idle(scene);
   };
   const settle = () => until((s) => s.ready && !s.busy, 'settled');
+  // no child's face is covered by the caption plate or a card
+  const faces = async (where) => {
+    const bad = await page.evaluate(() => {
+      const out = [];
+      const cover = [...document.querySelectorAll('.caption,.card,.sheet,.disc-btn')].filter((e) => { const s = getComputedStyle(e); const q = e.getBoundingClientRect(); return q.width > 0 && s.visibility !== 'hidden' && s.display !== 'none' && +s.opacity > 0.2; });
+      for (const f of document.querySelectorAll('.figure.audrey,.figure.mia')) {
+        const q = f.querySelector('svg')?.getBoundingClientRect(); if (!q || !q.width) continue;
+        const head = { l: q.left + q.width * 0.32, r: q.right - q.width * 0.32, t: q.top + q.height * 0.08, b: q.top + q.height * (f.classList.contains('crop') ? 0.55 : 0.28) };
+        for (const c of cover) { const r = c.getBoundingClientRect(); if (r.left < head.r && r.right > head.l && r.top < head.b && r.bottom > head.t) out.push(`${f.classList.contains('mia') ? 'Mia' : 'Audrey'} is covered by ${c.className.toString().slice(0, 24)}`); }
+      }
+      return out;
+    });
+    assert(bad.length === 0, `faces on ${where}: ${bad.join('; ')}`);
+  };
   // every brass label: 15 px or more of type, whole inside its plate and the screen, and 6 px clear of every other label
   const plates = async (where) => {
     const bad = await page.evaluate(() => {
@@ -88,6 +102,7 @@ export async function play({ page, shot, reload, assert, tap, drag }) {
   s = await until((x) => x.scene === 'drawer' && x.ready && !x.busy && x.sheets, 'drawer interior');
   await shot('drawer');
   await plates('the drawer');
+  await faces('the drawer');
   await press('sheet-little-1', 'puzzle');
   // 4. puzzle one (open): the first pair by drag, the rest by tap
   s = await solveAll(true);
@@ -109,6 +124,7 @@ export async function play({ page, shot, reload, assert, tap, drag }) {
   for (const id of wrong) { await tap(by[id].rect.x, by[id].rect.y); await settle(); }
   await shot('miss');
   await plates('a puzzle');
+  await faces('a puzzle');
   s = await state();
   assert(s.puzzle.loose.length === 2, 'a wrong pair stays face up');
   // tap the felt: both go back down

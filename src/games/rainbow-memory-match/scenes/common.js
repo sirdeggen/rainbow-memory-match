@@ -42,17 +42,19 @@ export function figure(parent, who, { pose = 'idle', height = 280, x = 0, y = 0,
 /** Top bar controls: Home first, then Back, in the same place in every scene. Returns the elements. */
 export function topBar(ctx, parent, { back = null, backLabel = 'BACK' } = {}) {
   const phone = ctx.vp.w < 500;
-  const size = phone ? 64 : 72;
-  const x0 = phone ? 8 : 24;
-  const y0 = (phone ? 47 : 24) + 4;
+  const short = kind(ctx.vp) === 'short';
+  const size = phone || short ? 64 : 72;
+  const x0 = phone || short ? 8 : 24;
+  const y0 = (phone ? 47 : short ? 6 : 24) + 4;
   const home = disc({ name: 'home', glyph: 'home', label: 'HOME', size, onPress: () => { ctx.sound.play('tick'); ctx.speech.cancel(); ctx.onHome(); } });
   placeBox(home, x0, y0);
   parent.appendChild(home);
   const out = { home };
   if (back) {
     const b = disc({ name: 'back', glyph: 'back', label: backLabel, size, onPress: () => { ctx.sound.play('tick'); back(); } });
-    placeBox(b, x0 + size + (phone ? 10 : 18), y0);
     parent.appendChild(b);
+    // on a phone on its side Back stands under Home, in the left rail
+    if (short) placeBox(b, x0, y0 + home.offsetHeight + 8); else placeBox(b, x0 + size + (phone ? 10 : 18), y0);
     out.back = b;
   }
   return out;

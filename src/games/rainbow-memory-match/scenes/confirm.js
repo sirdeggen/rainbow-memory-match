@@ -19,23 +19,24 @@ function cabinetPic(full, w = 164) {
 
 export function mount(ctx) {
   const { vp } = ctx;
-  const k = kind(vp); const phone = k === 'phone';
+  const k = kind(vp); const phone = k === 'phone'; const short = k === 'short';
   const { el, ready } = makeStage(ctx, 'little', { dim: 0.5 });
   topBar(ctx, el, { back: () => ctx.go('title') });
-  const land = k === 'land'; const picW = phone ? 150 : 330;
-  figure(el, 'audrey', { pose: 'pointing', height: phone ? 176 : Math.min(340, vp.h * 0.44), crop: false, x: phone ? 6 : land ? 28 : 34, bottom: 20, z: 3 });
+  const land = k === 'land'; const picW = phone ? 150 : short ? 120 : 330;
+  if (!short) figure(el, 'audrey', { pose: 'pointing', height: phone ? 176 : Math.min(340, vp.h * 0.44), crop: false, x: phone ? 6 : land ? 28 : 34, bottom: 20, z: 3 });
   const panel = h('div', 'confirm');
   const mk = (name, full, label, tone, onPress) => {
     const w = h('div', 'choice');
     w.innerHTML = cabinetPic(full, picW);
-    w.appendChild(plaque({ name, glyph: full ? 'look' : 'close', label, w: phone ? 300 : 300, hgt: phone ? 76 : 84, tone, onPress }));
+    w.appendChild(plaque({ name, glyph: full ? 'look' : 'close', label, w: phone ? 300 : short ? 260 : 300, hgt: phone ? 76 : short ? 64 : 84, tone, onPress }));
     return w;
   };
   panel.append(
     mk('keepPlaying', true, 'KEEP PLAYING', 'brass', () => { ctx.sound.play('tick'); ctx.go('title'); }),
     mk('beginAgain', false, 'BEGIN AGAIN', 'oxblood', () => { ctx.sound.play('drawer'); ctx.resetSave(); ctx.play = null; ctx.sitting.finished = 0; ctx.go('title'); }),
   );
-  if (land) { panel.style.left = `${250 + (vp.w - 250 - 24) / 2}px`; panel.style.width = `${vp.w - 250 - 24}px`; panel.style.top = '58%'; }
+  if (short) { panel.style.left = `${112 + (vp.w - 224) / 2}px`; panel.style.width = `${vp.w - 224}px`; panel.style.top = '200px'; }
+  else if (land) { panel.style.left = `${250 + (vp.w - 250 - 24) / 2}px`; panel.style.width = `${vp.w - 250 - 24}px`; panel.style.top = '58%'; }
   else if (phone) { panel.style.top = '246px'; panel.style.transform = 'translate(-50%, 0)'; panel.style.gap = '14px'; }
   else panel.style.top = '45%';
   el.appendChild(panel);

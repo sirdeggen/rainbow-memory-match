@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { PUZZLES } from '../src/games/rainbow-memory-match/logic/data.js';
-import { cardWidth, gridFor, boardGrid, boardRects, MIN_CARD } from '../src/games/rainbow-memory-match/logic/layout.js';
+import { cardWidth, gridFor, boardGrid, boardRects, MIN_CARD, kind, chrome } from '../src/games/rainbow-memory-match/logic/layout.js';
 import { cardWidth as verifierWidth, VIEWPORTS } from '../scripts/verify-puzzles.mjs';
 import { dealFor, touchingPairs, pairsOf } from '../src/games/rainbow-memory-match/logic/order.js';
 
@@ -41,4 +41,27 @@ test('replays keep stored pairs apart in both grids', () => {
     }
   }
   assert.deepEqual(dealFor(PUZZLES[0], 0), PUZZLES[0].layout.order);
+});
+
+test('a phone on its side is its own kind, with rails at both sides and a caption strip below', () => {
+  assert.equal(kind({ w: 844, h: 390 }), 'short');
+  assert.equal(kind({ w: 667, h: 375 }), 'short');
+  assert.equal(kind({ w: 1024, h: 768 }), 'land');
+  assert.equal(kind({ w: 390, h: 844 }), 'phone');
+  assert.equal(kind({ w: 768, h: 1024 }), 'portrait');
+  const c = chrome({ w: 844, h: 390 });
+  assert.ok(c.left >= 104 && c.right >= 104, 'both rails are wide enough for a 64 px disc and its plate');
+  // the drawer (cards, felt) must end above the caption strip, and start below the top edge
+  for (const p of PUZZLES) {
+    const vp = { w: 844, h: 390 };
+    const r = boardRects(gridFor(p, vp), vp, p.layout.order);
+    const frameTop = r.y - r.pad - c.rim; const frameBottom = r.y + r.bh + r.pad + c.rim;
+    assert.ok(frameTop >= 0, `${p.id}: the drawer starts at ${frameTop}`);
+    assert.ok(frameBottom <= vp.h - 5 - 86 - 2, `${p.id}: the drawer ends at ${frameBottom}, under the caption`);
+  }
+});
+
+test('sorting table boards fit a phone on its side', () => {
+  const vp = { w: 844, h: 390 };
+  for (const n of [6, 8, 10, 12]) assert.ok(cardWidth(boardGrid(n, vp), vp) >= 64, `${n} cards`);
 });

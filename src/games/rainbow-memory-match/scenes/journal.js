@@ -33,7 +33,7 @@ export function specimensFor(save, chapterId) {
 
 export function mount(ctx, args = {}) {
   const { vp } = ctx;
-  const K = kind(vp); const land = K === 'land'; const phone = K === 'phone';
+  const K = kind(vp); const land = K === 'land'; const phone = K === 'phone'; const short = K === 'short';
   const save = ctx.save;
   const { el, ready } = makeStage(ctx, 'cabinet', { dim: 0.5 });
   ctx.update((s) => { s.place = { scene: 'journal', drawer: null }; });
@@ -44,9 +44,9 @@ export function mount(ctx, args = {}) {
   let sub = 0; // which run of specimens is showing when a drawer holds more than fit on a page
   let destroyed = false;
   const book = h('div', 'book'); el.appendChild(book);
-  const bw = land ? Math.min(900, vp.w - 48) : Math.min(680, vp.w - (phone ? 16 : 80));
-  const bh = land ? Math.min(620, vp.h - 250) : vp.h - (phone ? 47 + 84 + 168 + 34 : 24 + 100 + 120 + 20);
-  const bx = (vp.w - bw) / 2; const by = (phone ? 47 : 24) + 104;
+  const bw = short ? vp.w - 224 : land ? Math.min(900, vp.w - 48) : Math.min(680, vp.w - (phone ? 16 : 80));
+  const bh = short ? 304 : land ? Math.min(620, vp.h - 250) : vp.h - (phone ? 47 + 84 + 168 + 34 : 24 + 100 + 120 + 20);
+  const bx = short ? 112 : (vp.w - bw) / 2; const by = short ? 4 : (phone ? 47 : 24) + 104;
   placeBox(book, bx, by, bw, bh);
   // how many specimen plates fit on one page at a size worth looking at
   const pageW = (land ? (bw - 24) / 2 : bw - 24) - 40; const pageH = bh - 24 - 36 - 46; const LABEL = 74;
@@ -60,7 +60,8 @@ export function mount(ctx, args = {}) {
   if (CAP < 2) { const f = fitFor(76); CW = f.w; CAP = f.cols * f.rows; }
   const MINE_CAP = Math.max(1, Math.floor((pageW + 10) / 122)) * Math.max(1, Math.floor((pageH + 8) / 98));
   const runs = (sp) => Math.max(1, Math.ceil((sp.ch ? specimensFor(save, sp.id).length : save.mine.length) / (sp.ch ? CAP : MINE_CAP)));
-  const cap = makeCaption(ctx, el, { left: phone ? 8 : 24, right: phone ? 8 : 24, bottom: (phone ? 34 : 20) + 4, minH: 70 });
+  const cap = makeCaption(ctx, el, { left: short ? 112 : phone ? 8 : 24, right: short ? 112 : phone ? 8 : 24, bottom: short ? 5 : (phone ? 34 : 20) + 4, minH: short ? 86 : 70 });
+  if (short) cap.el.classList.add('short');
   cap.el.style.zIndex = '30'; cap.el.classList.add('slim'); cap.el.style.display = 'none';
   const tabs = h('div', 'jtabs'); el.appendChild(tabs);
   const arrows = [];
@@ -129,7 +130,7 @@ export function mount(ctx, args = {}) {
   }
 
   // drawer tabs along the top (landscape) or the bottom (portrait and phone)
-  const ts = phone ? 64 : 72;
+  const ts = phone || short ? 64 : 72;
   spreads.forEach((s, i) => {
     const t = h('button', 'jtab', { type: 'button', 'data-btn': `tab-${s.id}`, 'aria-label': s.ch ? s.ch.name : "Audrey's drawers" });
     t.style.setProperty('--ribbon', s.ch ? RIBBON[s.ch.ribbon] : '#D9782B'); t.style.width = `${ts}px`; t.style.height = `${ts}px`;
@@ -141,14 +142,16 @@ export function mount(ctx, args = {}) {
   const tw = perRow * ts + (perRow - 1) * 8;
   tabs.style.width = `${tw}px`; tabs.style.flexWrap = 'wrap';
   tabs.style.left = `${Math.max(8, (vp.w - tw) / 2)}px`;
-  tabs.style.top = `${by + bh + 10}px`;
+  tabs.style.top = `${by + bh + (short ? 6 : 10)}px`;
 
-  const prev = disc({ name: 'prev', glyph: 'prev', label: 'PREV', size: phone ? 64 : 72, onPress: () => { ctx.sound.play('page'); step(-1); } });
-  const next = disc({ name: 'next', glyph: 'next', label: 'NEXT', size: phone ? 64 : 72, onPress: () => { ctx.sound.play('page'); step(1); } });
+  const prev = disc({ name: 'prev', glyph: 'prev', label: 'PREV', size: phone || short ? 64 : 72, onPress: () => { ctx.sound.play('page'); step(-1); } });
+  const next = disc({ name: 'next', glyph: 'next', label: 'NEXT', size: phone || short ? 64 : 72, onPress: () => { ctx.sound.play('page'); step(1); } });
   const ay = phone ? by + bh + 10 + ts / 2 : by + bh + 10 + ts + 14;
   const ayy = Math.min(ay, vp.h - (phone ? 100 : 120));
-  placeBox(prev, phone ? 8 : 40, ayy);
-  next.style.right = `${phone ? 8 : 40}px`; next.style.top = `${ayy}px`;
+  if (short) { placeBox(prev, 8, 214); next.style.right = '8px'; next.style.top = '4px'; } else {
+    placeBox(prev, phone ? 8 : 40, ayy);
+    next.style.right = `${phone ? 8 : 40}px`; next.style.top = `${ayy}px`;
+  }
   el.append(prev, next); arrows.push(prev, next);
   function step(d) {
     // the pages in order: each run of specimens, and (portrait and phone) the visitor page after them
