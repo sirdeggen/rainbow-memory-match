@@ -3,6 +3,7 @@
 import { texture } from './textures.js';
 import { r2, spline } from './svg.js';
 import { rng } from '../logic/order.js';
+import { streetBody, streetPost } from './street.js';
 
 const woodUrl = () => texture('mahogany').toDataURL('image/jpeg', 0.8);
 let woodCache = null;
@@ -343,32 +344,7 @@ function greatHall(W, H, land) {
 }
 
 // ------------------------------------------------------------------------------------ the opening and the ending
-function street(W, H, land) {
-  const hz = H * 0.62;
-  let s = rg('st', 0, 0, 0, hz, [[0, '#E89AA0'], [0.55, '#F4C0A0'], [1, '#FFE6B0']]) + rect(0, 0, W, hz, 'url(#st)');
-  s += `<circle cx="${r2(land ? W * 0.14 : W * 0.2)}" cy="${r2(hz - 40)}" r="${r2(Math.min(W, H) * 0.075)}" fill="#FFF1B4"/><circle cx="${r2(land ? W * 0.14 : W * 0.2)}" cy="${r2(hz - 40)}" r="${r2(Math.min(W, H) * 0.14)}" fill="#FFE6B0" opacity=".35"/>`;
-  s += `<path d="M0 ${r2(hz - 30)}Q${r2(W * 0.2)} ${r2(hz - 60)} ${r2(W * 0.5)} ${r2(hz - 26)}T${W} ${r2(hz - 36)}V${r2(hz)}H0z" fill="#B2708E" opacity=".6"/>`;
-  s += rect(0, hz, W, H - hz, '#6a5a60') + rg('stg', 0, hz, 0, H, [[0, '#000', 0.2], [1, '#000', 0.55]]) + rect(0, hz, W, H - hz, 'url(#stg)');
-  for (let i = 0; i < 8; i += 1) s += `<path d="M${r2(i * W / 7)} ${r2(hz)}L${r2(W / 2 + (i - 3.5) * W * 0.4)} ${H}" stroke="rgba(0,0,0,.25)" stroke-width="2"/>`;
-  // the museum front
-  const mx = land ? W * 0.36 : W * 0.06; const mw = land ? W * 0.6 : W * 0.88; const mh = land ? hz * 0.9 : hz * 0.72; const my = hz - mh + 20;
-  s += `<rect x="${r2(mx)}" y="${r2(my)}" width="${r2(mw)}" height="${r2(mh)}" fill="#7a3a2a" stroke="#2a1410" stroke-width="3"/>`;
-  for (let r = 0; r < 12; r += 1) s += `<path d="M${r2(mx)} ${r2(my + r * mh / 12)}H${r2(mx + mw)}" stroke="rgba(0,0,0,.25)" stroke-width="1.500"/>`;
-  s += `<path d="M${r2(mx - 14)} ${r2(my)}L${r2(mx + mw / 2)} ${r2(my - mh * 0.2)}L${r2(mx + mw + 14)} ${r2(my)}z" fill="#4A2012" stroke="#1d0c07" stroke-width="3"/>`;
-  const dw = mw * 0.22; const dx = mx + mw / 2 - dw / 2;
-  s += arched(dx, hz - mh * 0.5, dw, mh * 0.5 + 20, { id: 'sd', glow: '#FFE7A8', sky: ['#FFD890', '#C97A3A'], bars: false, frame: '#2a1410' });
-  s += `<path d="${spline([[dx + dw * 0.5, hz + 2], [dx + dw * 0.5, hz - mh * 0.45]], false)}" stroke="#2a1410" stroke-width="3"/>`;
-  for (const wx of [mx + mw * 0.12, mx + mw * 0.7]) s += arched(wx, my + mh * 0.18, mw * 0.14, mh * 0.34, { id: `sw${Math.round(wx)}`, glow: '#FFE7A8', sky: ['#7a6a8a', '#3a3050'], frame: '#2a1410' });
-  for (let i = 0; i < 4; i += 1) s += rect(dx - 24 - i * 8, hz + 4 + i * 12, dw + 48 + i * 16, 12, '#A89A8A', 'stroke="#2a1410" stroke-width="2"');
-  // the old oak leaning over the roof
-  s += `<path d="M${r2(W * 0.98)} ${r2(hz + 10)}Q${r2(W * 0.9)} ${r2(my)} ${r2(W * 0.64)} ${r2(my - mh * 0.16)}" stroke="#3a2418" stroke-width="22" fill="none" stroke-linecap="round"/>`;
-  for (let i = 0; i < 12; i += 1) s += `<circle cx="${r2(W * (0.5 + (i % 6) * 0.08))}" cy="${r2(my - mh * 0.2 + (i % 3) * 26 - Math.floor(i / 6) * 30)}" r="${r2(30 + (i % 4) * 8)}" fill="${['#5a7a34', '#6B8F3A', '#4a6a2a'][i % 3]}" stroke="#1d2a14" stroke-width="2.500"/>`;
-  // crates on the steps, one spilling cards
-  const cx0 = land ? W * 0.3 : W * 0.5;
-  for (const [x, y, sc] of [[cx0, hz + 78, 1], [cx0 + 70, hz + 56, 0.86], [cx0 - 70, hz + 94, 1.1]]) s += `<g transform="translate(${r2(x)} ${r2(y)}) scale(${sc})"><rect x="-30" y="-26" width="60" height="44" fill="#B8905A" stroke="#4A3320" stroke-width="3"/><path d="M-30 -10H30M-30 6H30" stroke="#4A3320" stroke-width="2"/></g>`;
-  s += `<g transform="translate(${r2(cx0 + 14)} ${r2(hz + 118)})">${[-20, -8, 6, 18].map((a, i) => `<rect x="${i * 14 - 18}" y="-12" width="26" height="34" fill="#F1E6C6" stroke="#4A3320" stroke-width="1.500" transform="rotate(${a} ${i * 14 - 5} 4)"/>`).join('')}</g>`;
-  return s;
-}
+const street = streetBody;
 
 function hallMess(W, H, land) {
   let s = hall(W, H, land);
@@ -443,6 +419,7 @@ export const ROOMS = { little: hall, title, cabinet: cabinetRoom, close: gallery
 
 /** Lettering drawn on the raster after the fonts load (an SVG image cannot use the page's fonts). */
 export const POST = {
+  street: streetPost,
   title(x, W, H, land) {
     const { plate } = titleLayout(W, H, land);
     const lines = land ? ['RAINBOW MEMORY MATCH'] : ['RAINBOW MEMORY', 'MATCH'];
