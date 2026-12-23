@@ -41,12 +41,22 @@ export function mount(ctx, args = {}) {
   const spreads = [...CHAPTERS.map((c) => ({ id: c.id, ch: c })), { id: 'mine', ch: null }];
   let idx = Math.max(0, Math.min(6, args.spread ?? 0));
   let half = 0; // portrait and phone: 0 specimens page, 1 visitor page
+  let sub = 0; // which run of specimens is showing when a drawer holds more than fit on a page
   let destroyed = false;
   const book = h('div', 'book'); el.appendChild(book);
   const bw = land ? Math.min(900, vp.w - 48) : Math.min(680, vp.w - (phone ? 16 : 80));
   const bh = land ? Math.min(620, vp.h - 250) : vp.h - (phone ? 47 + 84 + 168 + 34 : 24 + 100 + 120 + 20);
   const bx = (vp.w - bw) / 2; const by = (phone ? 47 : 24) + 104;
   placeBox(book, bx, by, bw, bh);
+  // how many specimen plates fit on one page at a size worth looking at
+  const pageW = (land ? (bw - 24) / 2 : bw - 24) - 40; const pageH = bh - 24 - 36 - 46; const LABEL = 56;
+  let CW = 80; let CAP = 1;
+  for (let c = 120; c >= 80; c -= 4) {
+    const cols = Math.max(1, Math.floor((pageW + 10) / (c + 10))); const rows = Math.max(1, Math.floor((pageH + 8) / (c * 1.25 + LABEL + 8)));
+    if (cols * rows >= 6 || c === 80) { CW = Math.min(c, Math.floor((pageW - (cols - 1) * 10) / cols)); CAP = cols * rows; break; }
+  }
+  const MINE_CAP = Math.max(1, Math.floor((pageW + 10) / 122)) * Math.max(1, Math.floor((pageH + 8) / 98));
+  const runs = (sp) => Math.max(1, Math.ceil((sp.ch ? specimensFor(save, sp.id).length : save.mine.length) / (sp.ch ? CAP : MINE_CAP)));
   const cap = makeCaption(ctx, el, { left: phone ? 8 : 24, right: phone ? 8 : 24, bottom: (phone ? 34 : 20) + 4, minH: 70 });
   cap.el.style.zIndex = '30'; cap.el.classList.add('slim'); cap.el.style.display = 'none';
   const tabs = h('div', 'jtabs'); el.appendChild(tabs);
@@ -57,13 +67,13 @@ export function mount(ctx, args = {}) {
   function specimensPage(sp) {
     const p = h('div', 'jpage');
     const title = sp.ch ? sp.ch.drawer : "Audrey's drawers";
-    p.innerHTML = `<h3 class="jh">${title}</h3><div class="jgrid"></div>`;
+    const nr = runs(sp);
+    p.innerHTML = `<h3 class="jh">${title}${nr > 1 ? `<small>${sub + 1} of ${nr}</small>` : ''}</h3><div class="jgrid"></div>`;
     const grid = p.querySelector('.jgrid');
     if (sp.ch) {
-      const items = specimensFor(ctx.save, sp.id);
+      const items = specimensFor(ctx.save, sp.id).slice(sub * CAP, sub * CAP + CAP);
       if (!items.length) grid.innerHTML = `<p class="jempty">${text('journalEmpty')}</p>`;
-      const cols = phone ? 3 : land ? 4 : 3;
-      const cw = Math.min(phone ? 96 : 120, Math.floor(((land ? bw / 2 : bw) - 60) / cols) - 10);
+      const cw = CW;
       for (const it of items) {
         const b = h('button', 'jspec', { type: 'button', 'data-btn': `spec-${it.sp}`, 'aria-label': it.name });
         const cv = h('canvas'); const dpr = Math.min(devicePixelRatio || 1, 2);
@@ -75,7 +85,7 @@ export function mount(ctx, args = {}) {
         grid.appendChild(b);
       }
     } else {
-      const mine = ctx.save.mine;
+      const mine = ctx.save.mine.slice(sub * MINE_CAP, sub * MINE_CAP + MINE_CAP);
       if (!mine.length) grid.innerHTML = `<p class="jempty">${text('journalEmpty')}</p>`;
       for (const m of mine) {
         const b = h('button', 'jmine', { type: 'button', 'data-btn': `mine-${m.id}`, 'aria-label': `Audrey's drawer, ${m.stamp}` });
@@ -121,7 +131,7 @@ export function mount(ctx, args = {}) {
     const t = h('button', 'jtab', { type: 'button', 'data-btn': `tab-${s.id}`, 'aria-label': s.ch ? s.ch.name : "Audrey's drawers" });
     t.style.setProperty('--ribbon', s.ch ? RIBBON[s.ch.ribbon] : '#D9782B'); t.style.width = `${ts}px`; t.style.height = `${ts}px`;
     t.innerHTML = `<i></i><b>${s.ch ? s.ch.no : '6'}</b>`;
-    bindPress(t, () => { idx = i; half = 0; ctx.sound.play('page'); cap.el.style.display = 'none'; turn(); });
+    bindPress(t, () => { idx = i; half = 0; sub = 0; ctx.sound.play('page'); cap.el.style.display = 'none'; turn(); });
     tabs.appendChild(t);
   });
   const perRow = phone ? 3 : spreads.length;
@@ -138,7 +148,12 @@ export function mount(ctx, args = {}) {
   next.style.right = `${phone ? 8 : 40}px`; next.style.top = `${ayy}px`;
   el.append(prev, next); arrows.push(prev, next);
   function step(d) {
-    if (land) { idx = (idx + d + spreads.length) % spreads.length; } else if (d > 0) { if (half === 0) half = 1; else { half = 0; idx = (idx + 1) % spreads.length; } } else if (half === 1) half = 0; else { half = 1; idx = (idx + spreads.length - 1) % spreads.length; }
+    // the pages in order: each run of specimens, and (portrait and phone) the visitor page after them
+    const seq = [];
+    spreads.forEach((sp, i) => { for (let k = 0; k < runs(sp); k += 1) seq.push({ i, k, hf: 0 }); if (!land) seq.push({ i, k: 0, hf: 1 }); });
+    const cur = Math.max(0, seq.findIndex((q) => q.i === idx && q.hf === half && (half ? true : q.k === sub)));
+    const n = seq[(cur + d + seq.length) % seq.length];
+    idx = n.i; sub = n.k; half = n.hf;
     cap.el.style.display = 'none'; turn();
   }
   function turn() {

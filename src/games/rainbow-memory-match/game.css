@@ -240,6 +240,7 @@ body.page-hidden *, body.page-hidden *::before, body.page-hidden *::after { anim
 .book.two .jpage:first-child { border-right: 0; box-shadow: inset -16px 0 18px -10px rgba(0,0,0,.35); }
 .book.two .jpage.right { box-shadow: inset 16px 0 18px -10px rgba(0,0,0,.35); }
 .jh { margin: 0 0 8px; font: 400 28px/1.1 var(--font-display); color: #4A0F14; border-bottom: 2px solid var(--ribbon); padding-bottom: 4px; }
+.jh small { float: right; font: 400 20px/1.6 var(--font-display); color: #7a5a3c; }
 .jgrid { display: flex; flex-wrap: wrap; gap: 8px 10px; justify-content: center; }
 .jspec { display: flex; flex-direction: column; align-items: center; text-align: center; }
 .jspec b { font: 700 18px/1.15 Andika; color: #2b1608; max-width: 130px; margin-top: 2px; }
