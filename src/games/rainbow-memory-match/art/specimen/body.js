@@ -37,8 +37,6 @@ export function quad(pl, s) {
   const hx = sx + s.neck[0]; const hy = sy + s.neck[1];
   const r = s.r; const sn = s.snout ?? 0.3; const dr = s.drop ?? 0;
   const nw = s.neckW ?? bh * 0.8;
-  const top = (k) => k;
-  void top;
   const pts = [
     pt(x - bl, by - bh * 0.18),
     pt(x - bl * 0.55, by - bh * 0.92),

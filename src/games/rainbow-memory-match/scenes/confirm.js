@@ -22,8 +22,7 @@ export function mount(ctx) {
   const k = kind(vp); const phone = k === 'phone';
   const { el, ready } = makeStage(ctx, 'little', { dim: 0.5 });
   topBar(ctx, el, { back: () => ctx.go('title') });
-  const aud = figure(el, 'audrey', { pose: 'pointing', height: Math.min(320, vp.h * 0.38), crop: false, x: phone ? -30 : vp.w * 0.5 - 350, bottom: 20, z: 3 });
-  void aud;
+  figure(el, 'audrey', { pose: 'pointing', height: Math.min(320, vp.h * 0.38), crop: false, x: phone ? -30 : vp.w * 0.5 - 350, bottom: 20, z: 3 });
   const panel = h('div', 'confirm');
   const mk = (name, full, label, tone, onPress) => {
     const w = h('div', 'choice');

@@ -1,5 +1,5 @@
 // The animals: a few plans (four-legged, bird, seated) with the marks of each species.
-import { spline, r2, INK, mix } from '../svg.js';
+import { spline, r2, INK } from '../svg.js';
 import { rng } from '../../logic/order.js';
 import { quad, strip } from './body.js';
 
@@ -44,7 +44,6 @@ const wool = (pl, ctx, color, seed, n = 36) => {
     d += `M${r2(x - s)} ${r2(y)}a${r2(s)} ${r2(s)} 0 1 1 ${r2(s * 1.7)} ${r2(-s * 0.9)}`;
   }
   pl.inkClipped(ctx.body, `<path d="${d}" fill="none" stroke="${INK}" stroke-width=".42" opacity=".75"/>`);
-  void color;
 };
 
 // ---------------------------------------------------------------- species plans

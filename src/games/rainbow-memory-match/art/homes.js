@@ -1,6 +1,4 @@
 // The fourteen homes a visitor can be carried to: lit vignettes, the right one always the warmest.
-import { r2, spline } from './svg.js';
-import { rng } from '../logic/order.js';
 
 const W = 300; const H = 330;
 const sky = (a, b) => `<defs><linearGradient id="hs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#hs)"/>`;
@@ -29,4 +27,3 @@ export const HOME_IDS = Object.keys(H_);
 export function homeSvg(id) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" class="home-art">${H_[id]()}</svg>`;
 }
-void r2; void spline; void rng;

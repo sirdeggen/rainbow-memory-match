@@ -20,15 +20,13 @@ export function mount(ctx, args = {}) {
   const returned = CHAPTERS.map((c) => VISITOR_OF[c.id]);
   nightWindows(vp.w, vp.h, land).forEach((w, i) => {
     const g = h('div', 'garden-win night'); placeBox(g, w.x + 4, w.y + 4, w.w - 8, w.h - 4);
-    g.innerHTML = gardenSvg(5, i === 0 ? returned.slice(0, 3) : returned.slice(2), 0);
+    g.innerHTML = gardenSvg(5, i === 0 ? returned.slice(0, 3) : returned.slice(2));
     el.appendChild(g);
   });
   const ah = land ? 260 : phone ? 170 : 280;
-  const baseY = vp.h - C.safeB - 4;
   figure(el, 'audrey', { pose: 'idle', height: ah, x: land ? vp.w * 0.2 : vp.w * 0.06, bottom: C.safeB + (phone ? 100 : 106), z: 4, crop: !land });
   figure(el, 'mia', { pose: 'idle', height: ah * 0.94, x: land ? vp.w * 0.2 + ah * 0.55 : vp.w * 0.06 + ah * 0.6, bottom: C.safeB + (phone ? 100 : 106), z: 4, crop: !land });
-  const wick = figure(el, 'wick', { pose: 'glad', height: phone ? 90 : 120, x: vp.w / 2 + (land ? vp.w * 0.12 : vp.w * 0.2), y: vp.h * (land ? 0.34 : 0.3), z: 5 });
-  void baseY; void wick;
+  figure(el, 'wick', { pose: 'glad', height: phone ? 90 : 120, x: vp.w / 2 + (land ? vp.w * 0.12 : vp.w * 0.2), y: vp.h * (land ? 0.34 : 0.3), z: 5 });
   const note = h('div', 'keeper-note');
   note.innerHTML = '<p>Dear Audrey,</p><p>you looked closely and cared gently.</p><p>The Keeper</p>';
   note.style.right = `${land ? vp.w * 0.05 : vp.w * 0.05}px`; note.style.bottom = `${C.safeB + (phone ? 220 : land ? 210 : 230)}px`;

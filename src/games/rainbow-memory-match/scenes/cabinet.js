@@ -3,9 +3,8 @@ import { h, disc, placeBox, rectOf, setOn } from '../ui.js';
 import { makeStage, figure, topBar } from './common.js';
 import { cabinetLayout } from '../art/rooms.js';
 import { gardenSvg, VISITOR_OF } from '../art/garden.js';
-import { CHAPTERS, PUZZLES, puzzlesOf, RIBBON, VIEWS } from '../logic/data.js';
+import { CHAPTERS, puzzlesOf, RIBBON } from '../logic/data.js';
 import { kind } from '../logic/layout.js';
-import { text } from '../logic/story.js';
 import { bindPress } from '../../../press.js';
 
 export const NAMES = { ladybird: 'A ladybird.', hedgehog: 'A hedgehog.', stag: 'A stag beetle.', frog: 'A frog.', moth: 'A moth.' };
@@ -113,4 +112,3 @@ export function mount(ctx) {
     next() { const f = fronts.find((x) => x.id === (sug || 'little')); const r = rectOf(f.el); return { steps: [{ x: r.x, y: r.y }], why: 'open a drawer' }; },
   };
 }
-void VIEWS; void PUZZLES; void text;

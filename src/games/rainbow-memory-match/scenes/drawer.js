@@ -1,7 +1,7 @@
 // A drawer: its first-time intro, then the drawer from above: puzzle sheets, the visitor's jar, and three equal choices.
 import { h, disc, placeBox, rectOf } from '../ui.js';
 import { makeStage, figure, topBar, makeCaption, lineReader } from './common.js';
-import { CHAPTER, CHAPTER_IDS, PUZZLE, RIBBON, STORY, puzzlesOf, expandSets, setKey } from '../logic/data.js';
+import { CHAPTER, RIBBON, STORY, puzzlesOf, expandSets, setKey } from '../logic/data.js';
 import { kind, chrome } from '../logic/layout.js';
 import { text, nextChapter, SYSTEM } from '../logic/story.js';
 import { cardFace } from '../art/cards.js';
@@ -41,10 +41,9 @@ export function mount(ctx, args = {}) {
   // ------------------------------------------------------------------ intro
   function intro() {
     const ah = land ? 280 : phone ? 200 : 300;
-    const a = figure(el, 'audrey', { pose: 'idle', height: ah, x: land ? vp.w * 0.1 : 10, bottom: safeB + 6, z: 3 });
-    const m = figure(el, 'mia', { pose: 'idle', height: ah * 0.94, x: land ? vp.w * 0.1 + ah * 0.55 : 10 + ah * 0.6, bottom: safeB + 6, z: 3 });
+    figure(el, 'audrey', { pose: 'idle', height: ah, x: land ? vp.w * 0.1 : 10, bottom: safeB + 6, z: 3 });
+    figure(el, 'mia', { pose: 'idle', height: ah * 0.94, x: land ? vp.w * 0.1 + ah * 0.55 : 10 + ah * 0.6, bottom: safeB + 6, z: 3 });
     figure(el, 'wick', { pose: ch.no === 5 ? 'hooting' : 'idle', height: phone ? 90 : 120, x: vp.w - (phone ? 100 : 180), y: land ? vp.h * 0.3 : vp.h * 0.22, z: 3 });
-    void a; void m;
     plateTitle();
     caption = makeCaption(ctx, el, { left: phone ? 8 : 24, right: phone ? 8 : land ? 200 : 24, bottom: safeB + (phone ? 6 : 10), minH: phone ? 106 : 96 });
     nextBtn = disc({ name: 'next', glyph: 'next', label: 'NEXT', size: sbtn, onPress: () => advance() });
@@ -128,8 +127,7 @@ export function mount(ctx, args = {}) {
     if (ctx.save.together) figure(el, 'mia', { pose: 'idle', height: ah * 0.95, crop: !land, x: vp.w - ah * (land ? 0.6 : 0.9), bottom: safeB + 4, z: 4 });
     const complete = done.length === puzzles.length && !!returned;
     const wh = phone ? 70 : 100;
-    const wk = figure(el, 'wick', { pose: ctx.sitting.paused && complete ? 'asleep' : complete ? 'glad' : 'idle', height: wh, x: land ? I.x + I.w - wh * 0.8 - 4 : vp.w - wh - 12, y: I.y - wh + 14, z: 7 });
-    void wk;
+    figure(el, 'wick', { pose: ctx.sitting.paused && complete ? 'asleep' : complete ? 'glad' : 'idle', height: wh, x: land ? I.x + I.w - wh * 0.8 - 4 : vp.w - wh - 12, y: I.y - wh + 14, z: 7 });
     if (complete) interior.classList.add('glow');
 
     // the three equal choices
@@ -206,13 +204,10 @@ export function mount(ctx, args = {}) {
       for (const g of found) groups.push({ q, ids: g, say: sets.find((s) => s.key === setKey(g))?.say || '' });
     }
     const area = { x: 24, y: C.safeT + C.top + 6, w: vp.w - 48, h: vp.h - (C.safeT + C.top + 6) - safeB - 150 };
-    const total = groups.reduce((n, g) => n + g.ids.length, 0);
     let best = 40;
     for (let w = 210; w >= 44; w -= 2) {
-      const per = Math.max(1, Math.floor((area.w + 12) / (w + 12)));
       let lines = 1; let used = 0;
       for (const g of groups) { const need = g.ids.length * (w + 12) + 24; if (used + need > area.w + 12 && used > 0) { lines += 1; used = 0; } used += need; }
-      void per;
       if (lines * (w * 1.25 + 40) <= area.h) { best = w; break; }
     }
     const cw = best;
@@ -247,7 +242,6 @@ export function mount(ctx, args = {}) {
     btns.style.bottom = `${safeB + 6}px`;
     viewer.appendChild(btns);
     el.appendChild(viewer);
-    void total;
   }
   function closeViewer() { viewer?.remove(); viewer = null; ctx.speech.cancel(); for (const c of el.querySelectorAll('.choices, .caption.slim')) c.style.visibility = ''; }
 
@@ -276,4 +270,3 @@ export function mount(ctx, args = {}) {
     },
   };
 }
-void CHAPTER_IDS; void PUZZLE;

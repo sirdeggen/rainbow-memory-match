@@ -1,8 +1,8 @@
 // Small creatures, stages of change, eggs, plaster-cast tracks and close-up windows.
-import { spline, r2, INK, mix, ellipsePath } from '../svg.js';
+import { spline, r2, INK, ellipsePath } from '../svg.js';
 import { rng } from '../../logic/order.js';
 import { strip } from './body.js';
-import { groundStrokes, fit } from './animals.js';
+import { fit } from './animals.js';
 
 const ring = (pl, cx, cy, rx, ry, fill, w = 0.8, hatch = true) => pl.shape(ellipsePath(cx, cy, rx, ry), fill, { w, hatch });
 const water = (pl, seed = 9, y0 = 70, y1 = 98, col = '#7CC0DE') => {
@@ -328,4 +328,3 @@ export const SMALL = {
 };
 for (const [k, f] of Object.entries(TRACKS)) SMALL[`track-${k}`] = (pl) => { mud(pl, k.length * 7); f(pl); };
 for (const [k, f] of Object.entries(PARTS)) SMALL[`part-${k}`] = (pl) => window_(pl, f, k.length * 13);
-void groundStrokes; void mix;

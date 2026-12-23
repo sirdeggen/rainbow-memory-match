@@ -1,6 +1,6 @@
 // The garden seen through the cabinet window: where each visitor went, alive. The sky follows her furthest drawer.
 import { visitorG, VISITOR_DEFS } from './visitors.js';
-import { r2, spline } from './svg.js';
+import { r2 } from './svg.js';
 
 const SKY = {
   0: ['#BFD6E8', '#F5E3C0'], 1: ['#BFD6E8', '#F5E3C0'], 2: ['#8E9DA3', '#C4CCC8'], 3: ['#F4B060', '#FFE2A0'], 4: ['#2F3E70', '#E8A070'], 5: ['#14122A', '#4a3a6a'],
@@ -15,7 +15,7 @@ export const HOMES = {
 export const VISITOR_OF = { little: 'ladybird', close: 'hedgehog', trees: 'stag', change: 'frog', last: 'moth' };
 
 /** Live svg of the garden, viewBox 300 by 340. `returned` is a list of visitor ids. */
-export function gardenSvg(furthest, returned = [], t = 0) {
+export function gardenSvg(furthest, returned = []) {
   const [a, b] = SKY[furthest] || SKY[0];
   const night = furthest >= 5;
   let s = `<defs>${VISITOR_DEFS}<linearGradient id="gk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient><linearGradient id="gg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${night ? '#1d2a26' : '#6B8F3A'}"/><stop offset="1" stop-color="${night ? '#0f1a17' : '#3f5f26'}"/></linearGradient></defs>`;
@@ -43,6 +43,5 @@ export function gardenSvg(furthest, returned = [], t = 0) {
     const sc = p.w / 100;
     s += `<g class="gv gv-${id}" transform="translate(${r2(p.x - p.w / 2)} ${r2(p.y - p.w * 0.4)}) scale(${r2(sc * (id === 'ladybird' ? 1.1 : 1.2))})">${visitorG(id, pose)}</g>`;
   }
-  void t; void spline;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 340" preserveAspectRatio="xMidYMid slice" class="garden">${s}</svg>`;
 }

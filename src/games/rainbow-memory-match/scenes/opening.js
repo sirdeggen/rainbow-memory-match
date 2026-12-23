@@ -1,5 +1,5 @@
 // The opening: four illustrated beats, each reads its lines one by one. Skippable; never forced twice.
-import { h, disc, placeBox } from '../ui.js';
+import { h, disc } from '../ui.js';
 import { makeStage, figure, makeCaption, lineReader } from './common.js';
 import { STORY } from '../logic/data.js';
 import { kind } from '../logic/layout.js';

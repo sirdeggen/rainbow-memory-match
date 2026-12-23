@@ -1,5 +1,5 @@
 // The puzzle scene: the drawer, the cards, the threads, the hint ladder, the stage bench, and take-turns.
-import { h, disc, setGlyph, setLabel, setOn, setDisabled, placeBox, rectOf } from '../ui.js';
+import { h, disc, setGlyph, setLabel, setDisabled, placeBox, rectOf } from '../ui.js';
 import { makeStage, figure, topBar, makeCaption } from './common.js';
 import { PUZZLE, CHAPTER, RIBBON, setKey as keyOf, expandSets } from '../logic/data.js';
 import { gridFor, boardRects, chrome, kind } from '../logic/layout.js';
@@ -140,8 +140,6 @@ export function mount(ctx, args = {}) {
   const place = (b, w) => { right -= w; placeBox(b, right, y0); right -= phone ? 9 : 14; };
   const hintBtn = disc({ name: 'hint', glyph: 'hint', label: 'HINT', size: big, onPress: () => hint() });
   const pips = h('span', 'pips', {}, '<i></i><i></i><i></i>'); hintBtn.querySelector('.disc').appendChild(pips);
-  const bw = (b, min) => Math.max(min, b === null ? 0 : min);
-  void bw;
   el.appendChild(hintBtn); place(hintBtn, Math.max(big, 59));
   let lookBtn = null;
   if (puzzle.mode === 'memory') {
@@ -245,7 +243,7 @@ export function mount(ctx, args = {}) {
   }
 
   /** Make the threads match the model: taut for groups, beads for partial groups, slack for a loose pair. */
-  function syncThreads(events = []) {
+  function syncThreads() {
     const st = S();
     const want = new Map();
     for (const g of st.groups) {
@@ -270,7 +268,6 @@ export function mount(ctx, args = {}) {
       }
       th.taut = w.taut; th.target = w.taut ? 4 : SAG_SLACK; th.beads = w.beads; th.color = ribbon;
     }
-    void events;
     kick();
   }
 
@@ -655,7 +652,6 @@ export function mount(ctx, args = {}) {
       }
     }
     if (b) { const ar = M.benchArrows(b, benchEl.order); benchEl.arrows.forEach((a, i) => a.classList.toggle('glow', ar[i])); }
-    void tray;
   }
   function benchPlaceCard(id, n) {
     const r = M.benchPlace(S(), puzzle, id, n);

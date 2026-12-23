@@ -12,7 +12,6 @@ function loadImage(url) {
   return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('paper failed')); i.src = url; });
 }
 
-let paperCanvas = null;
 async function paperFor(w, dpr) {
   const url = URL.createObjectURL(new Blob([plateSvg(null)], { type: 'image/svg+xml' }));
   try {
@@ -23,7 +22,6 @@ async function paperFor(w, dpr) {
     return c;
   } finally { URL.revokeObjectURL(url); }
 }
-void paperCanvas;
 
 const NUM = { Two: 2, Four: 4, Six: 6, Eight: 8, Ten: 10 };
 

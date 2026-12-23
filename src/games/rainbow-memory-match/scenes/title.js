@@ -38,7 +38,6 @@ export function mount(ctx) {
   // buttons on the desk
   const row = h('div', 'title-buttons');
   el.appendChild(row);
-  const pad = Math.max(vp.h * 0.03, 14);
   if (save.hasSave) {
     row.appendChild(plaque({ name: 'continue', glyph: 'look', label: 'CONTINUE', sub: placeName(save), w: phone ? 310 : 320, hgt: phone ? 84 : 96, onPress: () => { ctx.sound.play('tick'); continueGame(); } }));
     row.appendChild(plaque({ name: 'newGame', glyph: 'clear', label: 'NEW GAME', w: phone ? 310 : 252, hgt: phone ? 64 : 84, tone: 'brass', onPress: () => { ctx.sound.play('tick'); ctx.go('confirm'); } }));
@@ -47,8 +46,6 @@ export function mount(ctx) {
   }
   row.appendChild(plaque({ name: 'table', glyph: 'table', label: phone ? 'SORTING TABLE' : 'SORTING TABLE', w: phone ? 310 : 286, hgt: phone ? 64 : 84, tone: 'brass wide', onPress: () => { ctx.sound.play('tick'); ctx.go('table'); } }));
   row.dataset.mode = k;
-  const rowH = land ? 96 : 0;
-  void rowH; void pad;
 
   // home and grown-ups
   const top = disc({ name: 'home', glyph: 'home', label: 'HOME', size: phone ? 64 : 72, onPress: () => { ctx.sound.play('tick'); ctx.speech.cancel(); ctx.onHome(); } });

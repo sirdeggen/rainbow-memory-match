@@ -1,5 +1,5 @@
 // Leaves, seeds, trees in summer and in winter, pondweed and soil.
-import { spline, r2, INK, mix, ellipsePath } from '../svg.js';
+import { spline, r2, INK, ellipsePath } from '../svg.js';
 import { rng } from '../../logic/order.js';
 import { strip } from './body.js';
 import { groundStrokes, fit } from './animals.js';
@@ -20,8 +20,6 @@ const midrib = (pl, cx, base, tip, veins = 7, spread = 0.9, wmax = 22) => {
   for (let i = 1; i <= veins; i += 1) { const t = i / (veins + 1); const y = base + (tip - base) * t; d += `M${cx} ${r2(y)}q${r2(wmax * spread * 0.5)} ${r2(-4)} ${r2(wmax * spread * Math.sin(Math.PI * t) ** 0.7)} ${r2(-8)}M${cx} ${r2(y)}q${r2(-wmax * spread * 0.5)} ${r2(-4)} ${r2(-wmax * spread * Math.sin(Math.PI * t) ** 0.7)} ${r2(-8)}`; }
   pl.line(d, 0.6, 0.8);
 };
-
-function sheet(pl, bg = '#F4EEDD') { void pl; void bg; }
 
 const LEAVES = {
   oak(pl) {
@@ -199,7 +197,6 @@ function winterBg(pl) {
   pl.ground('<rect x="8" y="8" width="84" height="90" fill="#C9D6E4" opacity=".7"/><path d="M8 84Q30 76 52 82T92 80V98H8z" fill="#F4F8FC"/><path d="M8 90Q40 84 92 88" stroke="#8FA4BA" stroke-width=".6" fill="none"/>');
   pl.ground('<path d="M14 94q10 -2 20 0M60 92q12 -3 24 0" stroke="#8FA4BA" stroke-width=".7" fill="none"/>');
 }
-function snowCap(pl, d) { pl.clipped(d, '<rect x="0" y="0" width="100" height="125" fill="none"/>'); }
 function bare(pl, x, y, ang, len, depth, { spread, droop = 0, seed, trunkW = 5 }) {
   const r = rng(seed); const lines = [];
   const rec = (px, py, a, l, d) => {
@@ -313,4 +310,3 @@ for (const [k, f] of Object.entries(WINTER)) PLANTS[`winter-${k}`] = f;
 Object.assign(PLANTS, SEEDS);
 PLANTS.hawthorn = TREES.hawthorn;
 PLANTS.acorn = SEEDS.acorn;
-void sheet; void snowCap; void mix;

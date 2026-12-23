@@ -33,8 +33,7 @@ const POSES = {
   pointing: { l: [9, 6], r: [82, -4], tilt: 5, eyes: 'open', mouth: 'open' },
 };
 
-function face(cx, cy, pose, skinless) {
-  void skinless;
+function face(cx, cy, pose) {
   const D = 62;
   const ex = 0.19 * D; const ey = cy + 0.04 * D;
   let eyes = '';

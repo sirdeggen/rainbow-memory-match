@@ -1,7 +1,7 @@
 // The Field Journal: a cloth-bound book, one spread for each drawer and one for Audrey's own drawers.
-import { h, disc, placeBox, rectOf, setOn } from '../ui.js';
-import { makeStage, figure, topBar, makeCaption } from './common.js';
-import { CHAPTERS, CHAPTER, PUZZLE, SPECIES, VIEWS, RIBBON, puzzlesOf, expandSets, setKey } from '../logic/data.js';
+import { h, disc, placeBox, rectOf } from '../ui.js';
+import { makeStage, topBar, makeCaption } from './common.js';
+import { CHAPTERS, SPECIES, VIEWS, RIBBON, puzzlesOf, expandSets, setKey } from '../logic/data.js';
 import { kind } from '../logic/layout.js';
 import { text } from '../logic/story.js';
 import { cardFace } from '../art/cards.js';
@@ -143,7 +143,6 @@ export function mount(ctx, args = {}) {
     setTimeout(() => { if (destroyed) return; draw(); book.classList.remove('turning'); }, 250);
   }
   draw();
-  const figH = phone ? 0 : 0; void figH; void PUZZLE; void CHAPTER; void figure; void setOn;
   return {
     ready,
     destroy() { destroyed = true; },
