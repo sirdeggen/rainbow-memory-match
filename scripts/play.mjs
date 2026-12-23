@@ -78,8 +78,8 @@ export async function play({ page, shot, reload, assert, tap, drag }) {
   s = await state();
   assert(s.puzzle.loose.length === 2, 'a wrong pair stays face up');
   // tap the felt: both go back down
-  const first = s.puzzle.cards[0].rect; const edge = { x: Math.max(6, first.x - first.w), y: first.y };
-  await tap(edge.x - 40 < 4 ? 4 : edge.x - 40, edge.y);
+  const felt = { x: Math.max(3, Math.min(...s.puzzle.cards.map((c) => c.rect.x - c.rect.w / 2)) - 46), y: s.puzzle.cards[0].rect.y };
+  await tap(felt.x, felt.y);
   s = await until((x) => x.puzzle.loose.length === 0 && !x.busy, 'cards back down');
   assert(s.puzzle.cards.filter((c) => c.state === 'down').length === s.puzzle.cards.length, 'both cards are face down again');
   // hold to look closer on a face-up card
@@ -90,7 +90,7 @@ export async function play({ page, shot, reload, assert, tap, drag }) {
   await shot('lens');
   await page.mouse.up();
   // put it back and solve all but the last pair
-  await tap(4, c0.y); await settle();
+  await tap(felt.x, felt.y); await settle();
   for (;;) {
     s = await settle();
     const done = s.puzzle.cards.filter((c) => c.state === 'mounted').length;
