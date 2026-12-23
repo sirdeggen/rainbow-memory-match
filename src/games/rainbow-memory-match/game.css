@@ -83,7 +83,7 @@ body.page-hidden *, body.page-hidden *::before, body.page-hidden *::after { anim
 
 .name-plate { position: absolute; display: grid; place-items: center; height: 40px; padding: 0 18px; border-radius: 4px; z-index: 6;
   background: linear-gradient(#e8cb7c, #c29a45 55%, #a37d2e); box-shadow: 0 3px 0 #4a3210, 0 6px 8px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,220,.7); }
-.name-plate span { font: 400 18px/1 var(--font-display); letter-spacing: 0.16em; text-transform: uppercase; color: #2b1608; text-shadow: 0 1px 0 rgba(255,240,190,.6); white-space: nowrap; }
+.name-plate span { font: 400 16px/1 var(--font-display); letter-spacing: 0.12em; text-transform: uppercase; color: #2b1608; text-shadow: 0 1px 0 rgba(255,240,190,.6); white-space: nowrap; }
 
 /* ---- the drawer and the cards ------------------------------------------------------------- */
 .drawer { position: absolute; border-radius: 10px; z-index: 2;
@@ -217,7 +217,7 @@ body.page-hidden *, body.page-hidden *::before, body.page-hidden *::after { anim
 .jar.wobble { animation: wob 400ms ease; }
 @keyframes wob { 25% { transform: rotate(-3deg); } 75% { transform: rotate(3deg); } }
 .jar .leaf-sm { position: absolute; left: 36%; bottom: 24%; width: 28%; height: 14%; background: #6B8F3A; border-radius: 0 80% 0 80%; border: 1.5px solid #241F2B; transform: rotate(-12deg); }
-.jar .pencil { position: absolute; left: -8%; right: -8%; bottom: -2%; text-align: center; font: 400 17px/1.15 var(--font-display); color: #F1E6C6; text-shadow: 0 1px 2px #000; background: rgba(20,8,4,.55); border-radius: 4px; padding: 3px 4px; }
+.jar .pencil { position: absolute; left: -6%; right: -6%; top: 14%; text-align: center; font: 400 16px/1.15 var(--font-display); color: #2b1608; background: linear-gradient(#e8cb7c, #c29a45 55%, #a37d2e); border-radius: 4px; padding: 4px 6px; box-shadow: 0 2px 0 #4a3210, 0 4px 6px rgba(0,0,0,.5); }
 .choices { position: absolute; left: 0; right: 0; display: flex; justify-content: center; gap: 28px; z-index: 10; }
 .choices .disc-btn { position: relative; }
 .caption.slim .cap-text { font-size: 24px; }

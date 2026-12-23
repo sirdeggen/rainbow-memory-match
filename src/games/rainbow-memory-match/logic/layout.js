@@ -21,7 +21,7 @@ export function chrome(vp) {
     gap: phone ? 8 : 14,
     left: land ? Math.round(vp.w * 0.15) : 0,
     right: land ? Math.round(vp.w * 0.122) : 0,
-    bottom: phone ? 158 : land ? 96 : 200,
+    bottom: phone ? 205 : land ? 96 : 256,
     slack: phone ? 12 : 16,
   };
 }

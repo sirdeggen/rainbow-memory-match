@@ -85,7 +85,7 @@ function clock(x, y, w, h) {
 
 function umbrellaStand(x, y, s = 1) {
   return `<g transform="translate(${r2(x)} ${r2(y)}) scale(${s})"><ellipse cx="0" cy="2" rx="30" ry="6" fill="rgba(0,0,0,.4)"/>
- <path d="M-16 -6L-12 -70M0 -6L2 -80M14 -6L18 -66" stroke="#2a1410" stroke-width="5" stroke-linecap="round"/><path d="M-14 -52q-4 -14 2 -22M16 -50q4 -14 -2 -22" stroke="#8F2230" stroke-width="6" stroke-linecap="round"/>
+ <path d="M-16 -6L-12 -64M0 -6L2 -72M14 -6L18 -60" stroke="#241410" stroke-width="5" stroke-linecap="round"/><path d="M-12 -64q0 -9 -8 -8M2 -72q0 -9 8 -8M18 -60q0 -8 7 -7" stroke="#6B4423" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M-12 -50L-12 -24M2 -58L2 -30" stroke="#33483a" stroke-width="9" stroke-linecap="round" opacity=".9"/>
  <path d="M-24 0L-20 -48H20L24 0z" fill="#3A68A8" stroke="#1d0c07" stroke-width="2.600"/><path d="M-22 -34H22M-23 -16H23" stroke="#E2BF63" stroke-width="2.500"/></g>`;
 }
 

@@ -87,15 +87,17 @@ export function mount(ctx, args = {}) {
       wick = figure(el, 'wick', { pose: 'idle', height: wh, x: vp.w - C.right + (C.right - wh * 0.8) / 2, y: vp.h - C.safeB - wh - 84, z: 4 });
     }
   } else if (!phone) {
-    audrey = figure(el, 'audrey', { pose: 'idle', height: 230, crop: true, x: 6, bottom: figBottom, z: 4 });
+    // portrait: Audrey stands full length on the floor beside the caption, the same size in every scene
+    audrey = figure(el, 'audrey', { pose: 'idle', height: 250, x: 8, bottom: figBottom, z: 4 });
     if (together0) {
-      mia = figure(el, 'mia', { pose: 'idle', height: 210, crop: true, x: vp.w - 232, bottom: figBottom, z: 4 });
-      wick = figure(el, 'wick', { pose: 'watching', height: 80, x: vp.w - 232 + 110, y: vp.h - figBottom - 210 + 58, z: 5 });
+      mia = figure(el, 'mia', { pose: 'idle', height: 236, x: vp.w - 150, bottom: figBottom, z: 4 });
+      wick = figure(el, 'wick', { pose: 'watching', height: 80, x: vp.w - 150 + 78, y: vp.h - figBottom - 236 + 60, z: 5 });
     } else wick = figure(el, 'wick', { pose: 'idle', height: 120, x: vp.w - 130, bottom: figBottom + 40, z: 4 });
   } else {
-    audrey = figure(el, 'audrey', { pose: 'idle', height: 120, crop: true, x: 4, bottom: figBottom + 100, z: 4 });
-    if (together0) mia = figure(el, 'mia', { pose: 'idle', height: 110, crop: true, x: vp.w - 130, bottom: figBottom + 100, z: 4 });
-    wick = figure(el, 'wick', { pose: 'idle', height: 84, x: together0 ? vp.w / 2 - 34 : vp.w - 80, bottom: figBottom + 100, z: 4 });
+    // phone: her bust beside the caption plate (the plate takes the width that is left)
+    audrey = figure(el, 'audrey', { pose: 'idle', height: 150, crop: true, x: -14, bottom: figBottom, z: 4 });
+    if (together0) mia = figure(el, 'mia', { pose: 'idle', height: 120, crop: true, x: vp.w - 120, bottom: figBottom + 138, z: 4 });
+    wick = figure(el, 'wick', { pose: 'idle', height: 84, x: together0 ? vp.w / 2 - 34 : vp.w - 86, bottom: figBottom + 132, z: 4 });
   }
 
   // ---------------------------------------------------------------------------- drawer and slots
@@ -172,15 +174,15 @@ export function mount(ctx, args = {}) {
   el.appendChild(undoBtn); place(undoBtn, Math.max(size, 64));
   if (land) {
     const plate = h('div', 'name-plate', {}, `<span>${ch ? ch.drawer : 'The Sorting Table'}</span>`);
-    plate.style.left = `${C.side + 72 * 2 + 18 * 2 + 12}px`; plate.style.top = `${y0 + 18}px`; plate.style.right = `${C.side + 98 + 142 + 86 + 6}px`;
+    plate.style.left = `${C.side + 72 * 2 + 18 * 2 + 12}px`; plate.style.top = `${y0 + 18}px`;
     el.appendChild(plate);
   }
 
   // caption plate and figures band
   let capLeft = C.side; let capRight = C.side; let capBottom = C.safeB + 6; let capMin = 96;
   if (land) { capLeft = C.side + C.left; capRight = C.side + C.right; }
-  else if (!phone) { capLeft = 6 + 220; capRight = 150; capBottom = C.safeB + 10; capMin = 110; }
-  else { capLeft = 8; capRight = 8; capBottom = C.safeB + 6; capMin = 106; }
+  else if (!phone) { capLeft = 172; capRight = 140; capBottom = C.safeB + 10; capMin = 110; }
+  else { capLeft = 104; capRight = 6; capBottom = C.safeB + 6; capMin = 118; }
   const caption = makeCaption(ctx, el, { left: capLeft, right: capRight, bottom: capBottom, minH: capMin });
   caption.el.style.zIndex = '6';
 

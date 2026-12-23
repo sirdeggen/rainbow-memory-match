@@ -36,15 +36,16 @@ export function mount(ctx, args = {}) {
   function plateTitle() {
     if (phone) return;
     const plate = h('div', 'name-plate big', {}, `<span>${ch.drawer.toUpperCase()}</span>`);
-    plate.style.left = `${C.side + 72 * 2 + 18 * 2 + 12}px`; plate.style.right = `${C.side + 150}px`; plate.style.top = `${C.safeT + 22}px`;
+    plate.style.left = `${C.side + 72 * 2 + 18 * 2 + 12}px`; plate.style.top = `${C.safeT + 22}px`;
     el.appendChild(plate);
   }
 
   // ------------------------------------------------------------------ intro
   function intro() {
-    const ah = land ? 280 : phone ? 200 : 300;
-    figure(el, 'audrey', { pose: 'idle', height: ah, x: land ? vp.w * 0.1 : 10, bottom: safeB + 6, z: 3 });
-    figure(el, 'mia', { pose: 'idle', height: ah * 0.94, x: land ? vp.w * 0.1 + ah * 0.55 : 10 + ah * 0.6, bottom: safeB + 6, z: 3 });
+    const ah = land ? 270 : phone ? 190 : 290;
+    const stand = safeB + (phone ? 106 : 96) + 22; // feet on the floor above the caption plate, not behind it
+    figure(el, 'audrey', { pose: 'idle', height: ah, x: land ? vp.w * 0.1 : 10, bottom: stand, z: 3 });
+    figure(el, 'mia', { pose: 'idle', height: ah * 0.94, x: land ? vp.w * 0.1 + ah * 0.55 : 10 + ah * 0.6, bottom: stand, z: 3 });
     figure(el, 'wick', { pose: ch.no === 5 ? 'hooting' : 'idle', height: phone ? 90 : 120, x: vp.w - (phone ? 100 : 180), y: land ? vp.h * 0.3 : vp.h * 0.22, z: 3 });
     plateTitle();
     caption = makeCaption(ctx, el, { left: phone ? 8 : 24, right: phone ? 8 : land ? 200 : 24, bottom: safeB + (phone ? 6 : 10), minH: phone ? 106 : 96 });
@@ -69,7 +70,8 @@ export function mount(ctx, args = {}) {
   // ------------------------------------------------------------------ interior
   function layoutInterior() {
     const top = C.safeT + C.top - 4;
-    const bottom = safeB + (phone ? 96 + 30 : land ? 84 + 40 + 20 + 84 : 84 + 40 + 20);
+    // portrait and phone: the interior ends above Audrey's head and the caption, so nothing is covered
+    const bottom = phone ? 262 : land ? safeB + 84 + 40 + 20 + 84 : safeB + 4 + 230 + 8;
     const x = C.side + (land ? 20 : 0); const w = vp.w - 2 * x;
     return { x, y: top, w, h: vp.h - top - bottom - (phone ? 0 : 0) };
   }
@@ -83,9 +85,9 @@ export function mount(ctx, args = {}) {
     el.appendChild(interior);
     const pad = phone ? 30 : 26;
     // jar on the right (landscape) or below (portrait, phone)
-    const jarS = phone ? 130 : land ? 200 : 150;
-    const jarInGrid = !land && !phone && puzzles.length % 2 === 1;
-    if (!phone) { const avail = land ? I.h - 2 * pad - 20 : (I.h - 2 * pad - (jarInGrid ? 0 : jarS) - 30) / Math.ceil(puzzles.length / 2); sheetH = Math.round(Math.min(land ? 320 : 300, avail)); sheetW = Math.round(sheetH * 0.79); const nn = puzzles.length; const colsN = land ? nn : 2; const fitW = Math.floor(((land ? I.w - 2 * pad - jarS - 20 : I.w - 2 * pad) - (colsN + 1) * 12) / colsN); if (sheetW > fitW) { sheetW = fitW; sheetH = Math.round(sheetW / 0.79); } }
+    const jarS = phone ? 118 : land ? 200 : 150;
+    const jarInGrid = !land && puzzles.length % 2 === 1;
+    { const avail = land ? I.h - 2 * pad - 20 : (I.h - 2 * pad - (jarInGrid ? 0 : jarS) - 30) / Math.ceil((puzzles.length + (jarInGrid ? 1 : 0)) / 2); sheetH = Math.round(Math.min(land ? 320 : phone ? 170 : 300, avail)); sheetW = Math.round(sheetH * 0.79); const nn = puzzles.length; const colsN = land ? nn : 2; const fitW = Math.floor(((land ? I.w - 2 * pad - jarS - 20 : I.w - 2 * pad) - (colsN + 1) * 12) / colsN); if (sheetW > fitW) { sheetW = fitW; sheetH = Math.round(sheetW / 0.79); } }
     const sheetsArea = land ? { x: I.x + pad, y: I.y + pad, w: I.w - 2 * pad - jarS - 20, h: I.h - 2 * pad } : { x: I.x + pad, y: I.y + pad, w: I.w - 2 * pad, h: I.h - 2 * pad - (jarInGrid ? 0 : jarS + 10) };
     const n = puzzles.length;
     const cols = land ? n : 2; const rows = Math.ceil(n / cols);
@@ -151,9 +153,9 @@ export function mount(ctx, args = {}) {
     const waiting = ready2 && !returned;
 
     // figures and Wick
-    const ah = land ? 290 : phone ? 150 : 196;
-    figure(el, 'audrey', { pose: done.length === puzzles.length ? (returned ? 'glad' : 'pointing') : done.length ? 'thinking' : 'looking', height: ah, crop: !land, x: land ? 8 : phone ? -6 : 6, bottom: safeB + 4, z: 4 });
-    if (ctx.save.together) figure(el, 'mia', { pose: 'idle', height: ah * 0.95, crop: !land, x: vp.w - ah * (land ? 0.6 : 0.9), bottom: safeB + 4, z: 4 });
+    const ah = land ? 290 : phone ? 140 : 230;
+    figure(el, 'audrey', { pose: done.length === puzzles.length ? (returned ? 'glad' : 'pointing') : done.length ? 'thinking' : 'looking', height: ah, crop: phone, x: land ? 8 : phone ? -20 : 6, bottom: safeB + 4, z: 4 });
+    if (ctx.save.together) figure(el, 'mia', { pose: 'idle', height: ah * 0.95, crop: phone, x: land ? vp.w - ah * 0.6 : phone ? vp.w - ah * 0.8 : vp.w - ah * 0.65, bottom: safeB + 4, z: 4 });
     const wh = phone ? 70 : 100;
     figure(el, 'wick', { pose: ctx.sitting.paused && complete ? 'asleep' : complete ? 'glad' : waiting ? 'pointing' : 'idle', height: wh, x: land ? I.x + I.w - wh * 0.8 - 4 : vp.w - wh - 12, y: I.y - wh + 14, z: 7 });
     if (complete) interior.classList.add('glow');
@@ -170,8 +172,9 @@ export function mount(ctx, args = {}) {
     }
     row.style.bottom = `${safeB + 6}px`;
     if (phone) { row.style.left = '124px'; row.style.right = '4px'; row.style.gap = '10px'; }
+    else if (!land) { row.style.left = '150px'; row.style.right = ctx.save.together ? '150px' : '12px'; row.style.gap = '22px'; }
     // caption
-    caption = makeCaption(ctx, el, { left: land ? 250 : 12, right: land ? 250 : 12, bottom: safeB + (phone ? 96 + 8 : 84 + 40 + 12), minH: 70 });
+    caption = makeCaption(ctx, el, { left: land ? 250 : phone ? 94 : 150, right: land ? 250 : phone ? 6 : ctx.save.together ? 150 : 12, bottom: phone ? 142 : safeB + 6 + 84 + 34 + 10, minH: phone ? 78 : 70 });
     caption.el.classList.add('slim'); caption.el.style.zIndex = '6';
     caption.el.style.display = 'none';
 
