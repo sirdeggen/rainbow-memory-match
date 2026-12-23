@@ -182,7 +182,13 @@ export function verify({ puzzles, story, species, views }) {
   const lines = [...collectLines(story)];
   for (const p of puzzles) {
     lines.push({ who: 'narrator', text: p.instr }, { who: 'narrator', text: p.done });
-    for (const s of expandSets(p)) lines.push({ who: 'narrator', text: s.say });
+    for (const s of expandSets(p)) {
+      lines.push({ who: 'narrator', text: s.say });
+      if (s.pairSay) {
+        const lab = Object.fromEntries(p.cards.map((c) => [c.id, c.label]));
+        for (let i = 0; i < s.cards.length; i += 1) for (let j = i + 1; j < s.cards.length; j += 1) lines.push({ who: 'narrator', text: s.pairSay.replace('{a}', lab[s.cards[i]]).replace('{b}', lab[s.cards[j]]) });
+      }
+    }
   }
   for (const l of lines) {
     if (!SPEAKERS.includes(l.who)) err(`line speaker ${l.who}: ${l.text}`);

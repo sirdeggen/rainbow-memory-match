@@ -512,7 +512,7 @@ landscape 1024x768                      portrait 768x1024                  phone
                                         +------------------------+
 ```
 
-- **Top bar**: Home (72 px brass disc, always top-left, same place in every scene), the drawer name plate (engraved brass, 18 px Goudy, uppercase, letter-spacing 0.12em), then on the right: **Undo** (72), **Look again / Close the drawer** (84, the primary action in memory puzzles), **Hint** (84). Each control is a brass-ringed enamel disc with an engraved glyph and a **label plate** under it in Goudy 15 px uppercase: HOME, UNDO, LOOK AGAIN (CLOSE in survey), HINT. The label plate is 15 px or more and has 8 px of brass around the text; no two plates touch (min gap 12 px).
+- **Top bar**: Home (72 px brass disc, always top-left, same place in every scene; it leaves the game through `onHome`), then **Back** (72, returns one scene: puzzle to drawer, drawer to cabinet), then the drawer name plate (engraved brass, 18 px Goudy, uppercase, letter-spacing 0.12em), then on the right: **Undo** (72), **Look again / Close the drawer** (84, the primary action in memory puzzles), **Hint** (84). Each control is a brass-ringed enamel disc with an engraved glyph and a **label plate** under it in Goudy 15 px uppercase: HOME, BACK, UNDO, LOOK AGAIN (CLOSE in survey), HINT. The label plate has 8 px of brass around the text; no two plates touch (minimum gap 10 px). On the phone (390 wide) discs are 64 (Look 72), the name plate is dropped (the title is the caption's first line) and LOOK AGAIN is shortened to AGAIN so the five labels fit with their gaps. A Playwright check measures label boxes at every viewport (section 9.4).
 - **Drawer**: an open mahogany drawer seen from slightly above. Felt lining is `#24402E` with grain. Inner padding 14 px (10 px on phone). Slots are shallow recesses in the felt in a grid. Brass slot numbers (1, 2, 3...) sit at the lower left of every slot (Goudy 14 px, brass `#D9B65A`; decorative, not a button, and hidden below 480 px wide). The grid for every puzzle is fixed in `layout` (landscape and portrait grids; the phone uses portrait).
 - **Bottom band**: the front of the drawer (mahogany panel with a brass pull) with, standing behind its edge, **Audrey** waist-up on the left (210 px tall landscape, 250 portrait, 170 phone; she overlaps the felt's bottom rim by about 40 px) and **Wick** on a perch on the right (130 px). Between them the **caption plate**: a brass-edged oxblood panel with cream text at 26 px Andika Bold (24 px minimum; the plate grows to two lines, never an ellipsis). Tap the plate or the small speaker disc (64 px) on its left to hear the line again.
 - In take-turns mode the band shows **Audrey** and **Mia** as the two figures (Wick moves to the drawer's top corner), with a brass lamp in front of whoever's turn it is.
@@ -1216,12 +1216,21 @@ This block is the source of truth. Copy it verbatim to `src/games/rainbow-memory
     {"id":"tree-pine","art":"tree-pine","face":"picture","label":"Pine tree"}
    ],
    "sets": [
-    {"cards":["leaf-oak","acorn","tree-oak"],"say":"The oak leaf, the acorn and the tree are all one oak."},
+    {
+     "cards": ["leaf-oak","acorn","tree-oak"],
+     "pairSay": "{a} and {b} belong to the same tree.",
+     "say": "The oak leaf, the acorn and the tree are all one oak."
+    },
     {
      "cards": ["leaf-sycamore","key-sycamore","tree-sycamore"],
+     "pairSay": "{a} and {b} belong to the same tree.",
      "say": "A sycamore seed has a wing, and spins down like a helicopter."
     },
-    {"cards":["leaf-pine","cone-pine","tree-pine"],"say":"A pine cone holds the seeds between its scales."}
+    {
+     "cards": ["leaf-pine","cone-pine","tree-pine"],
+     "pairSay": "{a} and {b} belong to the same tree.",
+     "say": "A pine cone holds the seeds between its scales."
+    }
    ],
    "solution": [
     ["leaf-oak","acorn","tree-oak"],
@@ -1296,16 +1305,19 @@ This block is the source of truth. Copy it verbatim to `src/games/rainbow-memory
     {
      "cards": ["monarch-cat","chrysalis","monarch"],
      "order": ["monarch-cat","chrysalis","monarch"],
+     "pairSay": "{a} and {b} are stages of one animal.",
      "say": "A caterpillar becomes a chrysalis, then a butterfly with wings."
     },
     {
      "cards": ["silkworm","cocoon","silkmoth"],
      "order": ["silkworm","cocoon","silkmoth"],
+     "pairSay": "{a} and {b} are stages of one animal.",
      "say": "A silk moth caterpillar spins a cocoon, then becomes a moth."
     },
     {
      "cards": ["tadpole","froglet","frog"],
      "order": ["tadpole","froglet","frog"],
+     "pairSay": "{a} and {b} are stages of one animal.",
      "say": "A tadpole grows legs, loses its tail and becomes a frog."
     }
    ],
@@ -1439,11 +1451,31 @@ This block is the source of truth. Copy it verbatim to `src/games/rainbow-memory
     {"id":"w-crustacean","art":null,"face":"word","label":"crustacean"}
    ],
    "sets": [
-    {"cards":["bee","n6","w-insect"],"say":"A bee is an insect. It has six legs."},
-    {"cards":["spider","n8","w-arachnid"],"say":"A spider is an arachnid. It has eight legs."},
-    {"cards":["robin","n2","w-bird"],"say":"A robin is a bird. It has two legs."},
-    {"cards":["cat","n4","w-mammal"],"say":"A cat is a mammal. It has four legs."},
-    {"cards":["crab","n10","w-crustacean"],"say":"A crab is a crustacean. It has ten legs."}
+    {
+     "cards": ["bee","n6","w-insect"],
+     "pairSay": "{a} and {b} fit together by legs and family.",
+     "say": "A bee is an insect. It has six legs."
+    },
+    {
+     "cards": ["spider","n8","w-arachnid"],
+     "pairSay": "{a} and {b} fit together by legs and family.",
+     "say": "A spider is an arachnid. It has eight legs."
+    },
+    {
+     "cards": ["robin","n2","w-bird"],
+     "pairSay": "{a} and {b} fit together by legs and family.",
+     "say": "A robin is a bird. It has two legs."
+    },
+    {
+     "cards": ["cat","n4","w-mammal"],
+     "pairSay": "{a} and {b} fit together by legs and family.",
+     "say": "A cat is a mammal. It has four legs."
+    },
+    {
+     "cards": ["crab","n10","w-crustacean"],
+     "pairSay": "{a} and {b} fit together by legs and family.",
+     "say": "A crab is a crustacean. It has ten legs."
+    }
    ],
    "solution": [
     ["bee","n6","w-insect"],
@@ -1617,7 +1649,7 @@ last-1    d8  memory cards 12 sets 6  ways 1  traps 0 deadEnds 0    card px 1024
 last-2    d8  open   cards 15 sets 5  ways 1  traps 0 deadEnds 0    card px 1024x768 115 / 768x1024 97 / 390x844 85
 last-3    d9  open   cards 6  sets 7  ways 2  traps 1 deadEnds 6    card px 1024x768 178 / 768x1024 170 / 390x844 148
 last-4    d10 open   cards 12 sets 15 ways 5  traps 0 deadEnds 234  card px 1024x768 115 / 768x1024 124 / 390x844 109
-16 puzzles, 5 chapters, 228 lines checked
+16 puzzles, 5 chapters, 261 lines checked
 OK
 ```
 
