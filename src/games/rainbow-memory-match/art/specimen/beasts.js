@@ -98,7 +98,7 @@ const HORSE = {
   },
 };
 const ZEBRA = {
-  ...HORSE, bl: 25, bh: 14.5, legH: 27, neck: [13, -14], neckW: 12.5, r: 7.8, fill: '#F4EEDD', dark: '#2a2630', belly: '#d8d0bc', hoof: '#1a1820', tail: { kind: 'down', len: 22, tuft: '#1a1820' }, tailFill: '#F4EEDD',
+  ...HORSE, bl: 25, bh: 14.5, legH: 27, neck: [13, -14], neckW: 12.5, r: 7.8, hatch: false, fill: '#F4EEDD', dark: '#2a2630', belly: '#d8d0bc', hoof: '#1a1820', tail: { kind: 'down', len: 22, tuft: '#1a1820' }, tailFill: '#F4EEDD',
   ear: { kind: 'up', len: 6, w: 4, ang: -0.2, fill: '#F4EEDD' },
   pattern(pl, c) {
     clipStripes(pl, c, '#1a1820', 33, 10, 3, 0.5);
@@ -109,7 +109,7 @@ const ZEBRA = {
 };
 const TIGER = {
   x: 46, gy: 90, bl: 25, bh: 14, legH: 17, legW: 8, neck: [13, 0], neckW: 15, r: 9.4, snout: 0.15, drop: 2.5,
-  fill: '#D9822B', dark: '#9a5418', belly: '#F4ECD8', hoof: '#F4ECD8',
+  hatch: false, fill: '#E58F2E', dark: '#9a5418', belly: '#F4ECD8', hoof: '#F4ECD8',
   ear: { kind: 'up', len: 4.5, w: 5, ang: -0.1 }, tail: { kind: 'down', len: 26, tuft: '#241F2B' }, tailFill: '#D9822B',
   pattern(pl, c) {
     clipStripes(pl, c, '#1c1620', 41, 9, 2.6, 0.5);

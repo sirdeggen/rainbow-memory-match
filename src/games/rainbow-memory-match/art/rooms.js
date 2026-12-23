@@ -2,6 +2,7 @@
 // People, Wick and animated light are separate live layers on top of these.
 import { texture } from './textures.js';
 import { r2 } from './svg.js';
+import { rng } from '../logic/order.js';
 
 const woodUrl = () => texture('mahogany').toDataURL('image/jpeg', 0.8);
 let woodCache = null;
@@ -448,6 +449,22 @@ export function roomSvg(id, W, H) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${body}</svg>`;
 }
 
+/** Paper grain and a fine -38 degree hatch in the shadows, so a room is drawn in the same hand as a card. */
+function engrave(x, w, h) {
+  const g = document.createElement('canvas'); g.width = 128; g.height = 128;
+  const gx = g.getContext('2d'); const id = gx.createImageData(128, 128); const r = rng(5);
+  for (let i = 0; i < id.data.length; i += 4) { const v = 200 + r() * 55; id.data[i] = v; id.data[i + 1] = v * 0.97; id.data[i + 2] = v * 0.9; id.data[i + 3] = 255; }
+  gx.putImageData(id, 0, 0);
+  x.save(); x.globalCompositeOperation = 'multiply'; x.globalAlpha = 0.45; x.fillStyle = x.createPattern(g, 'repeat'); x.fillRect(0, 0, w, h); x.restore();
+  const hc = document.createElement('canvas'); hc.width = 7; hc.height = 7;
+  const hx = hc.getContext('2d'); hx.strokeStyle = 'rgba(20,10,20,.5)'; hx.lineWidth = 0.9; hx.beginPath(); hx.moveTo(0, 7); hx.lineTo(7, 0); hx.stroke();
+  x.save(); x.globalCompositeOperation = 'multiply';
+  const m = x.createRadialGradient(w * 0.5, h * 0.4, h * 0.2, w * 0.5, h * 0.5, w * 0.75); m.addColorStop(0, 'rgba(0,0,0,0)'); m.addColorStop(1, 'rgba(0,0,0,.55)');
+  const layer = document.createElement('canvas'); layer.width = w; layer.height = h; const lx = layer.getContext('2d');
+  lx.fillStyle = lx.createPattern(hc, 'repeat'); lx.fillRect(0, 0, w, h); lx.globalCompositeOperation = 'destination-in'; lx.fillStyle = m; lx.fillRect(0, 0, w, h);
+  x.globalAlpha = 0.55; x.drawImage(layer, 0, 0); x.restore();
+}
+
 const rasters = new Map();
 function loadImage(url) {
   return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('room failed')); i.src = url; });
@@ -465,6 +482,7 @@ export function rasterRoom(id, W, H, dpr = Math.min(globalThis.devicePixelRatio 
       c.width = Math.round(W * dpr); c.height = Math.round(H * dpr);
       const x = c.getContext('2d');
       x.drawImage(img, 0, 0, c.width, c.height);
+      engrave(x, c.width, c.height);
       if (POST[id]) {
         try { await document.fonts.load('40px "Goudy Bookletter 1911"'); } catch { /* fallback serif */ }
         x.save(); x.scale(c.width / W, c.height / H); POST[id](x, W, H, W > H); x.restore();

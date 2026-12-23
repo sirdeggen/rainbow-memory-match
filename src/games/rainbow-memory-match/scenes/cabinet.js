@@ -6,6 +6,7 @@ import { gardenSvg, VISITOR_OF } from '../art/garden.js';
 import { CHAPTERS, puzzlesOf, RIBBON } from '../logic/data.js';
 import { kind } from '../logic/layout.js';
 import { bindPress } from '../../../press.js';
+import { createAtmosphere } from '../art/atmosphere.js';
 
 export const NAMES = { ladybird: 'A ladybird.', hedgehog: 'A hedgehog.', stag: 'A stag beetle.', frog: 'A frog.', moth: 'A moth.' };
 
@@ -38,6 +39,7 @@ export function mount(ctx) {
   ctx.update((s) => { s.place = { scene: 'cabinet', drawer: null }; });
   ctx.sound.setDrawer(Math.min(5, furthestNo(save)));
   topBar(ctx, el, { back: () => ctx.go('title') });
+  const atm = createAtmosphere(el, ['little', 'little', 'close', 'trees', 'change', 'last'][furthestNo(save)], vp);
 
   // the garden window
   const returned = Object.keys(save.returns).map((c) => VISITOR_OF[c]);
@@ -105,7 +107,7 @@ export function mount(ctx) {
 
   return {
     ready,
-    destroy() {},
+    destroy() { atm.destroy(); },
     state() {
       return { drawers: fronts.map((f) => ({ id: f.id, rect: rectOf(f.el), state: f.state })) };
     },

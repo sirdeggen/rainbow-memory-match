@@ -42,7 +42,7 @@ export function mount(ctx, args = {}) {
   const cols = land ? 3 : 2; const rows = land ? 2 : 3;
   const sideR = 0;
   const tableX = C.side; const tableY = C.safeT + (phone ? 100 : land ? 124 : 118);
-  const shelfH = phone ? 120 : land ? 168 : 190;
+  const shelfH = phone ? 142 : land ? 168 : 190;
   const capH = phone ? 100 : 96;
   const ctrlH = land ? 0 : phone ? 90 : 104;
   const tableW = vp.w - 2 * C.side - sideR;

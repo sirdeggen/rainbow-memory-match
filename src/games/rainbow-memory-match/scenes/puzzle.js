@@ -14,6 +14,7 @@ import { cardFace, cardBack } from '../art/cards.js';
 import { createThread, stepThread, threadSvg, SAG_SLACK } from '../art/thread.js';
 import { bindCards } from '../input/cards.js';
 import { bindPress } from '../../../press.js';
+import { createAtmosphere } from '../art/atmosphere.js';
 
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -59,6 +60,7 @@ export function mount(ctx, args = {}) {
   const { el, ready: roomReady } = makeStage(ctx, roomId);
   const missLines = createMissLines();
   ctx.sound.setDrawer(drawerNo);
+  const atm = ch ? createAtmosphere(el, chapter, vp) : { destroy() {} };
 
   const grid = gridFor(puzzle, vp);
   const R = boardRects(grid, vp, play.order);
@@ -553,7 +555,7 @@ export function mount(ctx, args = {}) {
       const rows = new Set(target.cards.filter((c) => c !== target.first).map((c) => Math.round(slot[c].y)));
       bands.innerHTML = '';
       for (const y of rows) { const b = h('div', 'band'); b.style.top = `${y - 8}px`; b.style.height = `${R.h + 16}px`; b.style.left = `${R.x - 8}px`; b.style.width = `${R.bw + 16}px`; bands.appendChild(b); }
-      caption.say(SYSTEM.hint2[0]);
+      caption.say(target.kind === 'unpin' ? SYSTEM.stuck[1] : SYSTEM.hint2[0]);
     } else {
       st.hint = 0;
       pips.querySelectorAll('i').forEach((p) => p.classList.remove('on'));
@@ -711,6 +713,7 @@ export function mount(ctx, args = {}) {
     busy: () => busyNow() || (puzzle.mode !== 'open' && [...els.keys()].some((id) => !isSettled(play.tiles.get(id), isUp(id)))),
     destroy() {
       destroyed = true;
+      atm.destroy();
       cancelAnimationFrame(raf);
       clearTimeout(idleTimer);
       for (const t of timers) clearTimeout(t);

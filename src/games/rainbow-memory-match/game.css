@@ -196,7 +196,7 @@ body.page-hidden *, body.page-hidden *::before, body.page-hidden *::after { anim
 .sheet .back-card { position: absolute; right: 14px; top: 34px; width: 44px; height: 56px; border-radius: 3px; background: #F1E6C6; box-shadow: 0 2px 3px rgba(0,0,0,.5); transform: rotate(8deg); }
 .sheet .clasp { position: absolute; left: 50%; top: 52%; width: 28px; height: 28px; margin-left: -14px; border-radius: 50%; background: radial-gradient(circle at 35% 28%, #fff1b4, #b8903a 55%, #5b3f12); box-shadow: 0 2px 0 #4a3210; }
 .sheet .velvet { position: absolute; inset: 0; border-radius: 4px; background: var(--tex-velvet) center / 128px, #6E1520; box-shadow: 0 6px 8px rgba(0,0,0,.55), inset 0 0 0 3px #B8903A; }
-.sheet .minis { position: absolute; left: 10px; right: 10px; top: 12px; display: grid; grid-template-columns: repeat(var(--cols, 2), 1fr); gap: 6px; justify-items: center; align-content: start; }
+.sheet .minis { position: absolute; left: 10px; right: 10px; top: 12px; bottom: 54px; overflow: hidden; display: grid; grid-template-columns: repeat(var(--cols, 2), 1fr); gap: 6px; justify-items: center; align-content: start; }
 .sheet.next { transform: translateY(-8px) rotate(-1deg); z-index: 5; filter: drop-shadow(0 0 16px rgba(255,226,150,.55)); }
 .sheet:active { transform: translateY(2px); }
 .sheet:focus-visible { outline: 3px dashed var(--card); outline-offset: 5px; }
@@ -215,7 +215,7 @@ body.page-hidden *, body.page-hidden *::before, body.page-hidden *::after { anim
 .choices .disc-btn { position: relative; }
 .caption.slim .cap-text { font-size: 24px; }
 .name-plate.big { justify-content: center; }
-.viewer { position: absolute; inset: 0; z-index: 50; background: rgba(20,8,4,.82); }
+.viewer { position: absolute; left: 0; right: 0; bottom: 0; top: calc(var(--safe-t) + 128px); z-index: 50; background: rgba(20,8,4,.82); }
 .view-body { position: absolute; display: flex; flex-wrap: wrap; gap: 14px 22px; align-content: center; justify-content: center; }
 .view-group { display: flex; gap: 8px; padding: 10px; border-radius: 10px; background: var(--tex-velvet) center / 128px, #6E1520; box-shadow: inset 0 0 0 3px #B8903A, 0 8px 12px rgba(0,0,0,.5); }
 .view-card { filter: drop-shadow(0 4px 4px rgba(0,0,0,.5)); }
@@ -263,6 +263,7 @@ body.page-hidden *, body.page-hidden *::before, body.page-hidden *::after { anim
 
 /* ---- the return --------------------------------------------------------------------------- */
 .home { position: absolute; z-index: 3; border-radius: 8px; overflow: hidden; border: 5px solid #B8903A; box-shadow: 0 0 0 3px #4a3210, 0 14px 22px rgba(0,0,0,.6); background: #222; }
+.home::after, .garden-win::before { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 2; background: repeating-linear-gradient(-38deg, rgba(36,31,43,.10) 0 1px, transparent 1px 4px), radial-gradient(ellipse at 30% 20%, transparent 40%, rgba(20,8,4,.35)); mix-blend-mode: multiply; }
 .home .home-art { position: absolute; inset: 0; width: 100%; height: 100%; }
 .home .home-label { position: absolute; left: 6px; right: 6px; bottom: 6px; padding: 3px 6px; text-align: center; background: linear-gradient(#e8cb7c, #c29a45 55%, #a37d2e); border-radius: 3px; font: 700 15px/1.15 Andika; letter-spacing: .04em; color: #3a2a0c; box-shadow: 0 2px 0 #4a3210; }
 .home .home-glow { position: absolute; inset: 0; opacity: 0; box-shadow: inset 0 0 40px 10px rgba(255,235,150,.8); transition: opacity 400ms; pointer-events: none; }
@@ -292,7 +293,7 @@ body.page-hidden *, body.page-hidden *::before, body.page-hidden *::after { anim
 .stab b { position: relative; font: 400 22px/1 var(--font-display); color: #fff; text-shadow: 0 1px 2px #000; }
 .stab.on { transform: translateY(-4px); box-shadow: 0 3px 0 #4a3210, 0 0 14px 3px rgba(255,235,150,.7); }
 .rack { position: absolute; left: 90px; right: 90px; bottom: 10px; top: 54px; display: flex; gap: 10px; justify-content: center; align-items: flex-end; }
-.shelf-arrow { position: absolute !important; top: 54px; } .shelf-arrow.l { left: 8px; } .shelf-arrow.r { right: 8px; }
+.shelf-arrow { position: absolute !important; top: 50px; } .shelf-arrow.l { left: 8px; } .shelf-arrow.r { right: 8px; }
 .spec { position: relative; flex: none; touch-action: none; filter: drop-shadow(0 4px 3px rgba(0,0,0,.5)); }
 .spec.sel { outline: 4px solid #FFF1B4; outline-offset: 2px; border-radius: 5px; }
 .spec.used { opacity: .5; } .spec.dragging { opacity: .45; }

@@ -183,7 +183,7 @@ function cocoon(pl) {
 }
 function silkmoth(pl) {
   fit(pl, 1.05, -2);
-  const C = '#D9C8A0';
+  const C = '#CDB88A';
   for (const sg of [-1, 1]) {
     const up = spline([[50, 46], [50 + sg * 8, 22], [50 + sg * 38, 18], [50 + sg * 46, 40], [50 + sg * 28, 56]], true, 0.5);
     const lo = spline([[50, 52], [50 + sg * 30, 60], [50 + sg * 32, 76], [50 + sg * 14, 82], [50 + sg * 6, 66]], true, 0.5);
@@ -272,10 +272,11 @@ function mud(pl, seed) {
 function print(pl, x, y, rot, { toes, pad, claws = 0, web = false, scale = 1, toeR = [3.400, 4.400] }) {
   const g = (inner) => `<g transform="translate(${r2(x)} ${r2(y)}) rotate(${rot}) scale(${scale})">${inner}</g>`;
   let dark = ''; let rim = ''; let ink = '';
-  for (const [tx, ty, a] of toes) {
-    dark += `<ellipse cx="${tx}" cy="${ty}" rx="${toeR[0]}" ry="${toeR[1]}" transform="rotate(${a || 0} ${tx} ${ty})" fill="#5a3c1e"/>`;
-    rim += `<ellipse cx="${tx + 0.5}" cy="${ty + 0.9}" rx="${toeR[0]}" ry="${toeR[1]}" transform="rotate(${a || 0} ${tx} ${ty})" fill="none" stroke="#F1DDB4" stroke-width=".8" opacity=".8"/>`;
-    ink += `<ellipse cx="${tx}" cy="${ty}" rx="${toeR[0]}" ry="${toeR[1]}" transform="rotate(${a || 0} ${tx} ${ty})" fill="none" stroke="${INK}" stroke-width=".6" opacity=".8"/>`;
+  for (const [tx, ty, a, tr] of toes) {
+    const ry = tr || toeR[1];
+    dark += `<ellipse cx="${tx}" cy="${ty}" rx="${toeR[0]}" ry="${ry}" transform="rotate(${a || 0} ${tx} ${ty})" fill="#5a3c1e"/>`;
+    rim += `<ellipse cx="${tx + 0.5}" cy="${ty + 0.9}" rx="${toeR[0]}" ry="${ry}" transform="rotate(${a || 0} ${tx} ${ty})" fill="none" stroke="#F1DDB4" stroke-width=".8" opacity=".8"/>`;
+    ink += `<ellipse cx="${tx}" cy="${ty}" rx="${toeR[0]}" ry="${ry}" transform="rotate(${a || 0} ${tx} ${ty})" fill="none" stroke="${INK}" stroke-width=".6" opacity=".8"/>`;
   }
   dark += `<path d="${pad}" fill="#5a3c1e"/>`; rim += `<path d="${pad}" fill="none" stroke="#F1DDB4" stroke-width=".8" opacity=".8" transform="translate(.5 .9)"/>`; ink += `<path d="${pad}" fill="none" stroke="${INK}" stroke-width=".6" opacity=".8"/>`;
   for (let i = 0; i < claws; i += 1) { const [tx, ty] = toes[i % toes.length]; ink += `<path d="M${tx} ${ty - toeR[1] - 0.5}l0 -3" stroke="#3a2418" stroke-width="1.100" stroke-linecap="round"/>`; }
@@ -296,7 +297,7 @@ const TRACKS = {
   fox: (pl) => { for (const [x, y, rot] of [[34, 28, 0], [58, 54, 4], [38, 82, -4]]) print(pl, x, y, rot, { toes: [[-7, -3, -14], [-2.600, -10, -3], [2.600, -10, 3], [7, -3, 14]], pad: 'M-4.500 6Q0 1 4.500 6L2.500 14Q0 15 -2.500 14zM-4.500 9.500H4.500', toeR: [3.300, 5], claws: 0, scale: 1.05 }); },
   badger: (pl) => { for (const [x, y, rot] of [[34, 38, -6], [64, 72, 8]]) print(pl, x, y, rot, { toes: [[-12, -1, -35], [-6, -7, -18], [0, -9, 0], [6, -7, 18], [12, -1, 35]], pad: PADS.wide, toeR: [2.900, 3.600], claws: 5, scale: 1.1 }); },
   rabbit: (pl) => { for (const x of [30, 62]) print(pl, x, 40, 0, { toes: [[0, 0, 0]], pad: 'M0 0', toeR: [3.800, 12], scale: 1 }); for (const x of [38, 54]) print(pl, x, 76, 0, { toes: [[0, 0, 0]], pad: 'M0 0', toeR: [4.600, 5], scale: 1 }); },
-  heron: (pl) => { for (const [x, y, rot] of [[34, 42, -6], [66, 76, 8]]) print(pl, x, y, rot, { toes: [[-13, -12, -42], [0, -22, 0], [13, -12, 42]], pad: 'M-3 2Q0 -2 3 2L2 8Q0 10 -2 8z', toeR: [2.800, 10], scale: 1 }); },
+  heron: (pl) => { for (const [x, y, rot] of [[34, 42, -6], [66, 76, 8]]) print(pl, x, y, rot, { toes: [[-13, -12, -42], [0, -22, 0], [13, -12, 42], [0, 14, 0, 5]], pad: 'M-3 2Q0 -2 3 2L2 8Q0 10 -2 8z', toeR: [2.800, 10], scale: 1 }); },
   otter: (pl) => { for (const [x, y, rot] of [[34, 40, -6], [64, 66, 8]]) print(pl, x, y, rot, { toes: [[-10, -3, -26], [-5, -9, -10], [0, -11, 0], [5, -9, 10], [10, -3, 26]], pad: PADS.round, toeR: [2.800, 3.600], web: true, scale: 1.12 }); pl.inkRaw('<path d="M50 50q10 20 -6 34" stroke="#5a3c1e" stroke-width="2.400" fill="none" stroke-dasharray="3 3" opacity=".7"/>'); },
 };
 

@@ -24,8 +24,8 @@ export function mount(ctx, args = {}) {
     el.appendChild(g);
   });
   const ah = land ? 260 : phone ? 170 : 280;
-  figure(el, 'audrey', { pose: 'idle', height: ah, x: land ? vp.w * 0.2 : vp.w * 0.06, bottom: C.safeB + (phone ? 100 : 106), z: 4, crop: !land });
-  figure(el, 'mia', { pose: 'idle', height: ah * 0.94, x: land ? vp.w * 0.2 + ah * 0.55 : vp.w * 0.06 + ah * 0.6, bottom: C.safeB + (phone ? 100 : 106), z: 4, crop: !land });
+  figure(el, 'audrey', { pose: 'idle', height: ah, x: land ? vp.w * 0.2 : vp.w * 0.06, bottom: C.safeB + (phone ? 100 : 106), z: 4, crop: true });
+  figure(el, 'mia', { pose: 'idle', height: ah * 0.94, x: land ? vp.w * 0.2 + ah * 0.55 : vp.w * 0.06 + ah * 0.6, bottom: C.safeB + (phone ? 100 : 106), z: 4, crop: true });
   figure(el, 'wick', { pose: 'glad', height: phone ? 90 : 120, x: vp.w / 2 + (land ? vp.w * 0.12 : vp.w * 0.2), y: vp.h * (land ? 0.34 : 0.3), z: 5 });
   const note = h('div', 'keeper-note');
   note.innerHTML = '<p>Dear Audrey,</p><p>you looked closely and cared gently.</p><p>The Keeper</p>';

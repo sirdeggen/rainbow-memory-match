@@ -64,9 +64,9 @@ export function quad(pl, s) {
   const limbs = (xs, hind, far) => {
     const hip = [xs, by + bh * 0.7];
     const bend = hind ? (s.hind ?? 0) : 0;
-    const mid = [xs - bend, by + bh * 0.7 + (gy - by - bh * 0.7) * 0.55];
+    const mid = [xs - bend + (hind ? 0 : lw * 0.3), by + bh * 0.7 + (gy - by - bh * 0.7) * 0.55];
     const foot = [xs - (hind ? bend * 0.2 : 0), gy - 1.5];
-    const st = strip([hip, mid, foot], [lw * 1.35, lw * 1.0, lw * 0.85], { round: false });
+    const st = strip([hip, mid, foot], [lw * 1.5, lw * 0.95, lw * 0.8], { round: false });
     const col = far ? dark : (s.legFill ?? s.fill);
     pl.shape(st.d, col, { ink: false });
     pl.line(st.sides[0], 0.8); pl.line(st.sides[1], 0.8);
@@ -77,7 +77,7 @@ export function quad(pl, s) {
   limbs(x - bl * 0.72, true, true);
   // tail behind
   if (s.tail) tail(pl, s, x - bl, by - bh * 0.1);
-  pl.shape(body, s.fill);
+  pl.shape(body, s.fill, { hatch: s.hatch !== false });
   // belly shade stripe
   if (s.belly) pl.clipped(body, `<ellipse cx="${x}" cy="${by + bh * 0.95}" rx="${bl * 0.9}" ry="${bh * 0.35}" fill="${s.belly}" opacity="0.7"/>`);
   limbs(x + bl * 0.7, false, false);

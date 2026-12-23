@@ -7,6 +7,7 @@ import { text, nextChapter, SYSTEM } from '../logic/story.js';
 import { cardFace } from '../art/cards.js';
 import { visitorSvg } from '../art/visitors.js';
 import { bindPress } from '../../../press.js';
+import { createAtmosphere } from '../art/atmosphere.js';
 
 const placeName = (home) => ({ rosebush: 'the rose bush', leafpile: 'the leaf pile', logpile: 'the log pile', pondedge: "the pond's edge", honeysuckle: 'the honeysuckle' }[home] || home);
 
@@ -19,6 +20,7 @@ export function mount(ctx, args = {}) {
   const { el, ready } = makeStage(ctx, id);
   ctx.update((s) => { s.place = { scene: 'drawer', drawer: id }; s.current = s.current && s.current.puzzle.startsWith(id) ? s.current : s.current; });
   ctx.sound.setDrawer(ch.no);
+  const atm = createAtmosphere(el, id, vp);
   const ribbon = RIBBON[ch.ribbon];
   const puzzles = puzzlesOf(id);
   const bar = topBar(ctx, el, { back: () => { ctx.speech.cancel(); ctx.go('cabinet'); } });
@@ -175,11 +177,20 @@ export function mount(ctx, args = {}) {
 
   async function fillMinis(host, p) {
     const found = ctx.save.puzzles[p.id]?.found || p.solution;
-    const ids = found.flat().slice(0, 9);
-    const cols = ids.length > 6 ? 3 : 2;
-    const w = Math.floor((sheetW - 26) / cols) - 6;
-    const label = Object.fromEntries(p.cards.map((c) => [c.id, c]));
+    const all = found.flat();
+    const room = sheetH - 12 - 50;
+    const maxCols = Math.max(2, Math.floor((sheetW - 24 + 6) / 30));
+    let cols = 2; let w = 40;
+    for (cols = 2; cols <= maxCols; cols += 1) {
+      w = Math.floor((sheetW - 24 - (cols - 1) * 6) / cols);
+      const rows = Math.ceil(Math.min(all.length, 12) / cols);
+      if (rows * (w * 1.25) + (rows - 1) * 6 <= room) break;
+    }
+    cols = Math.min(cols, maxCols);
+    w = Math.floor((sheetW - 24 - (cols - 1) * 6) / cols);
+    const ids = all.slice(0, Math.min(12, cols * Math.max(1, Math.floor((room + 6) / (w * 1.25 + 6)))));
     host.style.setProperty('--cols', cols);
+    const label = Object.fromEntries(p.cards.map((c) => [c.id, c]));
     for (const cid of ids) {
       const cv = h('canvas'); const dpr = Math.min(devicePixelRatio || 1, 2);
       cv.width = Math.round(w * dpr); cv.height = Math.round(w * 1.25 * dpr); cv.style.width = `${w}px`; cv.style.height = `${Math.round(w * 1.25)}px`;
@@ -203,7 +214,9 @@ export function mount(ctx, args = {}) {
       const sets = expandSets(q);
       for (const g of found) groups.push({ q, ids: g, say: sets.find((s) => s.key === setKey(g))?.say || '' });
     }
-    const area = { x: 24, y: C.safeT + C.top + 6, w: vp.w - 48, h: vp.h - (C.safeT + C.top + 6) - safeB - 150 };
+    const vtop = C.safeT + C.top + 2;
+    viewer.style.top = `${vtop}px`;
+    const area = { x: 24, y: 6, w: vp.w - 48, h: vp.h - vtop - 6 - safeB - 150 };
     let best = 40;
     for (let w = 210; w >= 44; w -= 2) {
       let lines = 1; let used = 0;
@@ -252,7 +265,7 @@ export function mount(ctx, args = {}) {
 
   return {
     ready,
-    destroy() { destroyed = true; for (const t of timers) clearTimeout(t); },
+    destroy() { destroyed = true; atm.destroy(); for (const t of timers) clearTimeout(t); },
     state() {
       const out = { drawerId: id };
       if (!showIntro) {

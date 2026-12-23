@@ -44,7 +44,7 @@ export function mount(ctx, args = {}) {
   let destroyed = false;
   const book = h('div', 'book'); el.appendChild(book);
   const bw = land ? Math.min(900, vp.w - 48) : Math.min(680, vp.w - (phone ? 16 : 80));
-  const bh = land ? Math.min(620, vp.h - 250) : vp.h - (phone ? 47 + 84 + 120 + 34 : 24 + 100 + 120 + 20);
+  const bh = land ? Math.min(620, vp.h - 250) : vp.h - (phone ? 47 + 84 + 168 + 34 : 24 + 100 + 120 + 20);
   const bx = (vp.w - bw) / 2; const by = (phone ? 47 : 24) + 104;
   placeBox(book, bx, by, bw, bh);
   const cap = makeCaption(ctx, el, { left: phone ? 8 : 24, right: phone ? 8 : 24, bottom: (phone ? 34 : 20) + 4, minH: 70 });
@@ -122,16 +122,18 @@ export function mount(ctx, args = {}) {
     bindPress(t, () => { idx = i; half = 0; ctx.sound.play('page'); cap.el.style.display = 'none'; turn(); });
     tabs.appendChild(t);
   });
-  const tw = spreads.length * ts + (spreads.length - 1) * 8;
-  tabs.style.width = `${tw}px`;
+  const perRow = phone ? 3 : spreads.length;
+  const tw = perRow * ts + (perRow - 1) * 8;
+  tabs.style.width = `${tw}px`; tabs.style.flexWrap = 'wrap';
   tabs.style.left = `${Math.max(8, (vp.w - tw) / 2)}px`;
   tabs.style.top = `${by + bh + 10}px`;
 
   const prev = disc({ name: 'prev', glyph: 'prev', label: 'PREV', size: phone ? 64 : 72, onPress: () => { ctx.sound.play('page'); step(-1); } });
   const next = disc({ name: 'next', glyph: 'next', label: 'NEXT', size: phone ? 64 : 72, onPress: () => { ctx.sound.play('page'); step(1); } });
-  const ay = by + bh + 10 + ts + (phone ? 6 : 14);
-  placeBox(prev, phone ? 12 : 40, Math.min(ay, vp.h - (phone ? 100 : 120)));
-  next.style.right = `${phone ? 12 : 40}px`; next.style.top = `${Math.min(ay, vp.h - (phone ? 100 : 120))}px`;
+  const ay = phone ? by + bh + 10 + ts / 2 : by + bh + 10 + ts + 14;
+  const ayy = Math.min(ay, vp.h - (phone ? 100 : 120));
+  placeBox(prev, phone ? 8 : 40, ayy);
+  next.style.right = `${phone ? 8 : 40}px`; next.style.top = `${ayy}px`;
   el.append(prev, next); arrows.push(prev, next);
   function step(d) {
     if (land) { idx = (idx + d + spreads.length) % spreads.length; } else if (d > 0) { if (half === 0) half = 1; else { half = 0; idx = (idx + 1) % spreads.length; } } else if (half === 1) half = 0; else { half = 1; idx = (idx + spreads.length - 1) % spreads.length; }

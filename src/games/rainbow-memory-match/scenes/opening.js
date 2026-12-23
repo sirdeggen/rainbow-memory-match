@@ -1,5 +1,5 @@
 // The opening: four illustrated beats, each reads its lines one by one. Skippable; never forced twice.
-import { h, disc } from '../ui.js';
+import { h, disc, placeBox } from '../ui.js';
 import { makeStage, figure, makeCaption, lineReader } from './common.js';
 import { STORY } from '../logic/data.js';
 import { kind } from '../logic/layout.js';
@@ -23,6 +23,8 @@ export function mount(ctx, args = {}) {
   };
   const skip = disc({ name: 'skip', glyph: 'skip', label: 'SKIP', size: sizeBtn, onPress: () => { ctx.sound.play('tick'); finish(); } });
   skip.style.right = `${phone ? 8 : 24}px`; skip.style.top = `${(phone ? 47 : 24) + 4}px`;
+  const homeBtn = disc({ name: 'home', glyph: 'home', label: 'HOME', size: sizeBtn, onPress: () => { ctx.sound.play('tick'); ctx.speech.cancel(); ctx.onHome(); } });
+  placeBox(homeBtn, phone ? 8 : 24, (phone ? 47 : 24) + 4);
 
   let readyP = Promise.resolve();
   function showBeat() {
@@ -56,7 +58,7 @@ export function mount(ctx, args = {}) {
     nextBtn = disc({ name: 'next', glyph: 'next', label: 'NEXT', size: phone ? 64 : 84, onPress: () => advance() });
     if (land) { nextBtn.style.right = '24px'; nextBtn.style.bottom = `${safeB + 6}px`; } else { nextBtn.style.right = '12px'; nextBtn.style.bottom = `${safeB + (phone ? 120 : 126)}px`; }
     el.appendChild(nextBtn);
-    el.appendChild(skip);
+    el.append(skip, homeBtn);
     caption.el.addEventListener('pointerdown', () => { if (!destroyed) advance(); });
     reader = lineReader(caption, b.lines, () => {});
     reader.start();

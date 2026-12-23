@@ -5,6 +5,7 @@ import { titleLayout } from '../art/rooms.js';
 import { kind } from '../logic/layout.js';
 import { CHAPTER } from '../logic/data.js';
 import { text } from '../logic/story.js';
+import { createAtmosphere } from '../art/atmosphere.js';
 
 export function placeName(save) {
   const cur = save.current;
@@ -22,6 +23,7 @@ export function mount(ctx) {
   const { el, ready } = makeStage(ctx, 'title');
   const save = ctx.save;
   const L = titleLayout(vp.w, vp.h, vp.w > vp.h);
+  const atm = createAtmosphere(el, 'little', vp);
   const figs = [];
 
   // people and Wick
@@ -31,7 +33,7 @@ export function mount(ctx) {
   const aud = figure(el, 'audrey', { pose: 'looking', height: audH, x: audX, y: dy - audH + 22, z: 4 });
   const mia = figure(el, 'mia', { pose: 'idle', height: Math.round(audH * 0.9), x: land ? vp.w * 0.655 : vp.w * 0.5 - audH * 0.78, y: dy - audH * 0.9 + 22, z: 3 });
   const wickH = phone ? 96 : land ? 112 : 110;
-  const wick = figure(el, 'wick', { pose: 'idle', height: wickH, x: land ? L.cab.x + L.cab.w - wickH * 0.8 - 8 : vp.w - wickH * 0.8 - 26, y: L.plate.y - 8 - wickH + 6, z: 2 });
+  const wick = figure(el, 'wick', { pose: 'idle', height: wickH, x: land ? L.cab.x + L.cab.w - wickH * 0.8 - 8 : vp.w / 2 - wickH * 0.4, y: L.plate.y - 8 - wickH + 6, z: 2 });
   figs.push(aud, mia, wick);
   for (const f of [aud, mia]) { const hh = parseFloat(f.el.firstChild.getAttribute('height')); const cut = parseFloat(f.el.style.top) + hh - (dy - 6); if (cut > 0) f.el.style.clipPath = `inset(-60px -60px ${Math.round(cut)}px -60px)`; }
 
@@ -74,7 +76,7 @@ export function mount(ctx) {
 
   return {
     ready,
-    destroy() {},
+    destroy() { atm.destroy(); },
     state() { return {}; },
     pause() {},
     resume() {},

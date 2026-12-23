@@ -25,7 +25,9 @@ export function mount(ctx, args = {}) {
   note.style.left = `${phone ? 12 : Math.max(24, (vp.w - 640) / 2)}px`; note.style.right = `${phone ? 12 : Math.max(24, (vp.w - 640) / 2)}px`;
   el.appendChild(note);
   const close = disc({ name: 'close', glyph: 'x', label: 'CLOSE', size: phone ? 64 : 72, onPress: () => { ctx.sound.play('tick'); ctx.go(args.from === 'cabinet' ? 'cabinet' : 'title'); } });
-  placeBox(close, phone ? 8 : 24, (phone ? 47 : 24) + 4);
-  el.appendChild(close);
+  close.style.right = `${phone ? 8 : 24}px`; close.style.top = `${(phone ? 47 : 24) + 4}px`;
+  const homeBtn = disc({ name: 'home', glyph: 'home', label: 'HOME', size: phone ? 64 : 72, onPress: () => { ctx.sound.play('tick'); ctx.speech.cancel(); ctx.onHome(); } });
+  placeBox(homeBtn, phone ? 8 : 24, (phone ? 47 : 24) + 4);
+  el.append(homeBtn, close);
   return { ready, destroy() {}, state() { return {}; } };
 }
