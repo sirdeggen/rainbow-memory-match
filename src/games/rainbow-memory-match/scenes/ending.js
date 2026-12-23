@@ -31,7 +31,7 @@ export function mount(ctx, args = {}) {
   void baseY; void wick;
   const note = h('div', 'keeper-note');
   note.innerHTML = '<p>Dear Audrey,</p><p>you looked closely and cared gently.</p><p>The Keeper</p>';
-  note.style.right = `${land ? vp.w * 0.07 : vp.w * 0.06}px`; note.style.bottom = `${C.safeB + (phone ? 108 : 122)}px`;
+  note.style.right = `${land ? vp.w * 0.05 : vp.w * 0.05}px`; note.style.bottom = `${C.safeB + (phone ? 220 : land ? 210 : 230)}px`;
   el.appendChild(note);
   const plate = h('div', 'name-plate cab-plate', {}, "<span>Audrey's Drawer</span>");
   plate.style.left = `${vp.w / 2 - 110}px`; plate.style.top = `${vp.h * (land ? 0.46 : 0.44)}px`; plate.style.zIndex = '3';
@@ -39,7 +39,7 @@ export function mount(ctx, args = {}) {
   const cap = makeCaption(ctx, el, { left: phone ? 8 : 24, right: phone ? 8 : land ? 200 : 24, bottom: C.safeB + 6, minH: phone ? 106 : 96 });
   cap.el.style.zIndex = '12';
   let nextBtn = null; let done = !!args.replay || false;
-  const choices = h('div', 'choices'); choices.style.bottom = `${C.safeB + (phone ? 120 : 112)}px`; choices.style.display = 'none'; el.appendChild(choices);
+  const choices = h('div', 'choices'); choices.style.bottom = `${C.safeB + (phone ? 120 : 112)}px`; choices.style.left = 'auto'; choices.style.right = `${phone ? 8 : 24}px`; choices.style.gap = phone ? '10px' : '22px'; choices.style.display = 'none'; el.appendChild(choices);
   const lines = STORY.ending.lines;
   const showChoices = () => {
     ctx.update((s) => { s.story.ending = true; });

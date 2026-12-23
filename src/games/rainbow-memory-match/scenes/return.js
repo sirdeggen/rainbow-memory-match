@@ -24,7 +24,7 @@ export function mount(ctx, args = {}) {
   topBar(ctx, el, { back: () => { ctx.speech.cancel(); ctx.go('drawer', { drawer: id }); } });
   let destroyed = false; const timers = new Set();
   const later = (fn, ms) => { const t = setTimeout(() => { timers.delete(t); if (!destroyed) fn(); }, ms); timers.add(t); };
-  let finished = false; let busy = false; let selected = false;
+  let finished = false; let busy = false; let selected = false; let interacted = false;
 
   // the three homes, in the chapter's order
   const homes = ORDER[id].map((i) => vis.homes[i]);
@@ -115,6 +115,7 @@ export function mount(ctx, args = {}) {
   // pointer: drag the leaf, or tap it and then a home
   const down = (e) => {
     if (busy || finished) return;
+    interacted = true;
     e.preventDefault(); e.stopPropagation();
     try { leaf.setPointerCapture(e.pointerId); } catch { /* ignore */ }
     L.dragging = true; L.moved = false; L.sx = e.clientX; L.sy = e.clientY; L.ox = L.x; L.oy = L.y; lastP = { x: e.clientX, y: e.clientY, t: performance.now() }; speed = 0;
@@ -145,11 +146,12 @@ export function mount(ctx, args = {}) {
   // the story of this moment: the visitor arrives, then the prompt
   const reader = lineReader(cap, vis.setup, () => { cap.say(SYS_PROMPT(), { speak: true }); });
   reader.start();
-  const adv = () => { if (!finished && !busy && reader.index < vis.setup.length) { if (!reader.next()) { /* prompt shown */ } } };
+  const adv = () => { if (!finished && !busy && !interacted && reader.index < vis.setup.length) reader.next(); };
   cap.el.addEventListener('pointerdown', adv);
-  later(() => { if (reader.index === 0) { reader.next(); } }, 3600);
-  later(() => { if (reader.index === 1) reader.next(); }, 7200);
-  later(() => { if (reader.index === 2) reader.next(); }, 10800);
+  const step = (i) => { if (!finished && !busy && !interacted && reader.index === i) reader.next(); };
+  later(() => step(0), 3600);
+  later(() => step(1), 7200);
+  later(() => step(2), 10800);
 
   return {
     ready,
