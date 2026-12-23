@@ -614,3 +614,1011 @@ Scene (section 6.9): the visitor sits on a leaf on the drawer front in the foreg
 ### 3.11 Reduced motion and quiet
 
 `prefers-reduced-motion: reduce`: cards turn by a 120 ms cross-fade (no spring, no tilt), threads change state by cross-fade, hold-to-look scales by fade, Wick and Audrey idle loops stop (a held pose per state), dust motes and rain loops stop, scene changes cross-fade. All loops (dust, rain, owl blink, idle wiggle timer, audio ambience) pause on `visibilitychange` hidden and resume when visible. The ambient bed is off until she turns the sound toggle on.
+
+## 4. The puzzles
+
+Sixteen designed puzzles in five drawers, from "a four-year-old can" (four cards, all in view) to "an adult pauses" (twelve cards in two linked rings with a pair that traps). Every puzzle has one new idea; none gets harder by shorter timers. Difficulty comes from the *relation* she must see, from look-alikes that a clue separates, from groups of three with an order, and from boards with several right answers.
+
+### 4.1 Model
+
+A puzzle is a set of cards and the **allowed sets** (pairs, triples, or the pairs inside a clique) that may be mounted together. A solution is an exact cover of the cards by allowed sets.
+
+- `sets`: pairs or triples. Triples with an `order` are stages: they must be laid in that order on the bench.
+- `cliques`: every two cards of the clique are an allowed pair; the `say` template uses `{a}` and `{b}` for the two labels.
+- `solution`: the stored way (a list of groups) used as the hint's default and by tests.
+- `ways`: how many exact covers exist, found by the verifier (not typed by hand). `traps`: allowed sets that belong to no solution (pairs that look right and leave a card alone). `deadEnds`: partial boards from which nothing can be completed (reachable by choosing allowed sets). The verifier recomputes all three and fails if the data disagrees.
+- `layout`: one `order` (reading order of card ids) plus a landscape grid `land` `[cols, rows]` and a portrait grid `port`. The same order is read into both grids, so rotating the iPad keeps each card in a sensible place. In memory puzzles of eight or more cards, no stored pair touches side by side or above and below in either grid; in smaller ones (six cards) no pair touches in landscape. Open puzzles and cliques are exempt.
+- `mode`: `open` (all faces always visible: a reasoning puzzle) or `memory` (survey, then the drawer closes).
+- `face`: `picture` (engraved view named by `art`), `word` (type on a card), `number` (a numeral with that many small dots).
+- `label`: what the card is called, at most three words; it is spoken when lifted and used as the accessible name.
+
+Replays use a seeded reshuffle of `order` that satisfies the same no-touch rule (`gentleOrder` from `logic.js`, seeded); the designed layout is used the first time.
+
+### 4.2 The sixteen
+
+| id | Drawer | Title | d | Mode | Cards | Answers | The one new idea | What makes it interesting |
+|---|---|---|---|---|---|---|---|---|
+| little-1 | 1 | Hen and Chick | 1 | open | 4 | 1 | A pair belongs together; the thread tightens. | Teaches lift and lay with nothing to remember. |
+| little-2 | 1 | Hide and Seek | 2 | memory | 6 | 1 | The drawer closes; remember where cards sleep. | First use of survey, close, look again. |
+| little-3 | 1 | Little Names | 3 | memory | 8 | 1 | A word is a card too. | Reading is the puzzle; cygnet, leveret, joey, foal are real names she will own. |
+| close-1 | 2 | Footprints | 3 | memory | 8 | 1 | An animal leaves a clue. | Cat and dog prints are near twins until she notices claws. |
+| close-2 | 2 | Fox or Badger? | 5 | memory | 10 | 1 | Hold a card to look closer; count the toes. | Fox (four toes) against badger (five) against otter (five, webbed). |
+| close-3 | 2 | Stripes and Spots | 6 | memory | 12 | 1 | A small part tells the whole. | Zebra and tiger stripes, cheetah and leopard spots, giraffe patches, a peacock's eye-spot: look-alikes in pairs. |
+| trees-1 | 3 | Leaf and Tree | 4 | memory | 8 | 1 | Each leaf belongs to one tree. | Needles are leaves too. |
+| trees-2 | 3 | Keepers and Droppers | 5 | memory | 8 | 9 | **Many right answers.** Pair trees by what they do in winter. | Larch looks like a cone tree but is bare: she must trust the bare branches, not the shape. Two big words, evergreen and deciduous. |
+| trees-3 | 3 | Three of a Kind | 7 | memory | 9 | 1 | Families of three: leaf, seed and tree. | Partial groups: two cards can fit and wait for the third. |
+| change-1 | 4 | Whose Egg? | 6 | memory | 8 | 1 | Eggs say who laid them. | Blue song thrush egg against blue-green blackbird egg. |
+| change-2 | 4 | Three Stages | 7 | memory | 9 | 1 | Order: put the stages in sequence. | Chrysalis against cocoon; a silkworm looks nothing like a butterfly's caterpillar. |
+| change-3 | 4 | Round the Hedge | 7 | open | 6 | 2 | **A ring.** Each card fits two neighbours; pick one and the rest follows. | Two true ways round: haw and tree, or haw and bird. |
+| last-1 | 5 | No Label | 8 | memory | 12 | 1 | No rule is given; work it out pair by pair. | Three relations (track, leaf, egg) each with a look-alike twin. |
+| last-2 | 5 | Many Legs | 8 | open | 15 | 1 | Count, then classify: animal, legs, family. | Crab with ten, spider with eight; arachnid and crustacean are won by elimination and then owned. |
+| last-3 | 5 | Round the Pond | 9 | open | 6 | 2 | **A pair that traps.** One true pair leaves a card alone. | Dragonfly nymph eats tadpoles, true, but pairing them strands the pondweed. |
+| last-4 | 5 | The Great Ring | 10 | open | 12 | 5 | Two rings and two bridges. | Five ways; the bridge pairs only work together; 234 partial boards are dead ends. |
+
+Notes the engineer needs:
+
+- **trees-2** has no dead ends and no traps: any two evergreens or any two deciduous trees pair. The nine ways come from 3 pairings of each group of four. The rule is shown by the cards: evergreens have leaves in their winter picture, the deciduous four are bare (larch has cones and tufted twigs but no needles; ginkgo and sycamore and birch are bare).
+- **change-3 ways** (2): `hawthorn+haw, blackbird+worm, soil+leaf` or `haw+blackbird, worm+soil, leaf+hawthorn`. No traps; three partial boards are dead ends: after one edge, choosing the wrong next edge strands two cards. The stuck line and UNPIN handle it.
+- **last-3 ways** (2): `pondweed+tadpole, frog+heron, stickleback+dragonfly nymph` or `tadpole+frog, heron+stickleback, nymph+pondweed`. The trap is `nymph+tadpole`.
+- **last-4 ways** (5): the four combinations of the two rings' two ways, and a fifth that uses the trap and both bridges: `haw+blackbird, leaf+hawthorn, heron+stickleback, nymph+tadpole, frog+worm, pondweed+soil`.
+- Hints on the ring puzzles follow whatever she has mounted: the solver picks a completion that contains her current groups; when none exists the hint points at the group to unpin.
+- The look-and-hold lens matters in close-2 and close-3. Make the toes of the tracks at least 6 px wide at the smallest card width so the hold gives a real second look.
+
+### 4.3 Species and what to engrave
+
+Every `art` view in the puzzles belongs to one of these species. The Latin names are the true binomials; tap a specimen in the journal to hear the common name (the Latin is shown, not spoken).
+Visitors (ladybird, hedgehog, stag beetle, moth; the frog is also a card) are drawn as characters (section 6.7).
+
+| id | name | Latin name | engrave these marks |
+|---|---|---|---|
+| `hen` | Hen | *Gallus gallus domesticus* | Plump brown hen side on, red comb and wattle, fanned tail, scaly yellow legs. |
+| `duck` | Mallard duck | *Anas platyrhynchos* | Drake mallard: green head, white neck ring, chestnut breast, yellow bill, orange webbed feet. |
+| `cow` | Cow | *Bos taurus* | Black-and-white cow, broad pink muzzle, udder, tail tuft, no horns. |
+| `sheep` | Sheep | *Ovis aries* | Woolly ewe with curls, dark face, small tail. |
+| `cat` | Cat | *Felis catus* | Seated tabby, striped, whiskers, tail curled round the paws. |
+| `swan` | Mute swan | *Cygnus olor* | Cygnet: fluffy grey-brown, dark bill, on a pond edge. |
+| `hare` | Brown hare | *Lepus europaeus* | Leveret crouched: long black-tipped ears, big eyes, long hind feet. |
+| `kangaroo` | Red kangaroo | *Osphranter rufus* | Joey standing: big ears, long hind feet, thick tail. |
+| `horse` | Horse | *Equus ferus caballus* | Foal: very long legs, short upright mane, white blaze. |
+| `deer` | Roe deer | *Capreolus capreolus* | Roe deer: reddish coat, white rump patch, short antlers, split hooves. |
+| `dog` | Dog | *Canis lupus familiaris* | Friendly collie seated; claws visible on the paws. |
+| `fox` | Red fox | *Vulpes vulpes* | Red coat, white bib, black socks, bushy white-tipped tail. |
+| `badger` | Badger | *Meles meles* | Grey back, white face with two black stripes, stocky, long front claws. |
+| `rabbit` | Rabbit | *Oryctolagus cuniculus* | Sitting, tall ears, short tail, big hind feet. |
+| `heron` | Grey heron | *Ardea cinerea* | Tall grey bird, S-curved neck, yellow dagger bill, black head plume. |
+| `otter` | Otter | *Lutra lutra* | Long sleek brown body, thick tail, whiskers, webbed feet. |
+| `zebra` | Plains zebra | *Equus quagga* | Black-and-white stripes, upright mane, tufted tail. |
+| `tiger` | Tiger | *Panthera tigris* | Orange coat, black stripes, white belly, standing. |
+| `giraffe` | Giraffe | *Giraffa camelopardalis* | Very tall, net of brown patches on cream, short horns, long neck. |
+| `peacock` | Peacock | *Pavo cristatus* | Blue neck and breast, long train of eyed feathers, crest. |
+| `cheetah` | Cheetah | *Acinonyx jubatus* | Slim, small solid black spots, black tear lines, long tail. |
+| `leopard` | Leopard | *Panthera pardus* | Stocky, ring-shaped rosettes on gold. |
+| `oak` | English oak | *Quercus robur* | Broad round crown, thick trunk; lobed leaf; acorn in cup. |
+| `pine` | Scots pine | *Pinus sylvestris* | Reddish upper bark, flat-topped crown; needles in pairs; woody cone. |
+| `ginkgo` | Ginkgo | *Ginkgo biloba* | Fan-shaped leaf with a central notch; golden in autumn. |
+| `holly` | Holly | *Ilex aquifolium* | Glossy spiny leaves, red berries; dark conical tree. |
+| `yew` | Yew | *Taxus baccata* | Dark flat needles, dense dome, red berry-like arils. |
+| `spruce` | Norway spruce | *Picea abies* | Narrow cone tree, drooping tiers, long cones. |
+| `larch` | European larch | *Larix decidua* | Slender pale cone tree, soft needle tufts; in winter bare with small cones. |
+| `birch` | Silver birch | *Betula pendula* | White bark with black marks, drooping thin twigs. |
+| `sycamore` | Sycamore | *Acer pseudoplatanus* | Five-lobed leaf; winged keys in pairs; broad dome. |
+| `thrush` | Song thrush | *Turdus philomelos* | Brown back, cream chest with dark spots; egg bright blue with black spots. |
+| `blackbird` | Blackbird | *Turdus merula* | Male: glossy black, orange-yellow bill and eye ring; egg blue-green, brown freckles. |
+| `robin` | Robin | *Erithacus rubecula* | Orange-red breast, brown back, round; egg white with red-brown speckles. |
+| `owl` | Barn owl | *Tyto alba* | Heart-shaped white face, golden-buff back, white below; egg plain white, nearly round. |
+| `monarch` | Monarch butterfly | *Danaus plexippus* | Orange wings with black veins, white-dotted black border; caterpillar banded yellow, white, black with long tentacles; chrysalis jade green with gold dots. |
+| `silkmoth` | Silk moth | *Bombyx mori* | Cream moth, feathery antennae; silkworm cream with a small tail horn; oval white silk cocoon. |
+| `frog` | Common frog | *Rana temporaria* | Smooth moist green-brown skin, dark eye patch, long hind legs; tadpole round black body and tail; froglet with legs and a tail stump. |
+| `hawthorn` | Hawthorn | *Crataegus monogyna* | Lobed leaves, thorns, red haws, hedge shrub. |
+| `worm` | Earthworm | *Lumbricus terrestris* | Pink-brown, ringed segments, pale saddle band. |
+| `bee` | Honey bee | *Apis mellifera* | Gold and brown bands, fuzzy thorax, wings, six legs clearly drawn. |
+| `spider` | Garden spider | *Araneus diadematus* | Round abdomen with a pale cross, eight legs clearly drawn, on a thread. |
+| `crab` | Brown crab | *Cancer pagurus* | Oval shell with pie-crust edge, two big black-tipped claws, eight walking legs. |
+| `pondweed` | Floating pondweed | *Potamogeton natans* | Floating oval leaves on long stems, a small flower spike. |
+| `stickleback` | Three-spined stickleback | *Gasterosteus aculeatus* | Small silver fish, three dorsal spines, red belly. |
+| `dragonfly` | Emperor dragonfly | *Anax imperator* | The nymph: brown, stocky, six legs, folded jaw, no wings, climbing a stem. |
+| `ladybird` | Seven-spot ladybird | *Coccinella septempunctata* | Red dome, seven black spots, black head with white patches. |
+| `hedgehog` | Hedgehog | *Erinaceus europaeus* | Brown spines, pale snout, small dark eyes. |
+| `stag` | Stag beetle | *Lucanus cervus* | Black-brown beetle, big antler-like jaws, chestnut wing cases. |
+| `moth` | Large yellow underwing | *Noctua pronuba* | Brown forewings, orange hindwings with a black bar, resting. |
+
+The `kind` of each view tells the artist which recipe in section 6.4 to use. Views and their kinds:
+
+<!-- data:catalogue -->
+```json
+{
+ "species": {
+  "hen": {"name":"Hen","latin":"Gallus gallus domesticus"},
+  "duck": {"name":"Mallard duck","latin":"Anas platyrhynchos"},
+  "cow": {"name":"Cow","latin":"Bos taurus"},
+  "sheep": {"name":"Sheep","latin":"Ovis aries"},
+  "cat": {"name":"Cat","latin":"Felis catus"},
+  "swan": {"name":"Mute swan","latin":"Cygnus olor"},
+  "hare": {"name":"Brown hare","latin":"Lepus europaeus"},
+  "kangaroo": {"name":"Red kangaroo","latin":"Osphranter rufus"},
+  "horse": {"name":"Horse","latin":"Equus ferus caballus"},
+  "deer": {"name":"Roe deer","latin":"Capreolus capreolus"},
+  "dog": {"name":"Dog","latin":"Canis lupus familiaris"},
+  "fox": {"name":"Red fox","latin":"Vulpes vulpes"},
+  "badger": {"name":"Badger","latin":"Meles meles"},
+  "rabbit": {"name":"Rabbit","latin":"Oryctolagus cuniculus"},
+  "heron": {"name":"Grey heron","latin":"Ardea cinerea"},
+  "otter": {"name":"Otter","latin":"Lutra lutra"},
+  "zebra": {"name":"Plains zebra","latin":"Equus quagga"},
+  "tiger": {"name":"Tiger","latin":"Panthera tigris"},
+  "giraffe": {"name":"Giraffe","latin":"Giraffa camelopardalis"},
+  "peacock": {"name":"Peacock","latin":"Pavo cristatus"},
+  "cheetah": {"name":"Cheetah","latin":"Acinonyx jubatus"},
+  "leopard": {"name":"Leopard","latin":"Panthera pardus"},
+  "oak": {"name":"English oak","latin":"Quercus robur"},
+  "pine": {"name":"Scots pine","latin":"Pinus sylvestris"},
+  "ginkgo": {"name":"Ginkgo","latin":"Ginkgo biloba"},
+  "holly": {"name":"Holly","latin":"Ilex aquifolium"},
+  "yew": {"name":"Yew","latin":"Taxus baccata"},
+  "spruce": {"name":"Norway spruce","latin":"Picea abies"},
+  "larch": {"name":"European larch","latin":"Larix decidua"},
+  "birch": {"name":"Silver birch","latin":"Betula pendula"},
+  "sycamore": {"name":"Sycamore","latin":"Acer pseudoplatanus"},
+  "thrush": {"name":"Song thrush","latin":"Turdus philomelos"},
+  "blackbird": {"name":"Blackbird","latin":"Turdus merula"},
+  "robin": {"name":"Robin","latin":"Erithacus rubecula"},
+  "owl": {"name":"Barn owl","latin":"Tyto alba"},
+  "monarch": {"name":"Monarch butterfly","latin":"Danaus plexippus"},
+  "silkmoth": {"name":"Silk moth","latin":"Bombyx mori"},
+  "frog": {"name":"Common frog","latin":"Rana temporaria"},
+  "hawthorn": {"name":"Hawthorn","latin":"Crataegus monogyna"},
+  "worm": {"name":"Earthworm","latin":"Lumbricus terrestris"},
+  "bee": {"name":"Honey bee","latin":"Apis mellifera"},
+  "spider": {"name":"Garden spider","latin":"Araneus diadematus"},
+  "crab": {"name":"Brown crab","latin":"Cancer pagurus"},
+  "pondweed": {"name":"Floating pondweed","latin":"Potamogeton natans"},
+  "stickleback": {"name":"Three-spined stickleback","latin":"Gasterosteus aculeatus"},
+  "dragonfly": {"name":"Emperor dragonfly","latin":"Anax imperator"},
+  "ladybird": {"name":"Seven-spot ladybird","latin":"Coccinella septempunctata"},
+  "hedgehog": {"name":"Hedgehog","latin":"Erinaceus europaeus"},
+  "stag": {"name":"Stag beetle","latin":"Lucanus cervus"},
+  "moth": {"name":"Large yellow underwing","latin":"Noctua pronuba"}
+ },
+ "views": {
+  "hen": {"sp":"hen","kind":"animal"},
+  "chick": {"sp":"hen","kind":"animal"},
+  "duck": {"sp":"duck","kind":"animal"},
+  "duckling": {"sp":"duck","kind":"animal"},
+  "cow": {"sp":"cow","kind":"animal"},
+  "calf": {"sp":"cow","kind":"animal"},
+  "sheep": {"sp":"sheep","kind":"animal"},
+  "lamb": {"sp":"sheep","kind":"animal"},
+  "cat": {"sp":"cat","kind":"animal"},
+  "kitten": {"sp":"cat","kind":"animal"},
+  "cygnet": {"sp":"swan","kind":"animal"},
+  "leveret": {"sp":"hare","kind":"animal"},
+  "joey": {"sp":"kangaroo","kind":"animal"},
+  "foal": {"sp":"horse","kind":"animal"},
+  "track-duck": {"sp":"duck","kind":"track"},
+  "deer": {"sp":"deer","kind":"animal"},
+  "track-deer": {"sp":"deer","kind":"track"},
+  "track-cat": {"sp":"cat","kind":"track"},
+  "dog": {"sp":"dog","kind":"animal"},
+  "track-dog": {"sp":"dog","kind":"track"},
+  "fox": {"sp":"fox","kind":"animal"},
+  "track-fox": {"sp":"fox","kind":"track"},
+  "badger": {"sp":"badger","kind":"animal"},
+  "track-badger": {"sp":"badger","kind":"track"},
+  "rabbit": {"sp":"rabbit","kind":"animal"},
+  "track-rabbit": {"sp":"rabbit","kind":"track"},
+  "heron": {"sp":"heron","kind":"animal"},
+  "track-heron": {"sp":"heron","kind":"track"},
+  "otter": {"sp":"otter","kind":"animal"},
+  "track-otter": {"sp":"otter","kind":"track"},
+  "part-zebra": {"sp":"zebra","kind":"part"},
+  "zebra": {"sp":"zebra","kind":"animal"},
+  "part-tiger": {"sp":"tiger","kind":"part"},
+  "tiger": {"sp":"tiger","kind":"animal"},
+  "part-giraffe": {"sp":"giraffe","kind":"part"},
+  "giraffe": {"sp":"giraffe","kind":"animal"},
+  "part-peacock": {"sp":"peacock","kind":"part"},
+  "peacock": {"sp":"peacock","kind":"animal"},
+  "part-cheetah": {"sp":"cheetah","kind":"part"},
+  "cheetah": {"sp":"cheetah","kind":"animal"},
+  "part-leopard": {"sp":"leopard","kind":"part"},
+  "leopard": {"sp":"leopard","kind":"animal"},
+  "leaf-oak": {"sp":"oak","kind":"leaf"},
+  "tree-oak": {"sp":"oak","kind":"tree"},
+  "leaf-pine": {"sp":"pine","kind":"leaf"},
+  "tree-pine": {"sp":"pine","kind":"tree"},
+  "leaf-ginkgo": {"sp":"ginkgo","kind":"leaf"},
+  "tree-ginkgo": {"sp":"ginkgo","kind":"tree"},
+  "leaf-holly": {"sp":"holly","kind":"leaf"},
+  "tree-holly": {"sp":"holly","kind":"tree"},
+  "winter-pine": {"sp":"pine","kind":"winter"},
+  "winter-holly": {"sp":"holly","kind":"winter"},
+  "winter-yew": {"sp":"yew","kind":"winter"},
+  "winter-spruce": {"sp":"spruce","kind":"winter"},
+  "winter-ginkgo": {"sp":"ginkgo","kind":"winter"},
+  "winter-larch": {"sp":"larch","kind":"winter"},
+  "winter-birch": {"sp":"birch","kind":"winter"},
+  "winter-sycamore": {"sp":"sycamore","kind":"winter"},
+  "acorn": {"sp":"oak","kind":"seed"},
+  "leaf-sycamore": {"sp":"sycamore","kind":"leaf"},
+  "key-sycamore": {"sp":"sycamore","kind":"seed"},
+  "tree-sycamore": {"sp":"sycamore","kind":"tree"},
+  "cone-pine": {"sp":"pine","kind":"seed"},
+  "egg-thrush": {"sp":"thrush","kind":"egg"},
+  "thrush": {"sp":"thrush","kind":"animal"},
+  "egg-blackbird": {"sp":"blackbird","kind":"egg"},
+  "blackbird": {"sp":"blackbird","kind":"animal"},
+  "egg-robin": {"sp":"robin","kind":"egg"},
+  "robin": {"sp":"robin","kind":"animal"},
+  "egg-owl": {"sp":"owl","kind":"egg"},
+  "owl": {"sp":"owl","kind":"animal"},
+  "monarch-cat": {"sp":"monarch","kind":"stage"},
+  "chrysalis": {"sp":"monarch","kind":"stage"},
+  "monarch": {"sp":"monarch","kind":"animal"},
+  "silkworm": {"sp":"silkmoth","kind":"stage"},
+  "cocoon": {"sp":"silkmoth","kind":"stage"},
+  "silkmoth": {"sp":"silkmoth","kind":"animal"},
+  "tadpole": {"sp":"frog","kind":"stage"},
+  "froglet": {"sp":"frog","kind":"stage"},
+  "frog": {"sp":"frog","kind":"animal"},
+  "hawthorn": {"sp":"hawthorn","kind":"tree"},
+  "haw": {"sp":"hawthorn","kind":"seed"},
+  "worm": {"sp":"worm","kind":"animal"},
+  "soil": {"sp":null,"kind":"object"},
+  "leaf-hawthorn": {"sp":"hawthorn","kind":"leaf"},
+  "bee": {"sp":"bee","kind":"animal"},
+  "spider": {"sp":"spider","kind":"animal"},
+  "crab": {"sp":"crab","kind":"animal"},
+  "pondweed": {"sp":"pondweed","kind":"plant"},
+  "stickleback": {"sp":"stickleback","kind":"animal"},
+  "dragonfly": {"sp":"dragonfly","kind":"animal"}
+ }
+}
+```
+
+### 4.4 The puzzle data
+
+This block is the source of truth. Copy it verbatim to `src/games/rainbow-memory-match/data/puzzles.json` (plus the `story` and `catalogue` blocks to their own files). `node scripts/verify-puzzles.mjs` reads this very block.
+
+<!-- data:puzzles -->
+```json
+{
+ "puzzles": [
+  {
+   "id": "little-1",
+   "chapter": "little",
+   "title": "Hen and Chick",
+   "d": 1,
+   "mode": "open",
+   "idea": "Cards that belong together can be clipped together.",
+   "instr": "Lift a card. Find the one that belongs with it.",
+   "cards": [
+    {"id":"hen","art":"hen","face":"picture","label":"Hen"},
+    {"id":"chick","art":"chick","face":"picture","label":"Chick"},
+    {"id":"duck","art":"duck","face":"picture","label":"Duck"},
+    {"id":"duckling","art":"duckling","face":"picture","label":"Duckling"}
+   ],
+   "sets": [
+    {"cards":["hen","chick"],"say":"A hen's baby is a chick."},
+    {"cards":["duck","duckling"],"say":"A duck's baby is a duckling."}
+   ],
+   "solution": [["hen","chick"],["duck","duckling"]],
+   "ways": 1,
+   "traps": 0,
+   "deadEnds": 0,
+   "layout": {"order":["duck","chick","hen","duckling"],"land":[2,2],"port":[2,2]},
+   "done": "Two families, side by side again."
+  },
+  {
+   "id": "little-2",
+   "chapter": "little",
+   "title": "Hide and Seek",
+   "d": 2,
+   "mode": "memory",
+   "idea": "The drawer closes, so you remember where each card sleeps.",
+   "instr": "Look closely, then close the drawer.",
+   "cards": [
+    {"id":"cow","art":"cow","face":"picture","label":"Cow"},
+    {"id":"calf","art":"calf","face":"picture","label":"Calf"},
+    {"id":"sheep","art":"sheep","face":"picture","label":"Sheep"},
+    {"id":"lamb","art":"lamb","face":"picture","label":"Lamb"},
+    {"id":"cat","art":"cat","face":"picture","label":"Cat"},
+    {"id":"kitten","art":"kitten","face":"picture","label":"Kitten"}
+   ],
+   "sets": [
+    {"cards":["cow","calf"],"say":"A cow's baby is a calf."},
+    {"cards":["sheep","lamb"],"say":"A sheep's baby is a lamb."},
+    {"cards":["cat","kitten"],"say":"A cat's baby is a kitten."}
+   ],
+   "solution": [["cow","calf"],["sheep","lamb"],["cat","kitten"]],
+   "ways": 1,
+   "traps": 0,
+   "deadEnds": 0,
+   "layout": {"order":["lamb","kitten","calf","cat","cow","sheep"],"land":[3,2],"port":[2,3]},
+   "done": "Three grown-ups found their little ones."
+  },
+  {
+   "id": "little-3",
+   "chapter": "little",
+   "title": "Little Names",
+   "d": 3,
+   "mode": "memory",
+   "idea": "A word can be a card too. Read it, then find the baby it names.",
+   "instr": "Read the word. Find the baby it names.",
+   "cards": [
+    {"id":"cygnet-p","art":"cygnet","face":"picture","label":"Cygnet"},
+    {"id":"cygnet-w","art":null,"face":"word","label":"cygnet"},
+    {"id":"leveret-p","art":"leveret","face":"picture","label":"Leveret"},
+    {"id":"leveret-w","art":null,"face":"word","label":"leveret"},
+    {"id":"joey-p","art":"joey","face":"picture","label":"Joey"},
+    {"id":"joey-w","art":null,"face":"word","label":"joey"},
+    {"id":"foal-p","art":"foal","face":"picture","label":"Foal"},
+    {"id":"foal-w","art":null,"face":"word","label":"foal"}
+   ],
+   "sets": [
+    {"cards":["cygnet-p","cygnet-w"],"say":"A young swan is called a cygnet."},
+    {"cards":["leveret-p","leveret-w"],"say":"A young hare is called a leveret."},
+    {"cards":["joey-p","joey-w"],"say":"A young kangaroo is called a joey."},
+    {"cards":["foal-p","foal-w"],"say":"A young horse is called a foal."}
+   ],
+   "solution": [["cygnet-p","cygnet-w"],["leveret-p","leveret-w"],["joey-p","joey-w"],["foal-p","foal-w"]],
+   "ways": 1,
+   "traps": 0,
+   "deadEnds": 0,
+   "layout": {
+    "order": ["cygnet-p","foal-p","joey-p","leveret-w","foal-w","cygnet-w","leveret-p","joey-w"],
+    "land": [4,2],
+    "port": [2,4]
+   },
+   "done": "Four new names, and each one fits."
+  },
+  {
+   "id": "close-1",
+   "chapter": "close",
+   "title": "Footprints",
+   "d": 3,
+   "mode": "memory",
+   "idea": "An animal leaves a clue behind: its footprint.",
+   "instr": "Find the animal that made each footprint.",
+   "cards": [
+    {"id":"duck","art":"duck","face":"picture","label":"Duck"},
+    {"id":"track-duck","art":"track-duck","face":"picture","label":"Duck track"},
+    {"id":"deer","art":"deer","face":"picture","label":"Deer"},
+    {"id":"track-deer","art":"track-deer","face":"picture","label":"Deer track"},
+    {"id":"cat","art":"cat","face":"picture","label":"Cat"},
+    {"id":"track-cat","art":"track-cat","face":"picture","label":"Cat track"},
+    {"id":"dog","art":"dog","face":"picture","label":"Dog"},
+    {"id":"track-dog","art":"track-dog","face":"picture","label":"Dog track"}
+   ],
+   "sets": [
+    {"cards":["duck","track-duck"],"say":"A duck's webbed feet leave a wide, flat print."},
+    {"cards":["deer","track-deer"],"say":"A deer walks on two toes, so its print is split."},
+    {"cards":["cat","track-cat"],"say":"A cat keeps its claws in, so there are no claw marks."},
+    {"cards":["dog","track-dog"],"say":"A dog's claws show in its print."}
+   ],
+   "solution": [["duck","track-duck"],["deer","track-deer"],["cat","track-cat"],["dog","track-dog"]],
+   "ways": 1,
+   "traps": 0,
+   "deadEnds": 0,
+   "layout": {"order":["cat","dog","duck","track-deer","track-dog","track-cat","deer","track-duck"],"land":[4,2],"port":[2,4]},
+   "done": "Four animals, four footprints."
+  },
+  {
+   "id": "close-2",
+   "chapter": "close",
+   "title": "Fox or Badger?",
+   "d": 5,
+   "mode": "memory",
+   "idea": "Count the toes. Hold a card to look closer.",
+   "instr": "Hold a card to look closer. Count the toes.",
+   "cards": [
+    {"id":"fox","art":"fox","face":"picture","label":"Fox"},
+    {"id":"track-fox","art":"track-fox","face":"picture","label":"Fox track"},
+    {"id":"badger","art":"badger","face":"picture","label":"Badger"},
+    {"id":"track-badger","art":"track-badger","face":"picture","label":"Badger track"},
+    {"id":"rabbit","art":"rabbit","face":"picture","label":"Rabbit"},
+    {"id":"track-rabbit","art":"track-rabbit","face":"picture","label":"Rabbit track"},
+    {"id":"heron","art":"heron","face":"picture","label":"Heron"},
+    {"id":"track-heron","art":"track-heron","face":"picture","label":"Heron track"},
+    {"id":"otter","art":"otter","face":"picture","label":"Otter"},
+    {"id":"track-otter","art":"track-otter","face":"picture","label":"Otter track"}
+   ],
+   "sets": [
+    {"cards":["fox","track-fox"],"say":"A fox's print is neat, with four toes."},
+    {"cards":["badger","track-badger"],"say":"A badger's print has five toes and long claws."},
+    {"cards":["rabbit","track-rabbit"],"say":"A rabbit's big back feet land ahead of its front feet."},
+    {"cards":["heron","track-heron"],"say":"A heron's long toes spread wide in the mud."},
+    {"cards":["otter","track-otter"],"say":"An otter has five webbed toes."}
+   ],
+   "solution": [
+    ["fox","track-fox"],
+    ["badger","track-badger"],
+    ["rabbit","track-rabbit"],
+    ["heron","track-heron"],
+    ["otter","track-otter"]
+   ],
+   "ways": 1,
+   "traps": 0,
+   "deadEnds": 0,
+   "layout": {
+    "order": ["track-badger","rabbit","fox","badger","track-otter","track-fox","heron","otter","track-rabbit","track-heron"],
+    "land": [5,2],
+    "port": [2,5]
+   },
+   "done": "Small clues told big stories."
+  },
+  {
+   "id": "close-3",
+   "chapter": "close",
+   "title": "Stripes and Spots",
+   "d": 6,
+   "mode": "memory",
+   "idea": "A tiny part of an animal can tell you the whole animal.",
+   "instr": "Each close-up belongs to one whole animal.",
+   "cards": [
+    {"id":"part-zebra","art":"part-zebra","face":"picture","label":"Zebra stripes"},
+    {"id":"zebra","art":"zebra","face":"picture","label":"Zebra"},
+    {"id":"part-tiger","art":"part-tiger","face":"picture","label":"Tiger stripes"},
+    {"id":"tiger","art":"tiger","face":"picture","label":"Tiger"},
+    {"id":"part-giraffe","art":"part-giraffe","face":"picture","label":"Giraffe patches"},
+    {"id":"giraffe","art":"giraffe","face":"picture","label":"Giraffe"},
+    {"id":"part-peacock","art":"part-peacock","face":"picture","label":"Peacock feather"},
+    {"id":"peacock","art":"peacock","face":"picture","label":"Peacock"},
+    {"id":"part-cheetah","art":"part-cheetah","face":"picture","label":"Cheetah spots"},
+    {"id":"cheetah","art":"cheetah","face":"picture","label":"Cheetah"},
+    {"id":"part-leopard","art":"part-leopard","face":"picture","label":"Leopard rosettes"},
+    {"id":"leopard","art":"leopard","face":"picture","label":"Leopard"}
+   ],
+   "sets": [
+    {"cards":["part-zebra","zebra"],"say":"No two zebras have the same stripes."},
+    {"cards":["part-tiger","tiger"],"say":"A tiger's skin is striped under its fur, too."},
+    {"cards":["part-giraffe","giraffe"],"say":"Every giraffe has its own pattern of patches."},
+    {"cards":["part-peacock","peacock"],"say":"A peacock's eye-spots shine on its long tail feathers."},
+    {"cards":["part-cheetah","cheetah"],"say":"A cheetah has small, solid black spots."},
+    {"cards":["part-leopard","leopard"],"say":"A leopard's spots form rings called rosettes."}
+   ],
+   "solution": [
+    ["part-zebra","zebra"],
+    ["part-tiger","tiger"],
+    ["part-giraffe","giraffe"],
+    ["part-peacock","peacock"],
+    ["part-cheetah","cheetah"],
+    ["part-leopard","leopard"]
+   ],
+   "ways": 1,
+   "traps": 0,
+   "deadEnds": 0,
+   "layout": {
+    "order": [
+     "part-giraffe",
+     "leopard",
+     "tiger",
+     "part-zebra",
+     "part-cheetah",
+     "peacock",
+     "part-leopard",
+     "part-peacock",
+     "zebra",
+     "giraffe",
+     "part-tiger",
+     "cheetah"
+    ],
+    "land": [4,3],
+    "port": [3,4]
+   },
+   "done": "Stripes, spots and feathers, all matched."
+  },
+  {
+   "id": "trees-1",
+   "chapter": "trees",
+   "title": "Leaf and Tree",
+   "d": 4,
+   "mode": "memory",
+   "idea": "Leaves are different shapes. Each one belongs to its own tree.",
+   "instr": "Find the tree each leaf grew on.",
+   "cards": [
+    {"id":"leaf-oak","art":"leaf-oak","face":"picture","label":"Oak leaf"},
+    {"id":"tree-oak","art":"tree-oak","face":"picture","label":"Oak tree"},
+    {"id":"leaf-pine","art":"leaf-pine","face":"picture","label":"Pine needles"},
+    {"id":"tree-pine","art":"tree-pine","face":"picture","label":"Pine tree"},
+    {"id":"leaf-ginkgo","art":"leaf-ginkgo","face":"picture","label":"Ginkgo leaf"},
+    {"id":"tree-ginkgo","art":"tree-ginkgo","face":"picture","label":"Ginkgo tree"},
+    {"id":"leaf-holly","art":"leaf-holly","face":"picture","label":"Holly leaf"},
+    {"id":"tree-holly","art":"tree-holly","face":"picture","label":"Holly tree"}
+   ],
+   "sets": [
+    {"cards":["leaf-oak","tree-oak"],"say":"An oak leaf has soft, rounded lobes."},
+    {"cards":["leaf-pine","tree-pine"],"say":"A pine's leaves are needles that grow in pairs."},
+    {"cards":["leaf-ginkgo","tree-ginkgo"],"say":"A ginkgo leaf is shaped like a little fan."},
+    {"cards":["leaf-holly","tree-holly"],"say":"Holly leaves are shiny and spiky."}
+   ],
+   "solution": [["leaf-oak","tree-oak"],["leaf-pine","tree-pine"],["leaf-ginkgo","tree-ginkgo"],["leaf-holly","tree-holly"]],
+   "ways": 1,
+   "traps": 0,
+   "deadEnds": 0,
+   "layout": {
+    "order": ["tree-ginkgo","tree-pine","leaf-holly","leaf-oak","leaf-pine","leaf-ginkgo","tree-oak","tree-holly"],
+    "land": [4,2],
+    "port": [2,4]
+   },
+   "done": "Every leaf is back on its own tree."
+  },
+  {
+   "id": "trees-2",
+   "chapter": "trees",
+   "title": "Keepers and Droppers",
+   "d": 5,
+   "mode": "memory",
+   "idea": "Trees pair by what they do in winter. There are many right answers.",
+   "instr": "Pair two trees that act the same in winter.",
+   "cards": [
+    {"id":"winter-pine","art":"winter-pine","face":"picture","label":"Pine"},
+    {"id":"winter-holly","art":"winter-holly","face":"picture","label":"Holly"},
+    {"id":"winter-yew","art":"winter-yew","face":"picture","label":"Yew"},
+    {"id":"winter-spruce","art":"winter-spruce","face":"picture","label":"Spruce"},
+    {"id":"winter-ginkgo","art":"winter-ginkgo","face":"picture","label":"Ginkgo"},
+    {"id":"winter-larch","art":"winter-larch","face":"picture","label":"Larch"},
+    {"id":"winter-birch","art":"winter-birch","face":"picture","label":"Birch"},
+    {"id":"winter-sycamore","art":"winter-sycamore","face":"picture","label":"Sycamore"}
+   ],
+   "cliques": [
+    {
+     "cards": ["winter-pine","winter-holly","winter-yew","winter-spruce"],
+     "say": "{a} and {b} are evergreen. They keep leaves all winter."
+    },
+    {
+     "cards": ["winter-ginkgo","winter-larch","winter-birch","winter-sycamore"],
+     "say": "{a} and {b} are deciduous. They drop their leaves in autumn."
+    }
+   ],
+   "solution": [
+    ["winter-pine","winter-holly"],
+    ["winter-yew","winter-spruce"],
+    ["winter-ginkgo","winter-larch"],
+    ["winter-birch","winter-sycamore"]
+   ],
+   "ways": 9,
+   "traps": 0,
+   "deadEnds": 0,
+   "noAdjacency": true,
+   "layout": {
+    "order": [
+     "winter-birch",
+     "winter-spruce",
+     "winter-larch",
+     "winter-yew",
+     "winter-ginkgo",
+     "winter-sycamore",
+     "winter-pine",
+     "winter-holly"
+    ],
+    "land": [4,2],
+    "port": [2,4]
+   },
+   "done": "Even the larch, a cone tree, drops its needles."
+  },
+  {
+   "id": "trees-3",
+   "chapter": "trees",
+   "title": "Three of a Kind",
+   "d": 7,
+   "mode": "memory",
+   "idea": "Some families have three members: a leaf, a seed and a tree.",
+   "instr": "Find a leaf, a seed and the tree they belong to.",
+   "cards": [
+    {"id":"leaf-oak","art":"leaf-oak","face":"picture","label":"Oak leaf"},
+    {"id":"acorn","art":"acorn","face":"picture","label":"Acorn"},
+    {"id":"tree-oak","art":"tree-oak","face":"picture","label":"Oak tree"},
+    {"id":"leaf-sycamore","art":"leaf-sycamore","face":"picture","label":"Sycamore leaf"},
+    {"id":"key-sycamore","art":"key-sycamore","face":"picture","label":"Sycamore seed"},
+    {"id":"tree-sycamore","art":"tree-sycamore","face":"picture","label":"Sycamore tree"},
+    {"id":"leaf-pine","art":"leaf-pine","face":"picture","label":"Pine needles"},
+    {"id":"cone-pine","art":"cone-pine","face":"picture","label":"Pine cone"},
+    {"id":"tree-pine","art":"tree-pine","face":"picture","label":"Pine tree"}
+   ],
+   "sets": [
+    {"cards":["leaf-oak","acorn","tree-oak"],"say":"The oak leaf, the acorn and the tree are all one oak."},
+    {
+     "cards": ["leaf-sycamore","key-sycamore","tree-sycamore"],
+     "say": "A sycamore seed has a wing, and spins down like a helicopter."
+    },
+    {"cards":["leaf-pine","cone-pine","tree-pine"],"say":"A pine cone holds the seeds between its scales."}
+   ],
+   "solution": [
+    ["leaf-oak","acorn","tree-oak"],
+    ["leaf-sycamore","key-sycamore","tree-sycamore"],
+    ["leaf-pine","cone-pine","tree-pine"]
+   ],
+   "ways": 1,
+   "traps": 0,
+   "deadEnds": 0,
+   "layout": {
+    "order": ["acorn","tree-pine","leaf-oak","cone-pine","key-sycamore","leaf-pine","leaf-sycamore","tree-oak","tree-sycamore"],
+    "land": [3,3],
+    "port": [3,3]
+   },
+   "done": "Three families, each with a leaf, a seed and a tree."
+  },
+  {
+   "id": "change-1",
+   "chapter": "change",
+   "title": "Whose Egg?",
+   "d": 6,
+   "mode": "memory",
+   "idea": "The colour and speckles of an egg say which bird laid it.",
+   "instr": "Find the bird that laid each egg.",
+   "cards": [
+    {"id":"egg-thrush","art":"egg-thrush","face":"picture","label":"Song thrush egg"},
+    {"id":"thrush","art":"thrush","face":"picture","label":"Song thrush"},
+    {"id":"egg-blackbird","art":"egg-blackbird","face":"picture","label":"Blackbird egg"},
+    {"id":"blackbird","art":"blackbird","face":"picture","label":"Blackbird"},
+    {"id":"egg-robin","art":"egg-robin","face":"picture","label":"Robin egg"},
+    {"id":"robin","art":"robin","face":"picture","label":"Robin"},
+    {"id":"egg-owl","art":"egg-owl","face":"picture","label":"Barn owl egg"},
+    {"id":"owl","art":"owl","face":"picture","label":"Barn owl"}
+   ],
+   "sets": [
+    {"cards":["egg-thrush","thrush"],"say":"A song thrush lays bright blue eggs with black spots."},
+    {"cards":["egg-blackbird","blackbird"],"say":"Blackbird eggs are blue-green with soft brown freckles."},
+    {"cards":["egg-robin","robin"],"say":"A robin's eggs are white with red-brown speckles."},
+    {"cards":["egg-owl","owl"],"say":"Barn owl eggs are white and nearly round."}
+   ],
+   "solution": [["egg-thrush","thrush"],["egg-blackbird","blackbird"],["egg-robin","robin"],["egg-owl","owl"]],
+   "ways": 1,
+   "traps": 0,
+   "deadEnds": 0,
+   "layout": {
+    "order": ["robin","owl","blackbird","egg-robin","egg-thrush","egg-blackbird","egg-owl","thrush"],
+    "land": [4,2],
+    "port": [2,4]
+   },
+   "done": "Four nests, four different eggs."
+  },
+  {
+   "id": "change-2",
+   "chapter": "change",
+   "title": "Three Stages",
+   "d": 7,
+   "mode": "memory",
+   "idea": "Some animals change shape. Put the stages in order.",
+   "instr": "Find the three stages. Then put them in order.",
+   "cards": [
+    {"id":"monarch-cat","art":"monarch-cat","face":"picture","label":"Monarch caterpillar"},
+    {"id":"chrysalis","art":"chrysalis","face":"picture","label":"Chrysalis"},
+    {"id":"monarch","art":"monarch","face":"picture","label":"Monarch butterfly"},
+    {"id":"silkworm","art":"silkworm","face":"picture","label":"Silk moth caterpillar"},
+    {"id":"cocoon","art":"cocoon","face":"picture","label":"Cocoon"},
+    {"id":"silkmoth","art":"silkmoth","face":"picture","label":"Silk moth"},
+    {"id":"tadpole","art":"tadpole","face":"picture","label":"Tadpole"},
+    {"id":"froglet","art":"froglet","face":"picture","label":"Froglet"},
+    {"id":"frog","art":"frog","face":"picture","label":"Frog"}
+   ],
+   "sets": [
+    {
+     "cards": ["monarch-cat","chrysalis","monarch"],
+     "order": ["monarch-cat","chrysalis","monarch"],
+     "say": "A caterpillar becomes a chrysalis, then a butterfly with wings."
+    },
+    {
+     "cards": ["silkworm","cocoon","silkmoth"],
+     "order": ["silkworm","cocoon","silkmoth"],
+     "say": "A silk moth caterpillar spins a cocoon, then becomes a moth."
+    },
+    {
+     "cards": ["tadpole","froglet","frog"],
+     "order": ["tadpole","froglet","frog"],
+     "say": "A tadpole grows legs, loses its tail and becomes a frog."
+    }
+   ],
+   "solution": [["monarch-cat","chrysalis","monarch"],["silkworm","cocoon","silkmoth"],["tadpole","froglet","frog"]],
+   "ways": 1,
+   "traps": 0,
+   "deadEnds": 0,
+   "layout": {
+    "order": ["frog","monarch","tadpole","monarch-cat","cocoon","chrysalis","silkmoth","froglet","silkworm"],
+    "land": [3,3],
+    "port": [3,3]
+   },
+   "done": "Butterflies make a chrysalis. Many moths spin a cocoon."
+  },
+  {
+   "id": "change-3",
+   "chapter": "change",
+   "title": "Round the Hedge",
+   "d": 7,
+   "mode": "open",
+   "idea": "Each card fits two neighbours. Pick one, and the rest follows.",
+   "instr": "Each card fits two others. Find a way to pair them all.",
+   "cards": [
+    {"id":"hawthorn","art":"hawthorn","face":"picture","label":"Hawthorn"},
+    {"id":"haw","art":"haw","face":"picture","label":"Haw"},
+    {"id":"blackbird","art":"blackbird","face":"picture","label":"Blackbird"},
+    {"id":"worm","art":"worm","face":"picture","label":"Worm"},
+    {"id":"soil","art":"soil","face":"picture","label":"Soil"},
+    {"id":"leaf-hawthorn","art":"leaf-hawthorn","face":"picture","label":"Hawthorn leaf"}
+   ],
+   "sets": [
+    {"cards":["hawthorn","haw"],"say":"Hawthorn berries are called haws."},
+    {"cards":["haw","blackbird"],"say":"Blackbirds eat haws in autumn."},
+    {"cards":["blackbird","worm"],"say":"Blackbirds pull worms from the ground."},
+    {"cards":["worm","soil"],"say":"Worms mix and enrich the soil."},
+    {"cards":["soil","leaf-hawthorn"],"say":"Fallen leaves slowly turn into soil."},
+    {"cards":["leaf-hawthorn","hawthorn"],"say":"A hawthorn drops its leaves each autumn."}
+   ],
+   "solution": [["hawthorn","haw"],["blackbird","worm"],["soil","leaf-hawthorn"]],
+   "ways": 2,
+   "traps": 0,
+   "deadEnds": 3,
+   "noAdjacency": true,
+   "layout": {"order":["worm","hawthorn","haw","blackbird","soil","leaf-hawthorn"],"land":[3,2],"port":[2,3]},
+   "done": "There is a second way round, too."
+  },
+  {
+   "id": "last-1",
+   "chapter": "last",
+   "title": "No Label",
+   "d": 8,
+   "mode": "memory",
+   "idea": "Work out the rule yourself. Each pair has its own.",
+   "instr": "The label is lost. Work out what goes with what.",
+   "cards": [
+    {"id":"fox","art":"fox","face":"picture","label":"Fox"},
+    {"id":"track-fox","art":"track-fox","face":"picture","label":"Fox track"},
+    {"id":"badger","art":"badger","face":"picture","label":"Badger"},
+    {"id":"track-badger","art":"track-badger","face":"picture","label":"Badger track"},
+    {"id":"leaf-oak","art":"leaf-oak","face":"picture","label":"Oak leaf"},
+    {"id":"tree-oak","art":"tree-oak","face":"picture","label":"Oak tree"},
+    {"id":"leaf-holly","art":"leaf-holly","face":"picture","label":"Holly leaf"},
+    {"id":"tree-holly","art":"tree-holly","face":"picture","label":"Holly tree"},
+    {"id":"egg-robin","art":"egg-robin","face":"picture","label":"Robin egg"},
+    {"id":"robin","art":"robin","face":"picture","label":"Robin"},
+    {"id":"egg-owl","art":"egg-owl","face":"picture","label":"Barn owl egg"},
+    {"id":"owl","art":"owl","face":"picture","label":"Barn owl"}
+   ],
+   "sets": [
+    {"cards":["fox","track-fox"],"say":"A fox's print is neat, with four toes."},
+    {"cards":["badger","track-badger"],"say":"A badger's print has five toes and long claws."},
+    {"cards":["leaf-oak","tree-oak"],"say":"An oak leaf has soft, rounded lobes."},
+    {"cards":["leaf-holly","tree-holly"],"say":"Holly leaves are shiny and spiky."},
+    {"cards":["egg-robin","robin"],"say":"A robin's eggs are white with red-brown speckles."},
+    {"cards":["egg-owl","owl"],"say":"Barn owl eggs are white and nearly round."}
+   ],
+   "solution": [
+    ["fox","track-fox"],
+    ["badger","track-badger"],
+    ["leaf-oak","tree-oak"],
+    ["leaf-holly","tree-holly"],
+    ["egg-robin","robin"],
+    ["egg-owl","owl"]
+   ],
+   "ways": 1,
+   "traps": 0,
+   "deadEnds": 0,
+   "layout": {
+    "order": [
+     "leaf-oak",
+     "leaf-holly",
+     "owl",
+     "fox",
+     "robin",
+     "tree-oak",
+     "track-badger",
+     "egg-owl",
+     "badger",
+     "tree-holly",
+     "track-fox",
+     "egg-robin"
+    ],
+    "land": [4,3],
+    "port": [3,4]
+   },
+   "done": "You found three rules, with no label."
+  },
+  {
+   "id": "last-2",
+   "chapter": "last",
+   "title": "Many Legs",
+   "d": 8,
+   "mode": "open",
+   "idea": "Count the legs. Each animal also has a big family name.",
+   "instr": "Match each animal with its legs and its family.",
+   "cards": [
+    {"id":"bee","art":"bee","face":"picture","label":"Bee"},
+    {"id":"n6","art":null,"face":"number","label":"Six"},
+    {"id":"w-insect","art":null,"face":"word","label":"insect"},
+    {"id":"spider","art":"spider","face":"picture","label":"Spider"},
+    {"id":"n8","art":null,"face":"number","label":"Eight"},
+    {"id":"w-arachnid","art":null,"face":"word","label":"arachnid"},
+    {"id":"robin","art":"robin","face":"picture","label":"Robin"},
+    {"id":"n2","art":null,"face":"number","label":"Two"},
+    {"id":"w-bird","art":null,"face":"word","label":"bird"},
+    {"id":"cat","art":"cat","face":"picture","label":"Cat"},
+    {"id":"n4","art":null,"face":"number","label":"Four"},
+    {"id":"w-mammal","art":null,"face":"word","label":"mammal"},
+    {"id":"crab","art":"crab","face":"picture","label":"Crab"},
+    {"id":"n10","art":null,"face":"number","label":"Ten"},
+    {"id":"w-crustacean","art":null,"face":"word","label":"crustacean"}
+   ],
+   "sets": [
+    {"cards":["bee","n6","w-insect"],"say":"A bee is an insect. It has six legs."},
+    {"cards":["spider","n8","w-arachnid"],"say":"A spider is an arachnid. It has eight legs."},
+    {"cards":["robin","n2","w-bird"],"say":"A robin is a bird. It has two legs."},
+    {"cards":["cat","n4","w-mammal"],"say":"A cat is a mammal. It has four legs."},
+    {"cards":["crab","n10","w-crustacean"],"say":"A crab is a crustacean. It has ten legs."}
+   ],
+   "solution": [
+    ["bee","n6","w-insect"],
+    ["spider","n8","w-arachnid"],
+    ["robin","n2","w-bird"],
+    ["cat","n4","w-mammal"],
+    ["crab","n10","w-crustacean"]
+   ],
+   "ways": 1,
+   "traps": 0,
+   "deadEnds": 0,
+   "layout": {
+    "order": [
+     "robin",
+     "crab",
+     "spider",
+     "n10",
+     "n2",
+     "w-mammal",
+     "w-insect",
+     "cat",
+     "bee",
+     "n8",
+     "n6",
+     "w-arachnid",
+     "w-bird",
+     "w-crustacean",
+     "n4"
+    ],
+    "land": [5,3],
+    "port": [3,5]
+   },
+   "done": "Legs, and the families that share them."
+  },
+  {
+   "id": "last-3",
+   "chapter": "last",
+   "title": "Round the Pond",
+   "d": 9,
+   "mode": "open",
+   "idea": "One pair looks right but leaves a card alone. Take it apart and try again.",
+   "instr": "Pair every card. If one is left alone, take a pair apart.",
+   "cards": [
+    {"id":"pondweed","art":"pondweed","face":"picture","label":"Pondweed"},
+    {"id":"tadpole","art":"tadpole","face":"picture","label":"Tadpole"},
+    {"id":"frog","art":"frog","face":"picture","label":"Frog"},
+    {"id":"heron","art":"heron","face":"picture","label":"Heron"},
+    {"id":"stickleback","art":"stickleback","face":"picture","label":"Stickleback"},
+    {"id":"dragonfly","art":"dragonfly","face":"picture","label":"Dragonfly nymph"}
+   ],
+   "sets": [
+    {"cards":["pondweed","tadpole"],"say":"Tadpoles nibble pondweed."},
+    {"cards":["tadpole","frog"],"say":"A tadpole grows into a frog."},
+    {"cards":["frog","heron"],"say":"A heron stands still and waits for a frog."},
+    {"cards":["heron","stickleback"],"say":"A heron also spears small fish, like sticklebacks."},
+    {"cards":["stickleback","dragonfly"],"say":"A dragonfly nymph can catch a young stickleback."},
+    {"cards":["dragonfly","pondweed"],"say":"A dragonfly nymph climbs pondweed to become a dragonfly."},
+    {"cards":["dragonfly","tadpole"],"say":"A dragonfly nymph also eats tadpoles."}
+   ],
+   "solution": [["pondweed","tadpole"],["frog","heron"],["stickleback","dragonfly"]],
+   "ways": 2,
+   "traps": 1,
+   "deadEnds": 6,
+   "noAdjacency": true,
+   "layout": {"order":["stickleback","tadpole","frog","dragonfly","pondweed","heron"],"land":[3,2],"port":[2,3]},
+   "done": "The pond holds together, one link at a time."
+  },
+  {
+   "id": "last-4",
+   "chapter": "last",
+   "title": "The Great Ring",
+   "d": 10,
+   "mode": "open",
+   "idea": "Two rings, two bridges. Some pairs only work together.",
+   "instr": "Two rings and two bridges. Pair every card.",
+   "cards": [
+    {"id":"hawthorn","art":"hawthorn","face":"picture","label":"Hawthorn"},
+    {"id":"haw","art":"haw","face":"picture","label":"Haw"},
+    {"id":"blackbird","art":"blackbird","face":"picture","label":"Blackbird"},
+    {"id":"worm","art":"worm","face":"picture","label":"Worm"},
+    {"id":"soil","art":"soil","face":"picture","label":"Soil"},
+    {"id":"leaf-hawthorn","art":"leaf-hawthorn","face":"picture","label":"Hawthorn leaf"},
+    {"id":"pondweed","art":"pondweed","face":"picture","label":"Pondweed"},
+    {"id":"tadpole","art":"tadpole","face":"picture","label":"Tadpole"},
+    {"id":"frog","art":"frog","face":"picture","label":"Frog"},
+    {"id":"heron","art":"heron","face":"picture","label":"Heron"},
+    {"id":"stickleback","art":"stickleback","face":"picture","label":"Stickleback"},
+    {"id":"dragonfly","art":"dragonfly","face":"picture","label":"Dragonfly nymph"}
+   ],
+   "sets": [
+    {"cards":["hawthorn","haw"],"say":"Hawthorn berries are called haws."},
+    {"cards":["haw","blackbird"],"say":"Blackbirds eat haws in autumn."},
+    {"cards":["blackbird","worm"],"say":"Blackbirds pull worms from the ground."},
+    {"cards":["worm","soil"],"say":"Worms mix and enrich the soil."},
+    {"cards":["soil","leaf-hawthorn"],"say":"Fallen leaves slowly turn into soil."},
+    {"cards":["leaf-hawthorn","hawthorn"],"say":"A hawthorn drops its leaves each autumn."},
+    {"cards":["pondweed","tadpole"],"say":"Tadpoles nibble pondweed."},
+    {"cards":["tadpole","frog"],"say":"A tadpole grows into a frog."},
+    {"cards":["frog","heron"],"say":"A heron stands still and waits for a frog."},
+    {"cards":["heron","stickleback"],"say":"A heron also spears small fish, like sticklebacks."},
+    {"cards":["stickleback","dragonfly"],"say":"A dragonfly nymph can catch a young stickleback."},
+    {"cards":["dragonfly","pondweed"],"say":"A dragonfly nymph climbs pondweed to become a dragonfly."},
+    {"cards":["dragonfly","tadpole"],"say":"A dragonfly nymph also eats tadpoles."},
+    {"cards":["frog","worm"],"say":"Frogs gobble worms in damp grass."},
+    {"cards":["pondweed","soil"],"say":"Pondweed roots in the soil at the bottom."}
+   ],
+   "solution": [
+    ["hawthorn","haw"],
+    ["blackbird","worm"],
+    ["soil","leaf-hawthorn"],
+    ["pondweed","tadpole"],
+    ["frog","heron"],
+    ["stickleback","dragonfly"]
+   ],
+   "ways": 5,
+   "traps": 0,
+   "deadEnds": 234,
+   "noAdjacency": true,
+   "layout": {
+    "order": [
+     "haw",
+     "tadpole",
+     "hawthorn",
+     "dragonfly",
+     "frog",
+     "heron",
+     "soil",
+     "pondweed",
+     "blackbird",
+     "stickleback",
+     "worm",
+     "leaf-hawthorn"
+    ],
+    "land": [4,3],
+    "port": [3,4]
+   },
+   "done": "Hedge and pond, joined in one ring."
+  }
+ ]
+}
+```
+
+### 4.5 Verification
+
+`scripts/verify-puzzles.mjs` (committed with this document) reads the three data blocks above and checks:
+
+- at least 12 puzzles in at least 4 chapters; difficulty 1 to 10 and never falling inside a chapter;
+- every card has a known view, a label of at most three words, and is in at least one allowed set;
+- the stored `solution` is an exact cover by allowed sets, ordered sets in stage order;
+- `ways`, `traps` and `deadEnds` match an exhaustive search (exact cover for the ways, a walk over every partial board for the dead ends);
+- layout: `order` is a permutation, the grids multiply to the card count, no stored pair touches in the stated grids;
+- card width at 1024x768, 1366x1024, 768x1024, 744x1133 and 390x844 meets the minimum (104, 104, 84, 84, 64 px) using the chrome in section 3.1;
+- every line of the story block and every `instr`, `done` and expanded `say` is at most 12 words, has no ellipsis or emoji, and is spoken by a valid `SPEAKERS` id.
+
+Output of `node scripts/verify-puzzles.mjs` on this document (card px is the card width at 1024x768 / 768x1024 / 390x844):
+
+```
+little-1  d1  open   cards 4  sets 2  ways 1  traps 0 deadEnds 0    card px 1024x768 178 / 768x1024 190 / 390x844 168
+little-2  d2  memory cards 6  sets 3  ways 1  traps 0 deadEnds 0    card px 1024x768 178 / 768x1024 170 / 390x844 148
+little-3  d3  memory cards 8  sets 4  ways 1  traps 0 deadEnds 0    card px 1024x768 178 / 768x1024 124 / 390x844 109
+close-1   d3  memory cards 8  sets 4  ways 1  traps 0 deadEnds 0    card px 1024x768 178 / 768x1024 124 / 390x844 109
+close-2   d5  memory cards 10 sets 5  ways 1  traps 0 deadEnds 0    card px 1024x768 178 / 768x1024 97 / 390x844 85
+close-3   d6  memory cards 12 sets 6  ways 1  traps 0 deadEnds 0    card px 1024x768 115 / 768x1024 124 / 390x844 109
+trees-1   d4  memory cards 8  sets 4  ways 1  traps 0 deadEnds 0    card px 1024x768 178 / 768x1024 124 / 390x844 109
+trees-2   d5  memory cards 8  sets 12 ways 9  traps 0 deadEnds 0    card px 1024x768 178 / 768x1024 124 / 390x844 109
+trees-3   d7  memory cards 9  sets 3  ways 1  traps 0 deadEnds 0    card px 1024x768 115 / 768x1024 170 / 390x844 109
+change-1  d6  memory cards 8  sets 4  ways 1  traps 0 deadEnds 0    card px 1024x768 178 / 768x1024 124 / 390x844 109
+change-2  d7  memory cards 9  sets 3  ways 1  traps 0 deadEnds 0    card px 1024x768 115 / 768x1024 170 / 390x844 109
+change-3  d7  open   cards 6  sets 6  ways 2  traps 0 deadEnds 3    card px 1024x768 178 / 768x1024 170 / 390x844 148
+last-1    d8  memory cards 12 sets 6  ways 1  traps 0 deadEnds 0    card px 1024x768 115 / 768x1024 124 / 390x844 109
+last-2    d8  open   cards 15 sets 5  ways 1  traps 0 deadEnds 0    card px 1024x768 115 / 768x1024 97 / 390x844 85
+last-3    d9  open   cards 6  sets 7  ways 2  traps 1 deadEnds 6    card px 1024x768 178 / 768x1024 170 / 390x844 148
+last-4    d10 open   cards 12 sets 15 ways 5  traps 0 deadEnds 234  card px 1024x768 115 / 768x1024 124 / 390x844 109
+16 puzzles, 5 chapters, 228 lines checked
+OK
+```
+
+The same module becomes `test/puzzles.test.js` once `data/*.json` exist (section 9): load the three JSON files, call `verify`, assert no errors.
