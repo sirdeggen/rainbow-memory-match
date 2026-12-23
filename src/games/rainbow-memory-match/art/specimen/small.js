@@ -118,7 +118,7 @@ function worm(pl) {
 }
 
 function butterfly(pl) {
-  fit(pl, 1.05, -2);
+  fit(pl, 0.82, 4, 50, 50);
   const O = '#E07A1E';
   for (const sg of [-1, 1]) {
     const up = spline([[50, 46], [50 + sg * 8, 20], [50 + sg * 36, 10], [50 + sg * 46, 30], [50 + sg * 30, 52]], true, 0.5);

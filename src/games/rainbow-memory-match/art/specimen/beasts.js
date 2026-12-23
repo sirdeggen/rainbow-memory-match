@@ -101,7 +101,7 @@ const ZEBRA = {
   ...HORSE, bl: 25, bh: 14.5, legH: 27, neck: [13, -14], neckW: 12.5, r: 7.8, hatch: false, fill: '#F4EEDD', dark: '#2a2630', belly: '#d8d0bc', hoof: '#1a1820', tail: { kind: 'down', len: 22, tuft: '#1a1820' }, tailFill: '#F4EEDD',
   ear: { kind: 'up', len: 6, w: 4, ang: -0.2, fill: '#F4EEDD' },
   pattern(pl, c) {
-    clipStripes(pl, c, '#1a1820', 33, 10, 3, 0.5);
+    clipStripes(pl, c, '#1a1820', 33, 17, 1.7, 0.5);
     pl.inkClipped(c.body, `<path d="M${r2(c.hx - 2)} ${r2(c.hy - c.r)}l3 ${r2(c.r * 2)}M${r2(c.hx + 4)} ${r2(c.hy - c.r * 0.9)}l2 ${r2(c.r * 1.9)}M${r2(c.hx - 7)} ${r2(c.hy - c.r * 0.8)}l2 ${r2(c.r * 1.8)}" stroke="#1a1820" stroke-width="2.600" fill="none"/>`);
     mane(pl, c, '#1a1820', 10);
     pl.paint(`<ellipse cx="${r2(c.hx + c.r * 1.5)}" cy="${r2(c.hy + c.r * 0.25)}" rx="${r2(c.r * 0.7)}" ry="${r2(c.r * 0.55)}" fill="#3a3038"/>`);
@@ -168,7 +168,7 @@ export const BEASTS = {
   badger(pl) { fit(pl, 1.12); groundStrokes(pl, 90, 8, 92, 24); quad(pl, BADGER); },
   otter(pl) { fit(pl, 1.1); groundStrokes(pl, 90, 8, 92, 25, '#4a8a7a'); quad(pl, OTTER); },
   foal(pl) { pl.mirror = true; fit(pl, 1.05, -4); groundStrokes(pl, 90, 8, 92, 26); quad(pl, young(HORSE, 0.72, { legH: 31, snout: 0.85, drop: 1.5, ear: { kind: 'up', len: 8, w: 4.4, ang: -0.15 }, tail: { kind: 'down', len: 18, tuft: '#2a1f1a' } })); },
-  zebra(pl) { fit(pl, 1.1); groundStrokes(pl, 90, 8, 92, 27); quad(pl, ZEBRA); },
+  zebra(pl) { fit(pl, 0.98, -4); groundStrokes(pl, 90, 8, 92, 27); quad(pl, ZEBRA); },
   tiger(pl) { fit(pl, 1.1); groundStrokes(pl, 90, 8, 92, 28); quad(pl, TIGER); },
   giraffe(pl) { fit(pl, 0.95, -2); groundStrokes(pl, 90, 8, 92, 29); quad(pl, { ...GIRAFFE, x: 40 }); },
   cheetah(pl) { fit(pl, 1.12); groundStrokes(pl, 90, 8, 92, 30); quad(pl, CHEETAH); },

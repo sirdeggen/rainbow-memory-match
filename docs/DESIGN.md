@@ -2430,7 +2430,7 @@ About 70 commits, each a finished step (Bible: commit regularly, never batch):
 - Ring puzzles show brass pins on a lifted card (one for each card it fits; one lights when it is paired), their instructions say "fits two others", and each mounted pair has its own silk colour with a dark edge.
 - Cabinet: desk domes, portrait figures in front of the desk, phone handles clear of the labels. Ending, New game picture, journal, grown-ups note (two columns in landscape) and Sorting Table were recomposed. Take-turns captions name the child; the New game line says her own drawers stay.
 - Memory boards say how to remember on hint rung 1 (`hint1m`).
-- Known gaps, stated plainly: the other seventy-odd engravings only got the shared engine upgrade, so the zebra stripes and the monarch are still the weakest drawings; the phone cabinet has no children; the Sorting Table board in portrait is still airy.
+- Known gaps, stated plainly: the other seventy-odd engravings only got the shared engine upgrade (the zebra and the monarch were also refitted inside their frames), so the four-legged animals still share one build; the phone cabinet has no children; the Sorting Table board in portrait is still airy.
 
 The data blocks in sections 2.5, 4.3 and 4.4 are unchanged (a test compares them with `src/games/rainbow-memory-match/data/*.json`). The order of section 9.6 was followed loosely: data and logic first, then the art kit and the scenes, but the game was built as a thin slice first (title, opening, cabinet, drawer, puzzle, confirm, `play.mjs`) and the acceptance gate was run on it before the rest of the scenes were added.
 
