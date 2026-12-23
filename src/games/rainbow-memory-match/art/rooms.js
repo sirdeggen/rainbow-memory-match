@@ -1,7 +1,7 @@
 // The rooms of the museum, drawn as SVG scenes and rasterised once per size (docs/DESIGN.md 6.5).
 // People, Wick and animated light are separate live layers on top of these.
 import { texture } from './textures.js';
-import { r2 } from './svg.js';
+import { r2, spline } from './svg.js';
 import { rng } from '../logic/order.js';
 
 const woodUrl = () => texture('mahogany').toDataURL('image/jpeg', 0.8);
