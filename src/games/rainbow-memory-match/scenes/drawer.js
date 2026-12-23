@@ -136,13 +136,26 @@ export function mount(ctx, args = {}) {
       el.appendChild(vg);
     }
 
+    // what this visit says (worked out first: the pause decides the REST button, Wick's pose and the dimming)
+    const complete = done.length === puzzles.length && !!returned;
+    const lines = [];
+    if (complete && !save.story.rests.includes(id)) {
+      ctx.update((s) => { s.story.rests.push(id); });
+      lines.push(...ch.rest);
+      ctx.sitting.finished += 1;
+      if (ctx.sitting.finished === 3 && !ctx.sitting.paused) { ctx.sitting.paused = true; lines.push(...STORY.pause); }
+    } else if (ready2 && !returned && !ctx.sitting.said?.[id]) {
+      ctx.sitting.said = { ...(ctx.sitting.said || {}), [id]: true };
+      lines.push(SYSTEM.drawerDone[0], SYSTEM.drawerDone[1]);
+    }
+    const waiting = ready2 && !returned;
+
     // figures and Wick
     const ah = land ? 290 : phone ? 150 : 196;
     figure(el, 'audrey', { pose: done.length === puzzles.length ? (returned ? 'glad' : 'pointing') : done.length ? 'thinking' : 'looking', height: ah, crop: !land, x: land ? 8 : phone ? -6 : 6, bottom: safeB + 4, z: 4 });
     if (ctx.save.together) figure(el, 'mia', { pose: 'idle', height: ah * 0.95, crop: !land, x: vp.w - ah * (land ? 0.6 : 0.9), bottom: safeB + 4, z: 4 });
-    const complete = done.length === puzzles.length && !!returned;
     const wh = phone ? 70 : 100;
-    figure(el, 'wick', { pose: ctx.sitting.paused && complete ? 'asleep' : complete ? 'glad' : 'idle', height: wh, x: land ? I.x + I.w - wh * 0.8 - 4 : vp.w - wh - 12, y: I.y - wh + 14, z: 7 });
+    figure(el, 'wick', { pose: ctx.sitting.paused && complete ? 'asleep' : complete ? 'glad' : waiting ? 'pointing' : 'idle', height: wh, x: land ? I.x + I.w - wh * 0.8 - 4 : vp.w - wh - 12, y: I.y - wh + 14, z: 7 });
     if (complete) interior.classList.add('glow');
 
     // the three equal choices
@@ -162,19 +175,8 @@ export function mount(ctx, args = {}) {
     caption.el.classList.add('slim'); caption.el.style.zIndex = '6';
     caption.el.style.display = 'none';
 
-    // lines for this visit
-    const lines = [];
-    if (complete && !save.story.rests.includes(id)) {
-      ctx.update((s) => { s.story.rests.push(id); });
-      lines.push(...ch.rest);
-      ctx.sitting.finished += 1;
-      if (ctx.sitting.finished === 3 && !ctx.sitting.paused) { ctx.sitting.paused = true; lines.push(...STORY.pause); }
-    } else if (ready2 && !returned && !ctx.sitting.said?.[id]) {
-      ctx.sitting.said = { ...(ctx.sitting.said || {}), [id]: true };
-      lines.push(SYSTEM.drawerDone[0]);
-    }
     if (lines.length) say(lines);
-    if (lines.length && ctx.sitting.paused) { interior.classList.add('dimmed'); }
+    if (ctx.sitting.paused && complete) { interior.classList.add('dimmed'); }
   }
   function say(lines) {
     caption.el.style.display = '';

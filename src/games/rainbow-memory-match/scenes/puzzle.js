@@ -708,7 +708,7 @@ export function mount(ctx, args = {}) {
   renderTurn();
   if (S().bench) later(openBench, 200);
   const first = !args.resume && !args.keep;
-  const intro = S().phase === 'solved' ? { who: 'narrator', text: puzzle.done } : { who: 'narrator', text: puzzle.instr };
+  const intro = S().phase === 'solved' ? { who: 'narrator', text: puzzle.done } : S().bench ? SYSTEM.stages[0] : { who: 'narrator', text: puzzle.instr };
   caption.say(intro, { speak: first });
   if (S().phase === 'solved') { el.classList.add('shimmer'); }
   idleReset();

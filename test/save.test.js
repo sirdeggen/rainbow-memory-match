@@ -118,3 +118,19 @@ test('new game keeps her drawers and settings', () => {
   assert.equal(n.mine.length, 1);
   assert.equal(n.voice, false);
 });
+
+test('a stage bench keeps the order the cards were lifted in after a reload', () => {
+  const p = PUZZLE['change-2'];
+  let s = M.createState(p);
+  s = M.close(s, p).state;
+  for (const id of ['froglet', 'frog', 'tadpole']) s = M.lift(s, p, id).state;
+  assert.ok(s.bench, 'the bench opens');
+  const save = defaultSave();
+  save.current = currentFrom(s, { puzzleId: p.id, order: p.layout.order, seed: 0 });
+  const mem = { v: null, getItem() { return this.v; }, setItem(k, v) { this.v = v; } };
+  createStore(mem).replace(save);
+  const back = loadSave(mem.v);
+  const t = M.expand(p, back.current, { history: back.current.history });
+  assert.deepEqual(t.bench.cards, s.bench.cards);
+  assert.notDeepEqual(t.bench.cards, M.setFor(p, s.bench.cards).order, 'not the solved order');
+});

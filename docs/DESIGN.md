@@ -452,7 +452,7 @@ Everything spoken outside the puzzle data is in this block. Puzzle instructions 
   "turnAudrey": [{"who":"audrey","text":"My turn."}],
   "turnMia": [{"who":"mia","text":"My turn."}],
   "together": [{"who":"narrator","text":"Together, you found them all."}],
-  "drawerDone": [{"who":"narrator","text":"This drawer is finished. Stay, or choose where next."}]
+  "drawerDone": [{"who":"narrator","text":"This drawer is finished. Stay, or choose where next."},{"who":"narrator","text":"A visitor still needs a home. Tap the glowing jar."}]
  },
  "respell": {
   "cygnet": "signet",

@@ -80,7 +80,9 @@ function validCompact(p, c) {
     const full = isObj(c.bench) && Array.isArray(c.bench.cards) ? setFor(p, c.bench.cards) : null;
     if (!full || !full.order || !Array.isArray(c.bench.slots) || c.bench.slots.length !== 3) return null;
     if (c.bench.slots.some((s) => s !== null && !full.cards.includes(s))) return null;
-    bench = { cards: full.cards.slice(), slots: c.bench.slots.slice() };
+    // keep the order she sees them in: rebuilding it from the set would solve the order puzzle for free
+    if (c.bench.cards.length !== full.cards.length || new Set(c.bench.cards).size !== full.cards.length || !c.bench.cards.every((x) => full.cards.includes(x))) return null;
+    bench = { cards: c.bench.cards.slice(), slots: c.bench.slots.slice() };
   }
   const doneIds = new Set(groups.filter((g) => g.done).flatMap((g) => g.cards));
   return { up: up.filter((id) => !doneIds.has(id)), groups, seen, turn, phase, bench };
