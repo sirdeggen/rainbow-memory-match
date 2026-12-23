@@ -4,6 +4,12 @@ import { texture } from './textures.js';
 import { r2, spline } from './svg.js';
 import { rng } from '../logic/order.js';
 import { streetBody, streetPost } from './street.js';
+import { barBottom } from '../logic/layout.js';
+
+// The wall fixtures of the room being drawn (windows, pictures, the clock). A test reads them to prove that none hangs
+// behind the control bar.
+let FX = null;
+const fix = (n, x, y, w, h) => { if (FX) FX.push({ n, x, y, w, h }); };
 
 const woodUrl = () => texture('mahogany').toDataURL('image/jpeg', 0.8);
 let woodCache = null;
@@ -101,17 +107,23 @@ function hall(W, H, land) {
   s += dado(W, dadoTop, wb);
   s += floor(W, H, wb);
   // the fanlight and the morning beam
-  const fx = land ? W * 0.56 : W * 0.5; const fw = land ? 150 : 170; const fy = land ? 20 : H * 0.06;
+  const bar = barBottom(W) + 10;
+  const fx = land ? W * 0.56 : W * 0.5; const fw = land ? 150 : 170; const fy = Math.max(land ? 20 : H * 0.06, bar);
   s += arched(fx - fw / 2, fy, fw, dadoTop - fy - 10, { id: 'fan' });
+  fix('fanlight', fx - fw / 2 - 4, fy - 4, fw + 8, dadoTop - fy);
   s += `<rect x="${r2(fx - fw / 2 - 14)}" y="${r2(dadoTop - 14)}" width="${r2(fw + 28)}" height="14" fill="#5E2A17" stroke="#1d0c07" stroke-width="2"/>`;
   s += beam(fx + 10, dadoTop - 10, fx - W * 0.34, H * 0.98, fw * 0.45, fw * 0.8, '#FFE7A8', 0.34, 'b1');
   // pictures on the wall: framed silhouettes of a moth and a shell, as in a museum
   const frame = (x, y, w, h, inner) => `<g><rect x="${r2(x)}" y="${r2(y)}" width="${r2(w)}" height="${r2(h)}" fill="#E2BF63" stroke="#4A3210" stroke-width="3"/><rect x="${r2(x + 6)}" y="${r2(y + 6)}" width="${r2(w - 12)}" height="${r2(h - 12)}" fill="#F1E6C6"/>${inner}</g>`;
-  const fy2 = land ? 36 : H * 0.07;
-  s += frame(W * 0.08, fy2 + 20, 84, 104, `<path d="M${r2(W * 0.08 + 42)} ${fy2 + 58}q-24 -22 -28 4q4 22 28 12q24 10 28 -12q-4 -26 -28 -4z" fill="#D9A24A" stroke="#241F2B" stroke-width="1.600"/><path d="M${r2(W * 0.08 + 42)} ${fy2 + 58}v40" stroke="#241F2B" stroke-width="2"/>`);
+  const fy2 = Math.max(land ? 36 : H * 0.07, bar - 20 + 2);
+  const mx = W < 500 ? 8 : W * 0.08;
+  fix('moth picture', mx, fy2 + 20, 84, 104);
+  s += frame(mx, fy2 + 20, 84, 104, `<path d="M${r2(mx + 42)} ${fy2 + 58}q-24 -22 -28 4q4 22 28 12q24 10 28 -12q-4 -26 -28 -4z" fill="#D9A24A" stroke="#241F2B" stroke-width="1.600"/><path d="M${r2(mx + 42)} ${fy2 + 58}v40" stroke="#241F2B" stroke-width="2"/>`);
+  if (land) fix('shell picture', W * 0.74, fy2 + 24, 96, 76);
   if (land) s += frame(W * 0.74, fy2 + 24, 96, 76, `<path d="M${r2(W * 0.74 + 48)} ${fy2 + 100}q-34 -4 -28 -34q26 -22 54 4q-6 22 -26 30z" fill="#E9A5A0" stroke="#241F2B" stroke-width="1.600"/><path d="M${r2(W * 0.74 + 30)} ${fy2 + 80}q18 -10 34 0M${r2(W * 0.74 + 36)} ${fy2 + 90}q12 -6 24 0" fill="none" stroke="#241F2B" stroke-width="1"/>`);
   // the clock at the right, umbrella stand at the left
-  const cw = land ? 98 : 90; const ch = land ? H * 0.5 : H * 0.34;
+  const cw = land ? 98 : 90; const ch = Math.min(land ? H * 0.5 : H * 0.34, wb + 22 - bar);
+  fix('clock', land ? W * 0.865 : W * 0.78, wb + 22 - ch, cw, ch);
   s += clock(land ? W * 0.865 : W * 0.78, wb + 22 - ch, cw, ch);
   s += umbrellaStand(land ? W * 0.075 : W * 0.1, wb + (H - wb) * 0.36, land ? 1 : 0.9);
   // a runner of red carpet down the middle
@@ -126,12 +138,12 @@ const RIB = ['#B8323F', '#D9A92E', '#4F8A4A', '#3A68A8', '#7A4F9A', '#D9782B'];
 export function titleLayout(W, H, land) {
   if (W < 500) {
     const cab = { x: W * 0.05, y: H * 0.27, w: W * 0.9, h: H * 0.27 };
-    const plate = { x: W * 0.06, y: H * 0.165, w: W * 0.88, h: H * 0.1 };
+    const plate = { x: W * 0.06, y: barBottom(W) + 2, w: W * 0.88, h: H * 0.27 - barBottom(W) - 2 };
     const gap = 8; const dw = (cab.w - 28 - gap * 2) / 3; const dh = (cab.h - 28 - gap) / 2;
     return { cab, plate, drawers: Array.from({ length: 6 }, (_, i) => ({ x: cab.x + 14 + (i % 3) * (dw + gap), y: cab.y + 14 + Math.floor(i / 3) * (dh + gap), w: dw, h: dh })) };
   }
   const cab = land ? { x: W * 0.05, y: H * 0.32, w: W * 0.57, h: H * 0.4 } : { x: W * 0.07, y: H * 0.3, w: W * 0.86, h: H * 0.32 };
-  const plate = land ? { x: cab.x + cab.w * 0.08, y: H * 0.17, w: cab.w * 0.84, h: H * 0.13 } : { x: W * 0.1, y: H * 0.115, w: W * 0.8, h: H * 0.16 };
+  const plate = land ? { x: cab.x + cab.w * 0.08, y: Math.max(H * 0.17, barBottom(W) + 2), w: cab.w * 0.84, h: H * 0.13 } : { x: W * 0.1, y: Math.max(H * 0.115, barBottom(W) + 2), w: W * 0.8, h: H * 0.16 };
   const cols = 3; const rows = 2;
   const gap = 10; const dw = (cab.w - 28 - gap * (cols - 1)) / cols; const dh = (cab.h - 28 - gap * (rows - 1)) / rows;
   const drawers = [];
@@ -145,7 +157,8 @@ function title(W, H, land) {
   let s = wall(W, H, 0, wb, { id: 'tt' });
   s += dado(W, wb - Math.max(70, H * 0.09), wb) + floor(W, H, wb, { cx: land ? 0.4 : 0.5 });
   // the window and the beam
-  const wx = land ? W * 0.7 : W * 0.02; const ww = land ? W * 0.2 : W * 0.12; const wy = land ? H * 0.06 : H * 0.22; const wh = land ? H * 0.5 : H * 0.34;
+  const wx = land ? W * 0.7 : W * 0.02; const ww = land ? W * 0.2 : W * 0.12; const wy = land ? Math.max(H * 0.06, barBottom(W) + 8) : H * 0.22; const wh = land ? H * 0.56 - wy : H * 0.34;
+  fix('window', wx, wy, ww, wh);
   s += arched(wx, wy, ww, wh, { id: 'tw' });
   s += beam(wx + ww / 2, wy + wh * 0.6, land ? W * 0.12 : W * 0.7, H * 0.96, ww * 0.35, ww * 1.1, '#FFE7A8', 0.3, 'tb');
   // the cabinet: carcase, cornice, drawers with ribbon tabs, brass pulls
@@ -202,14 +215,16 @@ function study(W, H, land) {
   // a worn oxblood rug under the place where Audrey stands
   s += `<ellipse cx="${r2(land ? 96 : W * 0.12)}" cy="${r2(H * 0.93)}" rx="${r2(land ? 150 : W * 0.3)}" ry="${r2(H * 0.05)}" fill="#6E1520" stroke="#B8903A" stroke-width="3" opacity=".9"/><ellipse cx="${r2(land ? 96 : W * 0.12)}" cy="${r2(H * 0.93)}" rx="${r2(land ? 124 : W * 0.25)}" ry="${r2(H * 0.037)}" fill="none" stroke="#B8903A" stroke-width="1.5" opacity=".7"/>`;
   // pinned engraved plates: a leaf, a moth, a shell and a feather, each held by a brass pin
+  const bar0 = barBottom(W);
   const plates = [
-    { x: 22, y: land ? 168 : 120, r: -5, g: '<path d="M0 -20Q16 -6 0 18Q-16 -6 0 -20zM0 -16V20" fill="#A8C078" stroke="#2a3a1a" stroke-width="1.4"/>' },
-    { x: 96, y: land ? 160 : 112, r: 4, g: '<path d="M0 -4Q-20 -22 -22 -4Q-18 14 0 8Q18 14 22 -4Q20 -22 0 -4zM0 -10V14" fill="#D9B07A" stroke="#4a3320" stroke-width="1.4"/><path d="M-3 -10l-5 -8M3 -10l5 -8" stroke="#4a3320" stroke-width="1.2"/>' },
-    { x: 58, y: land ? 262 : 204, r: -3, g: '<path d="M-16 8Q-18 -14 4 -16Q20 -14 18 4Q14 18 -4 16Q-10 10 -2 4Q6 2 6 -4" fill="#F0C8A8" stroke="#6a3a22" stroke-width="1.4"/>' },
+    { x: 22, y: land ? 168 : bar0 + 6, r: -5, g: '<path d="M0 -20Q16 -6 0 18Q-16 -6 0 -20zM0 -16V20" fill="#A8C078" stroke="#2a3a1a" stroke-width="1.4"/>' },
+    { x: 96, y: land ? 160 : bar0 + 2, r: 4, g: '<path d="M0 -4Q-20 -22 -22 -4Q-18 14 0 8Q18 14 22 -4Q20 -22 0 -4zM0 -10V14" fill="#D9B07A" stroke="#4a3320" stroke-width="1.4"/><path d="M-3 -10l-5 -8M3 -10l5 -8" stroke="#4a3320" stroke-width="1.2"/>' },
+    { x: 58, y: land ? 262 : bar0 + 100, r: -3, g: '<path d="M-16 8Q-18 -14 4 -16Q20 -14 18 4Q14 18 -4 16Q-10 10 -2 4Q6 2 6 -4" fill="#F0C8A8" stroke="#6a3a22" stroke-width="1.4"/>' },
   ];
+  for (const p of plates) fix('pinned plate', p.x, p.y, 64, 82);
   for (const p of plates) s += `<g transform="translate(${r2(p.x)} ${r2(p.y)}) rotate(${p.r})"><rect x="0" y="0" width="64" height="82" fill="#F1E6C6" stroke="#4A3320" stroke-width="2"/><rect x="5" y="5" width="54" height="72" fill="none" stroke="#4A3320" stroke-width=".8" opacity=".6"/><g transform="translate(32 40)">${p.g}</g><path d="M14 70h36" stroke="#4A3320" stroke-width=".8" opacity=".6"/><circle cx="32" cy="5" r="4.2" fill="#E2BF63" stroke="#4A3210" stroke-width="1.2"/></g>`;
   // a shelf of glass domes on brass brackets
-  const sy = land ? 372 : 300; const sx = land ? 14 : 14;
+  const sy = land ? 372 : bar0 + 214; const sx = land ? 14 : 14;
   s += `<rect x="${sx}" y="${sy}" width="156" height="10" fill="#7B3A1F" stroke="#1d0c07" stroke-width="2.4"/><rect x="${sx}" y="${sy}" width="156" height="3" fill="rgba(255,200,140,.35)"/>`;
   for (const bx of [sx + 20, sx + 124]) s += `<path d="M${bx} ${sy + 10}v16l-12 -4v-12" fill="#B8903A" stroke="#4A3210" stroke-width="1.6"/>`;
   [[0.2, '<ellipse cx="0" cy="-8" rx="9" ry="6" fill="#F4EEDD" stroke="#241F2B" stroke-width="1.2"/>'], [0.62, '<path d="M-10 -2Q-12 -18 2 -16Q12 -12 8 -2z" fill="#E8C9A0" stroke="#241F2B" stroke-width="1.2"/>']].forEach(([fx, g]) => {
@@ -234,9 +249,10 @@ export function cabinetLayout(W, H, K) {
   const dw = Math.round((phone ? 168 : land ? 200 : 220) * sc); const dh = Math.round((phone ? 100 : land ? 146 : 128) * sc); const gap = 14;
   const cols = phone ? 2 : 3; const rows = phone ? 3 : 2;
   const cabW = cols * dw + (cols - 1) * gap + 28; const cabH = rows * dh + (rows - 1) * gap + 28;
-  const cab = land ? { x: 34, y: top + 44, w: cabW, h: cabH } : { x: (W - cabW) / 2, y: phone ? top + 150 : top + 226, w: cabW, h: cabH };
-  const win = land ? { x: cab.x + cab.w + 40, y: top + 26, w: W - (cab.x + cab.w + 40) - 34, h: Math.min(cab.h - 20, 310) }
-    : phone ? { x: 14, y: top + 24, w: W - 28, h: 112 } : { x: (W - 640) / 2, y: top - 4, w: 640, h: 200 };
+  const cab = land ? { x: 34, y: top + 44, w: cabW, h: cabH } : { x: (W - cabW) / 2, y: phone ? top + 150 : barBottom(W) + 24 + 168 + 30, w: cabW, h: cabH };
+  const win = land ? { x: cab.x + cab.w + 40, y: Math.max(top + 26, barBottom(W) + 16), w: W - (cab.x + cab.w + 40) - 34, h: Math.min(cab.h - 20, 310) }
+    : phone ? { x: 14, y: top + 24, w: W - 28, h: 112 } : { x: (W - 640) / 2, y: barBottom(W) + 24, w: 640, h: 168 };
+  fix('garden window', win.x - 14, win.y - 14, win.w + 28, win.h + 28);
   const drawers = [];
   for (let i = 0; i < 6; i += 1) drawers.push({ x: cab.x + 14 + (i % cols) * (dw + gap), y: cab.y + 14 + Math.floor(i / cols) * (dh + gap), w: dw, h: dh });
   const deskY = land ? Math.max(cab.y + cab.h + 34, H * 0.7) : cab.y + cab.h + (phone ? 34 : 30);
@@ -296,10 +312,11 @@ function gallery(W, H, land) {
   s += floor(W, H, wb, { tint: 'rgba(10,22,18,.35)', sheen: 'rgba(157,180,176,.20)', cx: land ? 0.62 : 0.55 });
   // tall windows on the right, grey-green light and rain
   const nW = land ? 3 : 2; const ww = land ? W * 0.1 : W * 0.2;
+  const gBottom = H * 0.04 + wb - H * 0.12 - Math.max(80, H * 0.11) * 0.2; const gy0 = Math.max(H * 0.04, barBottom(W) + 10);
   for (let i = 0; i < nW; i += 1) {
     const x = (land ? W * 0.58 : W * 0.52) + i * (ww + (land ? W * 0.045 : W * 0.06));
-    s += arched(x, H * 0.04, ww, wb - H * 0.12 - Math.max(80, H * 0.11) * 0.2, { id: `gw${i}`, glow: '#9DB4B0', sky: ['#B7C8C6', '#8FA7A6'], frame: '#14281f' });
-    s += `<g clip-path="inset(0)" stroke="rgba(255,255,255,.35)" stroke-width="1.200">${Array.from({ length: 10 }, (_, k) => `<path d="M${r2(x + 6 + k * (ww / 10))} ${r2(H * 0.06 + (k * 37) % 40)}l-3 ${r2(30 + (k * 13) % 30)}"/>`).join('')}</g>`;
+    s += arched(x, gy0, ww, gBottom - gy0, { id: `gw${i}`, glow: '#9DB4B0', sky: ['#B7C8C6', '#8FA7A6'], frame: '#14281f' });
+    s += `<g clip-path="inset(0)" stroke="rgba(255,255,255,.35)" stroke-width="1.200">${Array.from({ length: 10 }, (_, k) => `<path d="M${r2(x + 6 + k * (ww / 10))} ${r2(gy0 + H * 0.02 + (k * 37) % 40)}l-3 ${r2(30 + (k * 13) % 30)}"/>`).join('')}</g>`;
   }
   s += beam(land ? W * 0.66 : W * 0.6, wb - 40, land ? W * 0.3 : W * 0.2, H, W * 0.12, W * 0.2, '#9DB4B0', 0.22, 'b2');
   // plaster casts along the left wall
@@ -354,13 +371,13 @@ function nursery(W, H, land) {
   let s = wall(W, H, 0, wb, { id: 'n4', base: '#232B52', base2: '#161c3a', motif: '#B8903A', op: 0.3 });
   s += dado(W, wb - Math.max(70, H * 0.1), wb) + floor(W, H, wb, { sheen: 'rgba(255,180,94,.18)', cx: 0.5 });
   // window with blossom and blue evening
-  const wx = land ? W * 0.62 : W * 0.54; const ww = land ? W * 0.22 : W * 0.34; const wy = H * 0.07; const wh = wb - Math.max(70, H * 0.1) - wy - 14;
+  const wx = land ? W * 0.62 : W * 0.54; const ww = land ? W * 0.22 : W * 0.34; const wy = Math.max(H * 0.07, barBottom(W) + 14); const wh = wb - Math.max(70, H * 0.1) - wy - 14;
   s += `<rect x="${r2(wx - 12)}" y="${r2(wy - 12)}" width="${r2(ww + 24)}" height="${r2(wh + 24)}" fill="#4A2012" stroke="#1d0c07" stroke-width="3"/><rect x="${r2(wx)}" y="${r2(wy)}" width="${r2(ww)}" height="${r2(wh)}" fill="#3A4C7A"/>${rg('ns', 0, wy, 0, wy + wh, [[0, '#2A3A6A'], [1, '#6A7AAA']])}${rect(wx, wy, ww, wh, 'url(#ns)')}`;
   s += `<g stroke="#4A2012" stroke-width="5"><path d="M${r2(wx + ww / 2)} ${r2(wy)}V${r2(wy + wh)}M${r2(wx)} ${r2(wy + wh * 0.5)}H${r2(wx + ww)}"/></g>`;
   for (let i = 0; i < 22; i += 1) { const bxp = wx + ((i * 53) % ww); const byp = wy + ((i * 31) % (wh * 0.6)); s += `<circle cx="${r2(bxp)}" cy="${r2(byp)}" r="${5 + (i % 3)}" fill="#F7D7E0" stroke="#C98AA0" stroke-width="1"/>`; }
   s += `<path d="M${r2(wx - 10)} ${r2(wy + 30)}Q${r2(wx + ww * 0.4)} ${r2(wy + 10)} ${r2(wx + ww + 10)} ${r2(wy + 50)}" stroke="#4A2012" stroke-width="7" fill="none"/>`;
   // shelf with nests under glass domes
-  const sy = land ? H * 0.22 : H * 0.17; const sx = W * 0.05; const sw = land ? W * 0.45 : W * 0.4;
+  const sy = Math.max(land ? H * 0.22 : H * 0.17, barBottom(W) + 16); const sx = W * 0.05; const sw = land ? W * 0.45 : W * 0.4;
   s += `<rect x="${r2(sx)}" y="${r2(sy + 56)}" width="${r2(sw)}" height="10" fill="#6a3a1c" stroke="#1d0c07" stroke-width="2.500"/>`;
   for (let i = 0; i < 3; i += 1) { const dx = sx + 20 + i * (sw / 3); s += `<g><path d="M${r2(dx)} ${r2(sy + 56)}v-38a22 22 0 0 1 44 0v38z" fill="rgba(200,225,255,.18)" stroke="rgba(220,240,255,.7)" stroke-width="2.500"/><ellipse cx="${r2(dx + 22)}" cy="${r2(sy + 50)}" rx="19" ry="6" fill="#B8905A" stroke="#4a3010" stroke-width="1.500"/><ellipse cx="${r2(dx + 16)}" cy="${r2(sy + 44)}" rx="5" ry="6.500" fill="${['#7CC0DE', '#8FC4B0', '#F3ECD8'][i]}" stroke="#241F2B" stroke-width="1"/><ellipse cx="${r2(dx + 28)}" cy="${r2(sy + 45)}" rx="5" ry="6.500" fill="${['#7CC0DE', '#8FC4B0', '#F3ECD8'][i]}" stroke="#241F2B" stroke-width="1"/></g>`; }
   // rocking horse
@@ -379,11 +396,14 @@ function greatHall(W, H, land) {
   let s = wall(W, H, 0, wb, { id: 'g5', base: '#2a1630', base2: '#160b1c', motif: '#7A6AA8', op: 0.16 });
   s += dado(W, wb - Math.max(80, H * 0.11), wb) + floor(W, H, wb, { sheen: 'rgba(214,224,245,.16)', cx: 0.5 });
   // skylight and the moon
-  const sx = W * 0.5; const sw = land ? W * 0.3 : W * 0.5;
+  const sx = W * 0.5; const sw = land ? W * 0.3 : W * 0.5; const sk0 = barBottom(W) + 6;
+  fix('skylight', sx - sw / 2, sk0, sw, H * 0.22);
+  s += `<g transform="translate(0 ${r2(sk0)})">`;
   s += `<path d="M${r2(sx - sw / 2)} 0H${r2(sx + sw / 2)}L${r2(sx + sw * 0.38)} ${r2(H * 0.22)}H${r2(sx - sw * 0.38)}z" fill="#1d1a3e" stroke="#B8903A" stroke-width="4"/>${rg('sk', 0, 0, 0, H * 0.22, [[0, '#14122A'], [1, '#6A5A9A']])}<path d="M${r2(sx - sw / 2 + 6)} 0H${r2(sx + sw / 2 - 6)}L${r2(sx + sw * 0.36)} ${r2(H * 0.22 - 6)}H${r2(sx - sw * 0.36)}z" fill="url(#sk)"/>`;
   s += `<circle cx="${r2(sx + sw * 0.1)}" cy="${r2(H * 0.09)}" r="${r2(Math.min(34, sw * 0.12))}" fill="#E8EEFF"/><circle cx="${r2(sx + sw * 0.14)}" cy="${r2(H * 0.085)}" r="${r2(Math.min(30, sw * 0.105))}" fill="#2a2458"/>`;
   s += `<g stroke="#B8903A" stroke-width="3"><path d="M${r2(sx)} 0V${r2(H * 0.22)}M${r2(sx - sw * 0.25)} 0L${r2(sx - sw * 0.19)} ${r2(H * 0.22)}M${r2(sx + sw * 0.25)} 0L${r2(sx + sw * 0.19)} ${r2(H * 0.22)}"/></g>`;
-  s += beam(sx, H * 0.22, land ? W * 0.35 : W * 0.4, H * 0.95, sw * 0.38, sw * 0.7, '#D6E0F5', 0.26, 'b5');
+  s += '</g>';
+  s += beam(sx, H * 0.22 + sk0, land ? W * 0.35 : W * 0.4, H * 0.95, sw * 0.38, sw * 0.7, '#D6E0F5', 0.26, 'b5');
   // curtains
   for (const sg of [-1, 1]) { const cx = sg < 0 ? 0 : W; s += `<path d="M${cx} 0H${r2(cx - sg * W * 0.16)}Q${r2(cx - sg * W * 0.1)} ${r2(wb * 0.5)} ${r2(cx - sg * W * 0.17)} ${r2(wb + 24)}H${cx}z" fill="#6E1520" stroke="#2a0508" stroke-width="3"/>${Array.from({ length: 5 }, (_, i) => `<path d="M${r2(cx - sg * (W * 0.03 + i * W * 0.03))} 0Q${r2(cx - sg * (W * 0.02 + i * W * 0.025))} ${r2(wb * 0.5)} ${r2(cx - sg * (W * 0.035 + i * W * 0.028))} ${r2(wb + 20)}" stroke="rgba(0,0,0,.35)" stroke-width="3" fill="none"/>`).join('')}`; }
   // lamps lit
@@ -444,7 +464,8 @@ function rafters(W, H, land) {
   // slats between the rafters
   for (let i = 0; i < 9; i += 1) s += `<path d="M${r2(W * (0.04 + i * 0.115))} ${r2(H * (0.02 + (i % 3) * 0.02))}l${r2(i % 2 ? 14 : -14)} ${r2(H * 0.8)}" stroke="rgba(0,0,0,.35)" stroke-width="3"/>`;
   // the round attic window and its beam
-  const wx = land ? W * 0.2 : W * 0.24; const wy = H * 0.26; const wr = Math.min(W, H) * 0.1;
+  const wx = land ? W * 0.2 : W * 0.24; const wr = Math.min(W, H) * 0.1; const wy = Math.max(H * 0.26, barBottom(W) + wr + 18);
+  fix('attic window', wx - wr - 12, wy - wr - 12, 2 * wr + 24, 2 * wr + 24);
   s += `<circle cx="${r2(wx)}" cy="${r2(wy)}" r="${r2(wr + 12)}" fill="#3a2214" stroke="#1d0c07" stroke-width="4"/><circle cx="${r2(wx)}" cy="${r2(wy)}" r="${r2(wr)}" fill="#FFE7A8"/><path d="M${r2(wx - wr)} ${r2(wy)}H${r2(wx + wr)}M${r2(wx)} ${r2(wy - wr)}V${r2(wy + wr)}" stroke="#3a2214" stroke-width="6"/><circle cx="${r2(wx)}" cy="${r2(wy)}" r="${r2(wr * 2.4)}" fill="#FFE7A8" opacity=".14"/>`;
   s += beam(wx, wy, land ? W * 0.62 : W * 0.55, H * 0.98, wr * 0.8, wr * 2.2, '#FFE7A8', 0.36, 'br');
   // the beam where Wick sits, and the floor with old trunks
@@ -502,9 +523,11 @@ export const POST = {
 };
 
 /** The full SVG text of a room at a size. */
-export function roomSvg(id, W, H) {
+export function roomSvg(id, W, H, fixtures = null) {
   const land = W > H;
-  const body = (ROOMS[id] || hall)(W, H, land);
+  FX = fixtures;
+  let body;
+  try { body = (ROOMS[id] || hall)(W, H, land); } finally { FX = null; }
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${body}</svg>`;
 }
 
@@ -556,3 +579,10 @@ export function rasterRoom(id, W, H, dpr = Math.min(globalThis.devicePixelRatio 
 }
 
 export function clearRooms() { rasters.clear(); }
+
+/** The wall fixtures of a room at a size, as rects (see `fix`). */
+export function roomFixtures(id, W, H) {
+  const out = [];
+  roomSvg(id, W, H, out);
+  return out;
+}

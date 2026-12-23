@@ -14,3 +14,24 @@ test('every room draws at landscape, portrait and phone sizes without throwing',
     }
   }
 });
+
+test('no wall picture, window or clock hangs behind the control bar, at any size', async () => {
+  const { ROOMS, roomFixtures } = await import('../src/games/rainbow-memory-match/art/rooms.js');
+  const { controlBands } = await import('../src/games/rainbow-memory-match/logic/layout.js');
+  // the scenes that use a room, so each room is checked against the controls that scene really has
+  const sceneOf = { title: 'title', cabinet: 'cabinet' };
+  let seen = 0;
+  for (const id of Object.keys(ROOMS)) {
+    for (const [w, h] of [[1024, 768], [768, 1024], [390, 844], [1366, 1024], [744, 1133]]) {
+      const bands = controlBands({ w, h }, sceneOf[id] || id);
+      for (const f of roomFixtures(id, w, h)) {
+        seen += 1;
+        for (const b of bands) {
+          const hit = f.x < b.x + b.w && f.x + f.w > b.x && f.y < b.y + b.h && f.y + f.h > b.y;
+          assert.ok(!hit, `${id} ${w}x${h}: the ${f.n} (${Math.round(f.x)},${Math.round(f.y)} ${Math.round(f.w)}x${Math.round(f.h)}) is behind the controls (${b.w}x${b.h})`);
+        }
+      }
+    }
+  }
+  assert.ok(seen > 30, 'the fixtures were collected');
+});

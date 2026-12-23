@@ -1,6 +1,17 @@
 // The numbers of docs/DESIGN.md 3.1. cardWidth() here and in scripts/verify-puzzles.mjs are the same function.
 export const MIN_CARD = { '1024x768': 100, '1366x1024': 100, '768x1024': 110, '744x1133': 110, '390x844': 64 };
 
+/** The bottom edge of the control bar across the top of a room: Home and Back, their label plates and a margin. */
+export const barBottom = (w) => (w < 500 ? 152 : 138);
+
+/** The rectangles the controls occupy at the top of a scene. Nothing hangs on the wall behind them. */
+export function controlBands(vp, room) {
+  const b = barBottom(vp.w);
+  if (room === 'title') return [{ x: 0, y: 0, w: 112, h: b }, { x: vp.w - 170, y: 0, w: 170, h: b }];
+  if (room === 'cabinet') return [{ x: 0, y: 0, w: 200, h: b }, { x: vp.w - 170, y: 0, w: 170, h: b }];
+  return [{ x: 0, y: 0, w: vp.w, h: b }];
+}
+
 export function kind(vp) {
   if (vp.w < 500) return 'phone';
   return vp.w > vp.h ? 'land' : 'portrait';
