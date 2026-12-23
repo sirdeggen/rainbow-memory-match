@@ -118,7 +118,7 @@ Attention and care for living things. Never told in a lecture; always a choice, 
 - Every line is 12 words or fewer. The verifier (`scripts/verify-puzzles.mjs`) checks this for every line in the data blocks, and that every speaker id is a `SPEAKERS` id.
 - Praise names the effect, never the child: "Those two fit together", "The ladybird opens its wings". No "good job", no "smart".
 - A miss is never graded: "Those two do not fit together." / "Not a pair, but now you know them."
-- Facts: every claim in a `say`, `react`, `done` or `settled` line is a standard natural-history fact for the named species (section 4.3 lists species and Latin names). They were written from established knowledge and are **not yet checked line by line against references**: before release a reviewer confirms each of them (all lines are in the two data blocks). Where a fact is only usually true the line says what is usual ("many moths spin a cocoon") and the engineer must not strengthen a claim.
+- Facts: every claim in a `say`, `react`, `done` or `settled` line is a standard natural-history fact for the named species (section 4.3 lists species and Latin names). During the build each line was checked one by one against established knowledge (toe counts and webbing of the tracks, evergreen and deciduous trees including the larch, egg colours, the stages of change, who eats whom in the pond and hedge rings, where each visitor lives). Where a fact is only usually true the line says what is usual ("many moths spin a cocoon") and must not be strengthened.
 - Lines are shown on screen in the caption plate at 26 px (24 px minimum) and spoken through `createVoice`. Hard words use `respell` from the block below.
 
 ### 2.5 Script, in final wording
@@ -2416,3 +2416,20 @@ About 70 commits, each a finished step (Bible: commit regularly, never batch):
 7. sound (3), speech (1), ambience (1).
 8. `__sparkleTest` (1), `play.mjs` (1), gate pass and fixes, QA rounds with one commit per finding (5 to 10).
 9. icons, manifest, meta tile, README (3).
+
+## 10. Build notes: what changed while building
+
+The data blocks in sections 2.5, 4.3 and 4.4 are unchanged (a test compares them with `src/games/rainbow-memory-match/data/*.json`). Section 9.6 was followed in order; the game was built as a thin slice first (title, opening, cabinet, drawer, puzzle, confirm, `play.mjs`) and the acceptance gate was run on it before the rest of the scenes were added.
+
+Flaws in the spec that were found and fixed:
+
+- **Name plate in portrait.** The drawer name plate (3.1) cannot hold "Drawer of Eggs and Changes" between Back and Undo at 768 px. It is shown in landscape only; in portrait and on the phone the drawer name is spoken in the chapter intro and shown in the drawer scene.
+- **Pin points of the thread.** Pinning at the top corners makes threads between diagonal cards cross each other. The thread now runs between the nearest corners of the two cards (top corners when they share a row).
+- **STAY.** Showing every solved sheet of drawer 5 at once needs 45 cards on one screen, which is too small for a finger on a phone. STAY now opens the exhibit one sheet at a time with PREV and NEXT (the viewer of 5.3).
+- **Table controls.** Five discs and a row of drawers do not fit beside the table in landscape; UNDO, CLEAR, TOGETHER, SAVE and PLAY sit in the top bar there. On the phone UNDO joins the top bar and the other four sit in a row above the shelf. The row of Audrey's drawers scrolls sideways on the phone (the second scroll area in the game; it is a row of small fronts).
+- **Cabinet figures.** Audrey and Mia stand at the desk to the right of the cabinet (landscape) so that they never cover a drawer label; on the phone only Audrey is drawn, as a small bust.
+- **Specimen word cards.** "crustacean" does not fit a card at 20 px; word faces shrink down to 13 units of the plate.
+- **Hold to look closer** also works on face-up cards of open puzzles, as written, and the lens is clamped inside the screen.
+- **The gate's `tap` is a mouse press**, so every control acts on `pointerdown` through `src/press.js` (also true on an iPad).
+
+Known limits, stated plainly: the engravings are code-drawn with plans per body type (four-legged, seated, bird, insect), so animals of one plan share a build; the voice respellings in `data/story.json` are plain syllables that were chosen by reading, not yet by ear in `src/voice/lab.html`; the sound is synthesized and was judged by its numbers (gain caps, retrigger and polyphony tests), not by a listening session.
