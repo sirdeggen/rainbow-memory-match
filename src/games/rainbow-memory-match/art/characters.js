@@ -73,6 +73,10 @@ function girl(spec, poseName) {
     parts.push(sh(spline([[26, 40], [24, 90], [30, 128], [48, 132], [60, 118], [72, 132], [90, 128], [96, 90], [94, 40]], true, 0.5), hair, { w: 1.3 }));
   }
   parts.push('</g>');
+  // seated: a floor cushion under the hips, so she is sitting on something and not standing short
+  if (poseName === 'seated') {
+    parts.push(`<g><path d="M8 224Q8 252 60 254Q112 252 112 224Q112 206 60 206Q8 206 8 224z" fill="#7a1a27" stroke="${INK}" stroke-width="1.4"/><path d="M8 224Q8 240 60 242Q112 240 112 224" fill="none" stroke="#E2BF63" stroke-width="2.2" opacity=".9"/><path d="M12 220Q60 232 108 220" fill="none" stroke="#a52a3b" stroke-width="2" opacity=".8"/><circle cx="60" cy="207" r="3.4" fill="#E2BF63" stroke="${INK}" stroke-width=".9"/></g>`);
+  }
   // legs and boots (they stay on the floor)
   const legL = strip([[50, 150 + ky], [49, 200 + ky * 0.6], [49, 252]], [20, 17, 15], { round: false });
   const legR = strip([[70, 150 + ky], [71, 200 + ky * 0.6], [71, 252]], [20, 17, 15], { round: false });

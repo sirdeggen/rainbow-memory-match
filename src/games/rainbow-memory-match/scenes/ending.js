@@ -39,18 +39,18 @@ export function mount(ctx, args = {}) {
   const gx = land ? 70 : phone ? 6 : 40;
   figure(el, 'audrey', { pose: 'seated', height: ah, x: gx, bottom: gy, z: 4 });
   figure(el, 'mia', { pose: 'seated', height: ah * 0.94, x: gx + ah * (phone ? 0.52 : 0.62), bottom: gy, z: 4 });
-  figure(el, 'wick', { pose: 'glad', height: phone ? 76 : 110, x: cabR.x + cabR.w - (phone ? 90 : 150), y: cabR.y - (phone ? 66 : 96), z: 5 });
+  figure(el, 'wick', { pose: 'glad', height: phone ? 76 : 110, x: land ? cabR.x + 200 : cabR.x + cabR.w - (phone ? 80 : 130), y: cabR.y - (phone ? 66 : 96), z: 5 });
   const note = h('div', 'keeper-note');
   note.innerHTML = '<p>Dear Audrey,</p><p>you looked closely and cared gently.</p><p>The Keeper</p>';
-  if (phone) { note.style.right = '84px'; note.style.bottom = `${gy + 4}px`; note.style.width = '146px'; note.style.fontSize = '16px'; note.style.padding = '10px 12px'; } else { note.style.right = `${land ? vp.w * 0.05 : 120}px`; if (!land) note.style.width = '176px'; note.style.bottom = `${gy + (land ? 28 : 20)}px`; }
+  if (phone) { note.style.right = '14px'; note.style.bottom = `${C.safeB + 120 + 64 + 40}px`; note.style.width = '146px'; note.style.fontSize = '16px'; note.style.padding = '10px 12px'; } else { note.style.right = `${land ? vp.w * 0.05 : 120}px`; if (!land) note.style.width = '176px'; note.style.bottom = `${land ? gy + 28 : 300}px`; }
   el.appendChild(note);
   const plate = h('div', 'name-plate cab-plate', {}, "<span>Audrey's Drawers</span>");
-  plate.style.left = `${cabR.x + cabR.w / 2 - 120}px`; plate.style.top = `${cabR.y - 20}px`; plate.style.zIndex = '7'; if (phone) plate.style.display = 'none';
+  plate.style.left = `${land ? cabR.x + cabR.w - 250 : cabR.x + cabR.w / 2 - 100}px`; plate.style.top = `${cabR.y + cabR.h - 14}px`; plate.style.zIndex = '7'; if (phone) plate.style.display = 'none';
   el.appendChild(plate);
-  const cap = makeCaption(ctx, el, { left: phone ? 8 : 24, right: phone ? 8 : land ? 200 : 24, bottom: C.safeB + 6, minH: phone ? 106 : 96 });
+  const cap = makeCaption(ctx, el, { left: phone ? 8 : 24, right: phone ? 8 : land ? 340 : 24, bottom: C.safeB + 6, minH: phone ? 106 : 96 });
   cap.el.style.zIndex = '12';
   let nextBtn = null; let done = !!args.replay || false;
-  const choices = h('div', 'choices'); choices.style.bottom = `${C.safeB + (phone ? 120 : 112)}px`; choices.style.left = 'auto'; choices.style.right = `${phone ? 8 : 24}px`; choices.style.gap = phone ? '10px' : '22px'; choices.style.display = 'none'; el.appendChild(choices);
+  const choices = h('div', 'choices'); choices.style.bottom = `${land ? C.safeB + 6 : C.safeB + (phone ? 120 : 112)}px`; choices.style.left = 'auto'; choices.style.right = `${phone ? 8 : 24}px`; choices.style.gap = phone ? '10px' : '22px'; choices.style.display = 'none'; el.appendChild(choices);
   const lines = STORY.ending.lines;
   const showChoices = () => {
     ctx.update((s) => { s.story.ending = true; });
