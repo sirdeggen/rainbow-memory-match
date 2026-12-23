@@ -61,7 +61,7 @@ export function makeBoard(pairs, seed = 7) {
   const order = gentleOrder(keys, pairs, [wide[0], tall[0]], rng(seed));
   return {
     id: 'table', chapter: 'table', title: 'Your drawer', d: 0, mode: 'memory',
-    instr: 'Look closely, then close the drawer.', done: 'Together, you found them all.',
+    instr: 'Look closely, then close the drawer.', done: 'Every pair in your drawer is found.',
     cards, sets, solution: pairs.map(([a, b]) => [a, b]), layout: { order, wide, tall },
   };
 }

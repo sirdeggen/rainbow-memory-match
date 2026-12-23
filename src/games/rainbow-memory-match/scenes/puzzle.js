@@ -66,26 +66,32 @@ export function mount(ctx, args = {}) {
   const cardById = Object.fromEntries(puzzle.cards.map((c) => [c.id, c]));
 
   // ---------------------------------------------------------------------------- figures
-  const bandTop = vp.h - C.safeB - C.bottom;
   let audrey; let wick; let mia = null;
   const figBottom = C.safeB + 4;
+  const together0 = ctx.save.together;
   if (land) {
     const ah = Math.min(330, Math.round(vp.h * 0.4));
     audrey = figure(el, 'audrey', { pose: 'idle', height: ah, x: Math.max(0, (C.side + C.left - ah * 0.99) / 2), bottom: figBottom, z: 4 });
     const wh = 130;
-    const perch = h('div', 'perch'); perch.style.left = `${vp.w - C.right + (C.right - 90) / 2}px`; perch.style.top = `${vp.h - C.safeB - wh - 90}px`; perch.style.height = `${wh + 90}px`; el.appendChild(perch);
-    wick = figure(el, 'wick', { pose: 'idle', height: wh, x: vp.w - C.right + (C.right - wh * 0.8) / 2, y: vp.h - C.safeB - wh - 84, z: 4 });
-    if (ctx.save.together) mia = figure(el, 'mia', { pose: 'idle', height: 270, x: vp.w - C.right - 20, bottom: figBottom, z: 4 });
+    if (together0) {
+      const mh = Math.min(300, ah - 20); const mx = vp.w - C.right + (C.right - 190) / 2;
+      mia = figure(el, 'mia', { pose: 'idle', height: mh, x: mx, bottom: figBottom, z: 4 });
+      wick = figure(el, 'wick', { pose: 'watching', height: 86, x: mx + mh * 0.34, y: vp.h - figBottom - mh + mh * 0.27, z: 5 });
+    } else {
+      const perch = h('div', 'perch'); perch.style.left = `${vp.w - C.right + (C.right - 90) / 2}px`; perch.style.top = `${vp.h - C.safeB - wh - 90}px`; perch.style.height = `${wh + 90}px`; el.appendChild(perch);
+      wick = figure(el, 'wick', { pose: 'idle', height: wh, x: vp.w - C.right + (C.right - wh * 0.8) / 2, y: vp.h - C.safeB - wh - 84, z: 4 });
+    }
   } else if (!phone) {
-    const ah = 230;
-    audrey = figure(el, 'audrey', { pose: 'idle', height: ah, crop: true, x: 6, bottom: figBottom, z: 4 });
-    wick = figure(el, 'wick', { pose: 'idle', height: 120, x: vp.w - 130, bottom: figBottom + 40, z: 4 });
-    if (ctx.save.together) mia = figure(el, 'mia', { pose: 'idle', height: 200, crop: true, x: vp.w - 270, bottom: figBottom, z: 4 });
+    audrey = figure(el, 'audrey', { pose: 'idle', height: 230, crop: true, x: 6, bottom: figBottom, z: 4 });
+    if (together0) {
+      mia = figure(el, 'mia', { pose: 'idle', height: 210, crop: true, x: vp.w - 232, bottom: figBottom, z: 4 });
+      wick = figure(el, 'wick', { pose: 'watching', height: 80, x: vp.w - 232 + 110, y: vp.h - figBottom - 210 + 58, z: 5 });
+    } else wick = figure(el, 'wick', { pose: 'idle', height: 120, x: vp.w - 130, bottom: figBottom + 40, z: 4 });
   } else {
     audrey = figure(el, 'audrey', { pose: 'idle', height: 120, crop: true, x: 4, bottom: figBottom + 100, z: 4 });
-    wick = figure(el, 'wick', { pose: 'idle', height: 84, x: vp.w - 80, bottom: figBottom + 100, z: 4 });
+    if (together0) mia = figure(el, 'mia', { pose: 'idle', height: 110, crop: true, x: vp.w - 130, bottom: figBottom + 100, z: 4 });
+    wick = figure(el, 'wick', { pose: 'idle', height: 84, x: together0 ? vp.w / 2 - 34 : vp.w - 80, bottom: figBottom + 100, z: 4 });
   }
-  if (ctx.save.together && !mia && phone) mia = null;
 
   // ---------------------------------------------------------------------------- drawer and slots
   const drawerEl = h('div', 'drawer');
