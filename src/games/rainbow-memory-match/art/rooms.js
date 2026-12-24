@@ -268,12 +268,15 @@ function study(W, H, land) {
 export function cabinetLayout(W, H, K) {
   const phone = K === 'phone'; const land = K === 'land' || K === 'short';
   const top = (phone ? 47 : 24) + 100;
+  const tallN = K === 'portrait' && H / W > 1.9;
   // a tall window narrower than a tablet scales the cabinet to its width (the drawers are never wider than the window)
   const sc = phone ? 1 : land ? Math.max(1, Math.min(W / 1024, H / 768)) : Math.min(W / 768, H / 1024) < 1 ? Math.min(W / 768, H / 1024) : Math.max(1, Math.min(W / 768, H / 1024));
   // a phone on its side keeps its drawers clear of the Grown-ups plate, which hangs at the top of the right rail
   const shortDw = Math.max(96, Math.min(130, Math.floor((W - 160 - RAIL - 14 - 28 - 20) / 3)));
-  const dw = K === 'short' ? shortDw : Math.round((phone ? 168 : land ? 200 : 220) * sc); const dh = K === 'short' ? 98 : Math.round((phone ? 100 : land ? 146 : 128) * sc); const gap = K === 'short' ? 10 : 14;
-  const cols = phone ? 2 : 3; const rows = phone ? 3 : 2;
+  const tallDw = Math.min(300, Math.floor((W - 40 - 28 - 14) / 2));
+  const dw = K === 'short' ? shortDw : tallN ? tallDw : Math.round((phone ? 168 : land ? 200 : 220) * sc); const dh = K === 'short' ? 98 : tallN ? Math.round(tallDw * 0.66) : Math.round((phone ? 100 : land ? 146 : 128) * sc); const gap = K === 'short' ? 10 : 14;
+  // a tall narrow window (600x1400) uses the phone's two columns of three drawers, bigger, so the height is used
+  const cols = phone || tallN ? 2 : 3; const rows = phone || tallN ? 3 : 2;
   const cabW = cols * dw + (cols - 1) * gap + 28; const cabH = rows * dh + (rows - 1) * gap + 28;
   const cab = K === 'short' ? { x: RAIL, y: 34, w: cabW, h: cabH } : land ? { x: 34, y: top + 44, w: cabW, h: cabH } : { x: (W - cabW) / 2, y: phone ? top + 150 : barBottom(W, H) + 24 + 168 + 30, w: cabW, h: cabH };
   const winShort = { x: cab.x + cab.w + 34, y: 38, w: W - RAIL - 14 - (cab.x + cab.w + 34), h: cab.h - 24 };

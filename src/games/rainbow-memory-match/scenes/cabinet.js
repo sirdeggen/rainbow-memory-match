@@ -129,7 +129,7 @@ export function mount(ctx) {
   const dy = land ? L.deskY + 34 : phone ? L.deskY + 22 : vp.h - C.safeB - 122;
   const journal = h('button', 'journal-btn', { type: 'button', 'data-btn': 'journal', 'aria-label': 'Field journal' });
   journal.innerHTML = '<span class="book"><i></i><b></b></span><span class="plate">JOURNAL</span>';
-  if (phone) placeBox(journal, vp.w - 112, C.safeT + 2); else if (short) placeBox(journal, 120, vp.h - 118); else placeBox(journal, land ? 40 : 24, dy - 4);
+  if (phone) placeBox(journal, vp.w - 112, C.safeT + 2); else if (short) placeBox(journal, 132, vp.h - 118); else placeBox(journal, land ? 40 : 24, dy - 4);
   bindPress(journal, () => { ctx.sound.play('page'); ctx.go('journal'); });
   el.appendChild(journal);
   if (!phone && !short) { const lamp = h('div', 'lamp'); placeBox(lamp, land ? 156 : vp.w - 90, L.deskY - 54); el.appendChild(lamp); }
@@ -146,7 +146,8 @@ export function mount(ctx) {
     // right rail: Grown-ups, Sound, Voice from the top; Together sits on the desk beside the journal row
     let ry = 6 + 4 + gu.offsetHeight + 8;
     for (const b of [sBtn, vBtn]) { el.appendChild(b); placeBox(b, vp.w - 8 - C.right / 2 - widthOf(b) / 2 + 4, ry); ry += b.offsetHeight + 8; }
-    el.appendChild(tBtn); placeBox(tBtn, vp.w - C.right - widthOf(tBtn) - 8, vp.h - tBtn.offsetHeight - 6);
+    // Together stands at the foot of the left rail, clear of the children
+    el.appendChild(tBtn); placeBox(tBtn, Math.max(2, (112 - widthOf(tBtn)) / 2), vp.h - tBtn.offsetHeight - 6);
   } else for (const b of [tBtn, vBtn, sBtn]) { el.appendChild(b); rx -= widthOf(b); placeBox(b, rx, land ? C.safeT + 4 : dy - 6); rx -= gap; }
   const paint = () => { setOn(sBtn, ctx.save.sound === 2); sBtn.classList.toggle('muted', ctx.save.sound === 0); setOn(vBtn, ctx.save.voice); setOn(tBtn, ctx.save.together); };
   paint();
