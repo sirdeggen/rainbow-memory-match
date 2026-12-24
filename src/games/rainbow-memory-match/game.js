@@ -160,6 +160,9 @@ export function mount(root, { audio, onHome }) {
     next() { return ctx.scene?.next?.() ?? null; },
   };
 
+  // development only: a walk of every scene may open any of them (the production build has no such door)
+  if (import.meta.env.DEV) window.__sparkleGo = (name, args) => go(name, args || {}, { instant: true });
+
   go('title', {}, { instant: true });
 
   return {

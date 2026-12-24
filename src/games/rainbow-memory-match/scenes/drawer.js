@@ -92,15 +92,15 @@ export function mount(ctx, args = {}) {
     interior = h('div', 'interior'); placeBox(interior, I.x, I.y, I.w, I.h); interior.style.setProperty('--ribbon', ribbon);
     interior.innerHTML = '<div class="felt"></div><div class="rim-stripe"></div>';
     el.appendChild(interior);
-    const pad = short ? 20 : phone ? 30 : 26;
+    const pad = short ? 12 : phone ? 30 : 26;
     // jar on the right (landscape) or below (portrait, phone)
     const jarS = phone ? 118 : short ? 104 : land ? 200 : 150;
     const jarInGrid = !land && puzzles.length % 2 === 1;
-    { const avail = land ? I.h - 2 * pad - 20 : (I.h - 2 * pad - (jarInGrid ? 0 : jarS) - 30) / Math.ceil((puzzles.length + (jarInGrid ? 1 : 0)) / 2); sheetH = Math.round(Math.min(land ? 320 : phone ? 170 : 300, avail)); sheetW = Math.round(sheetH * 0.79); const nn = puzzles.length; const colsN = land ? nn : 2; const fitW = Math.floor(((land ? I.w - 2 * pad - jarS - 20 : I.w - 2 * pad) - (colsN + 1) * 12) / colsN); if (sheetW > fitW) { sheetW = fitW; sheetH = Math.round(sheetW / 0.79); } }
+    { const avail = land ? I.h - 2 * pad - 20 : (I.h - 2 * pad - (jarInGrid ? 0 : jarS) - 30) / Math.ceil((puzzles.length + (jarInGrid ? 1 : 0)) / 2); sheetH = Math.round(Math.min(land ? 320 : phone ? 170 : 300, avail)); sheetW = Math.round(sheetH * 0.79); const nn = puzzles.length; const colsN = land ? nn : 2; const fitW = Math.floor(((land ? I.w - 2 * pad - jarS - 20 : I.w - 2 * pad) - (colsN + 1) * (short ? 6 : 12)) / colsN); if (sheetW > fitW) { sheetW = fitW; sheetH = Math.round(sheetW / 0.79); } }
     const sheetsArea = land ? { x: I.x + pad, y: I.y + pad, w: I.w - 2 * pad - jarS - 20, h: I.h - 2 * pad } : { x: I.x + pad, y: I.y + pad, w: I.w - 2 * pad, h: I.h - 2 * pad - (jarInGrid ? 0 : jarS + 10) };
     const n = puzzles.length;
     const cols = land ? n : 2; const rows = Math.ceil(n / cols);
-    const gx = Math.max(10, (sheetsArea.w - cols * sheetW) / (cols + 1)); const gy = Math.max(10, (sheetsArea.h - rows * sheetH) / (rows + 1));
+    const gx = Math.max(short ? 6 : 10, (sheetsArea.w - cols * sheetW) / (cols + 1)); const gy = Math.max(10, (sheetsArea.h - rows * sheetH) / (rows + 1));
     const done = puzzles.filter((p) => save.puzzles[p.id]?.done);
     const next = puzzles.find((p) => !save.puzzles[p.id]?.done);
     puzzles.forEach((p, i) => {
