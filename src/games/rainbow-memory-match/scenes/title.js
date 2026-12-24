@@ -57,13 +57,15 @@ export function mount(ctx) {
   const row = h('div', 'title-buttons');
   el.appendChild(row);
   if (save.hasSave) {
-    row.appendChild(plaque({ name: 'continue', glyph: 'look', label: 'CONTINUE', sub: placeName(save), w: phone ? 310 : 320, hgt: phone ? 84 : short ? 68 : 96, onPress: () => { ctx.sound.play('tick'); continueGame(); } }));
-    row.appendChild(plaque({ name: 'newGame', glyph: 'clear', label: 'NEW GAME', w: phone ? 310 : short ? 200 : 252, hgt: phone ? 64 : short ? 68 : 84, tone: 'brass', onPress: () => { ctx.sound.play('tick'); ctx.go('confirm'); } }));
+    row.appendChild(plaque({ name: 'continue', glyph: 'look', label: 'CONTINUE', sub: placeName(save), w: phone ? 310 : short ? 268 : 320, hgt: phone ? 84 : short ? 68 : 96, onPress: () => { ctx.sound.play('tick'); continueGame(); } }));
+    row.appendChild(plaque({ name: 'newGame', glyph: 'clear', label: 'NEW GAME', w: phone ? 310 : short ? 188 : 252, hgt: phone ? 64 : short ? 68 : 84, tone: 'brass', onPress: () => { ctx.sound.play('tick'); ctx.go('confirm'); } }));
   } else {
     row.appendChild(plaque({ name: 'begin', glyph: 'look', label: 'BEGIN', w: phone ? 310 : short ? 230 : 300, hgt: phone ? 84 : short ? 68 : 96, onPress: () => { ctx.sound.play('drawer'); ctx.go('opening'); } }));
   }
-  row.appendChild(plaque({ name: 'table', glyph: 'table', label: phone ? 'SORTING TABLE' : 'SORTING TABLE', w: phone ? 310 : short ? 300 : 286, hgt: phone ? 64 : short ? 68 : 84, tone: 'brass wide', onPress: () => { ctx.sound.play('tick'); ctx.go('table'); } }));
+  row.appendChild(plaque({ name: 'table', glyph: 'table', label: phone ? 'SORTING TABLE' : 'SORTING TABLE', w: phone ? 310 : short ? 252 : 286, hgt: phone ? 64 : short ? 68 : 84, tone: 'brass wide', onPress: () => { ctx.sound.play('tick'); ctx.go('table'); } }));
   row.dataset.mode = k;
+  // a phone on its side keeps the row inside the window: what does not fit beside the others goes on a row of its own above them
+  if (short) row.style.maxWidth = `${vp.w - 112 - 12}px`;
 
   // home and grown-ups
   const top = disc({ name: 'home', glyph: 'home', label: 'HOME', size: phone || short ? 64 : 72, onPress: () => { ctx.sound.play('tick'); ctx.speech.cancel(); ctx.onHome(); } });
