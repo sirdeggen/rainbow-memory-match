@@ -47,10 +47,11 @@ export function mount(ctx) {
   const returned = Object.keys(save.returns).map((c) => VISITOR_OF[c]);
   const win = h('div', 'garden-win'); placeBox(win, L.win.x, L.win.y, L.win.w, L.win.h);
   win.innerHTML = gardenSvg(furthestNo(save), returned, L.win.w / L.win.h > 1.8);
-  el.appendChild(win);
+  // a phone on its side that is too narrow for the garden window has none (and so shows no visitors)
+  if (!L.win.hidden) el.appendChild(win);
   // the visitors can be touched: each does a small thing and is named
   const vis = [];
-  for (const id of returned) {
+  for (const id of L.win.hidden ? [] : returned) {
     const g = win.querySelector(`.gv-${id}`);
     if (!g) continue;
     const r = g.getBoundingClientRect();
@@ -145,7 +146,7 @@ export function mount(ctx) {
     // right rail: Grown-ups, Sound, Voice from the top; Together sits on the desk beside the journal row
     let ry = 6 + 4 + gu.offsetHeight + 8;
     for (const b of [sBtn, vBtn]) { el.appendChild(b); placeBox(b, vp.w - 8 - C.right / 2 - widthOf(b) / 2 + 4, ry); ry += b.offsetHeight + 8; }
-    el.appendChild(tBtn); placeBox(tBtn, 600, vp.h - tBtn.offsetHeight - 6);
+    el.appendChild(tBtn); placeBox(tBtn, vp.w - C.right - widthOf(tBtn) - 8, vp.h - tBtn.offsetHeight - 6);
   } else for (const b of [tBtn, vBtn, sBtn]) { el.appendChild(b); rx -= widthOf(b); placeBox(b, rx, land ? C.safeT + 4 : dy - 6); rx -= gap; }
   const paint = () => { setOn(sBtn, ctx.save.sound === 2); sBtn.classList.toggle('muted', ctx.save.sound === 0); setOn(vBtn, ctx.save.voice); setOn(tBtn, ctx.save.together); };
   paint();

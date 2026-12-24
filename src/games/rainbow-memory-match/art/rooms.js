@@ -268,14 +268,18 @@ function study(W, H, land) {
 export function cabinetLayout(W, H, K) {
   const phone = K === 'phone'; const land = K === 'land' || K === 'short';
   const top = (phone ? 47 : 24) + 100;
-  const sc = phone ? 1 : land ? Math.max(1, Math.min(W / 1024, H / 768)) : Math.max(1, Math.min(W / 768, H / 1024));
-  const dw = K === 'short' ? 130 : Math.round((phone ? 168 : land ? 200 : 220) * sc); const dh = K === 'short' ? 98 : Math.round((phone ? 100 : land ? 146 : 128) * sc); const gap = K === 'short' ? 10 : 14;
+  // a tall window narrower than a tablet scales the cabinet to its width (the drawers are never wider than the window)
+  const sc = phone ? 1 : land ? Math.max(1, Math.min(W / 1024, H / 768)) : Math.min(W / 768, H / 1024) < 1 ? Math.min(W / 768, H / 1024) : Math.max(1, Math.min(W / 768, H / 1024));
+  // a phone on its side keeps its drawers clear of the Grown-ups plate, which hangs at the top of the right rail
+  const shortDw = Math.max(96, Math.min(130, Math.floor((W - 160 - RAIL - 14 - 28 - 20) / 3)));
+  const dw = K === 'short' ? shortDw : Math.round((phone ? 168 : land ? 200 : 220) * sc); const dh = K === 'short' ? 98 : Math.round((phone ? 100 : land ? 146 : 128) * sc); const gap = K === 'short' ? 10 : 14;
   const cols = phone ? 2 : 3; const rows = phone ? 3 : 2;
   const cabW = cols * dw + (cols - 1) * gap + 28; const cabH = rows * dh + (rows - 1) * gap + 28;
   const cab = K === 'short' ? { x: RAIL, y: 34, w: cabW, h: cabH } : land ? { x: 34, y: top + 44, w: cabW, h: cabH } : { x: (W - cabW) / 2, y: phone ? top + 150 : barBottom(W, H) + 24 + 168 + 30, w: cabW, h: cabH };
-  const win = K === 'short' ? { x: cab.x + cab.w + 34, y: 38, w: W - RAIL - 14 - (cab.x + cab.w + 34), h: cab.h - 24 } : land ? { x: cab.x + cab.w + 40, y: Math.max(top + 26, barBottom(W, H) + 16), w: W - (cab.x + cab.w + 40) - 34, h: Math.min(cab.h - 20, 310) }
-    : phone ? { x: 14, y: top + 24, w: W - 28, h: 112 } : { x: (W - 640) / 2, y: barBottom(W, H) + 24, w: 640, h: 168 };
-  fix('garden window', win.x - 14, win.y - 14, win.w + 28, win.h + 28);
+  const winShort = { x: cab.x + cab.w + 34, y: 38, w: W - RAIL - 14 - (cab.x + cab.w + 34), h: cab.h - 24 };
+  const win = K === 'short' ? { ...winShort, hidden: winShort.w < 90 } : land ? { x: cab.x + cab.w + 40, y: Math.max(top + 26, barBottom(W, H) + 16), w: W - (cab.x + cab.w + 40) - 34, h: Math.min(cab.h - 20, 310) }
+    : phone ? { x: 14, y: top + 24, w: W - 28, h: 112 } : { x: (W - Math.min(640, W - 40)) / 2, y: barBottom(W, H) + 24, w: Math.min(640, W - 40), h: 168 };
+  if (!win.hidden) fix('garden window', win.x - 14, win.y - 14, win.w + 28, win.h + 28);
   const drawers = [];
   for (let i = 0; i < 6; i += 1) drawers.push({ x: cab.x + 14 + (i % cols) * (dw + gap), y: cab.y + 14 + Math.floor(i / cols) * (dh + gap), w: dw, h: dh });
   const deskY = K === 'short' ? cab.y + cab.h + 30 : land ? Math.max(cab.y + cab.h + 34, H * 0.7) : cab.y + cab.h + (phone ? 34 : 30);
@@ -294,10 +298,12 @@ function cabinetRoom(W, H, land) {
   s += `<rect x="${r2(cab.x - 8)}" y="${r2(cab.y - 20)}" width="${r2(cab.w + 16)}" height="${r2(cab.h + 30)}" fill="#3a1a0d" stroke="#1d0c07" stroke-width="3"/><image href="${WOOD()}" x="${r2(cab.x - 8)}" y="${r2(cab.y - 20)}" width="${r2(cab.w + 16)}" height="${r2(cab.h + 30)}" preserveAspectRatio="none"/>`;
   s += `<rect x="${r2(cab.x - 14)}" y="${r2(cab.y - 34)}" width="${r2(cab.w + 28)}" height="16" fill="#7B3A1F" stroke="#1d0c07" stroke-width="3"/><rect x="${r2(cab.x - 14)}" y="${r2(cab.y - 34)}" width="${r2(cab.w + 28)}" height="4" fill="rgba(255,200,140,.35)"/>`;
   s += `<rect x="${r2(cab.x)}" y="${r2(cab.y)}" width="${r2(cab.w)}" height="${r2(cab.h)}" fill="#1a0b06"/>`;
-  // the window frame (the garden itself is a live layer)
-  s += `<rect x="${r2(win.x - 14)}" y="${r2(win.y - 14)}" width="${r2(win.w + 28)}" height="${r2(win.h + 28)}" rx="6" fill="#4A2012" stroke="#1d0c07" stroke-width="3"/><image href="${WOOD()}" x="${r2(win.x - 14)}" y="${r2(win.y - 14)}" width="${r2(win.w + 28)}" height="${r2(win.h + 28)}" preserveAspectRatio="none" opacity=".8"/>`;
-  s += `<rect x="${r2(win.x - 4)}" y="${r2(win.y - 4)}" width="${r2(win.w + 8)}" height="${r2(win.h + 8)}" fill="#0b0705"/>`;
-  s += `<rect x="${r2(win.x - 22)}" y="${r2(win.y + win.h + 12)}" width="${r2(win.w + 44)}" height="14" rx="3" fill="#7B3A1F" stroke="#1d0c07" stroke-width="2.500"/><rect x="${r2(win.x - 22)}" y="${r2(win.y + win.h + 12)}" width="${r2(win.w + 44)}" height="4" fill="rgba(255,200,140,.4)"/>`;
+  // the window frame (the garden itself is a live layer); a phone on its side that is too narrow for it has none
+  if (!win.hidden) {
+    s += `<rect x="${r2(win.x - 14)}" y="${r2(win.y - 14)}" width="${r2(win.w + 28)}" height="${r2(win.h + 28)}" rx="6" fill="#4A2012" stroke="#1d0c07" stroke-width="3"/><image href="${WOOD()}" x="${r2(win.x - 14)}" y="${r2(win.y - 14)}" width="${r2(win.w + 28)}" height="${r2(win.h + 28)}" preserveAspectRatio="none" opacity=".8"/>`;
+    s += `<rect x="${r2(win.x - 4)}" y="${r2(win.y - 4)}" width="${r2(win.w + 8)}" height="${r2(win.h + 8)}" fill="#0b0705"/>`;
+    s += `<rect x="${r2(win.x - 22)}" y="${r2(win.y + win.h + 12)}" width="${r2(win.w + 44)}" height="14" rx="3" fill="#7B3A1F" stroke="#1d0c07" stroke-width="2.500"/><rect x="${r2(win.x - 22)}" y="${r2(win.y + win.h + 12)}" width="${r2(win.w + 44)}" height="4" fill="rgba(255,200,140,.4)"/>`;
+  }
   // desk
   s += `<defs><linearGradient id="dk2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2E5A40"/><stop offset="1" stop-color="#162A1E"/></linearGradient></defs>`;
   s += `<rect x="0" y="${r2(L.deskY)}" width="${W}" height="${r2(H - L.deskY)}" fill="url(#dk2)"/><rect x="0" y="${r2(L.deskY - 10)}" width="${W}" height="12" fill="#7B3A1F" stroke="#1d0c07" stroke-width="2"/><rect x="0" y="${r2(L.deskY - 10)}" width="${W}" height="4" fill="#B8903A"/>`;
