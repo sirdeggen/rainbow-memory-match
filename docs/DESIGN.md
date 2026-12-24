@@ -2470,3 +2470,15 @@ Flaws in the spec that were found and fixed:
 - **The gate's `tap` is a mouse press**, so every control acts on `pointerdown` through `src/press.js` (also true on an iPad).
 
 Known limits, stated plainly: the engravings are code-drawn with plans per body type (four-legged, seated, bird, insect), so animals of one plan share a build; the voice respellings in `data/story.json` are plain syllables that were chosen by reading, not yet by ear in `src/voice/lab.html`; the sound is synthesized and was judged by its numbers (gain caps, retrigger and polyphony tests), not by a listening session.
+
+## Window shapes (round 5)
+
+At 1024x768, 768x1024, 1180x820, 1440x900, 1920x1080, 2560x1080, 600x1400, 390x844, 844x390 and 667x375 the controls are meant to be whole in the window, at least 60 px (56 on a phone on its side), apart from each other and clear of the label plates. `test/window-shapes.test.js` holds the cabinet's geometry (`cabinetLayout`) to it at all ten shapes. What changed:
+
+- **The cabinet is scaled to the window's width** on a tall window (`sc = min(W / 768, H / 1024)` below 1, so 600x1400 gets drawers 172 px wide, not 220), and its garden window is no wider than the window.
+- **A phone on its side narrower than 760 px** (667x375) has drawers of `floor((W - 160 - RAIL - 14 - 28 - 20) / 3)` px, so the cabinet's cornice stays 6 px clear of the Grown-ups plate at the top of the right rail; the garden window (and the visitors in it) are left out when there is less than 90 px for it. Together stands left of the right rail, not at a fixed x.
+- **The title's plaques** on a phone on its side are 268, 188 and 252 px wide and wrap onto a second row where they do not fit beside each other.
+- **Confirm and the journal** end 3 px or more above the bottom of a 375 px window; the journal's arrows stand at the edges of a tablet narrower than 720 px, with 60 px tabs between them; a long drawer name on the intro closes up so its plate ends before Skip.
+- **The Sorting Table's page tabs** are 60 px square on a tablet.
+
+Not changed (the walk of every scene at the ten shapes found them): on a phone on its side and on an upright phone the Sorting Table's pair slots, shelf cards and page tabs are 50 to 58 px across (the table needs a different arrangement to give them 56 and 60), on a phone on its side the table's slots touch its Undo, Clear, Together and Save discs and the caption, a drawer's sheets are 54 px across at 667x375, and on a 600x1400 window the Sorting Table's Together disc touches its caption.
