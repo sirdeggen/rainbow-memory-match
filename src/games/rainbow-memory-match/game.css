@@ -159,7 +159,9 @@ body.page-hidden *, body.page-hidden *::before, body.page-hidden *::after { anim
 /* ---- title -------------------------------------------------------------------------------- */
 .title-buttons { position: absolute; display: flex; gap: 16px; align-items: center; z-index: 10; left: 5%; bottom: calc(var(--safe-b) + 22px); }
 .title-buttons[data-mode="portrait"], .title-buttons[data-mode="phone"] { left: 0; right: 0; flex-direction: column; align-items: center; gap: 12px; }
-.title-buttons[data-mode="short"] { left: 112px; gap: 12px; bottom: 10px; }
+.title-buttons[data-mode="short"] { left: 112px; gap: 12px; bottom: 10px; flex-wrap: wrap-reverse; justify-content: flex-start; }
+.title-buttons[data-mode="short"] .plaque { padding: 0 12px 0 10px; gap: 10px; }
+.title-buttons[data-mode="short"] .plaque b { font-size: 19px; letter-spacing: 0.04em; }
 .title-buttons[data-mode="phone"] { gap: 8px; bottom: calc(var(--safe-b) + 12px); }
 .title-buttons[data-mode="portrait"] .plaque { }
 .title-note { position: absolute; left: 50%; top: 22%; transform: translateX(-50%); z-index: 10; padding: 8px 18px; border-radius: 8px; background: #6E1520; border: 3px solid #B8903A; font: 700 24px/1.2 Andika; }
@@ -356,7 +358,7 @@ body.page-hidden *, body.page-hidden *::before, body.page-hidden *::after { anim
 @keyframes leafpulse { 0%, 100% { filter: none; } 50% { filter: drop-shadow(0 0 16px #FFF1B4) drop-shadow(0 0 6px #FFF1B4); } }
 
 .stage.k-phone .dfront .dplate { top: 34px; left: 12px; right: 12px; font-size: 17px; }
-.stage.k-short .dfront .dplate { top: 26px; left: 10px; right: 10px; font-size: 16px; min-height: 30px; padding: 2px 4px; gap: 4px; }
+.stage.k-short .dfront .dplate { top: 26px; left: 6px; right: 6px; font-size: 16px; min-height: 30px; padding: 2px 3px; gap: 4px; letter-spacing: .02em; }
 .stage.k-short .dfront .dplate b { font-size: 18px; }
 .stage.k-short .dfront .handle { bottom: 6px; height: 11px; width: 50px; margin-left: -25px; border-width: 5px; }
 .stage.k-phone .dfront .handle { bottom: 8px; height: 12px; width: 52px; margin-left: -26px; border-width: 5px; }
@@ -405,3 +407,8 @@ body.page-hidden *, body.page-hidden *::before, body.page-hidden *::after { anim
 .stage.k-short .shelf-arrow.l { left: 6px; } .stage.k-short .shelf-arrow.r { right: 6px; }
 .stage.k-short .confirm-line, .k-short .confirm-line { top: 6%; }
 .end-glow { z-index: 3; pointer-events: none; border-radius: 50%; background: radial-gradient(ellipse at 50% 55%, rgba(255,214,130,.34), rgba(255,214,130,.12) 55%, transparent 72%); }
+
+/* on a tablet the shelf's page tabs are 60 px square (a phone keeps the small ones: its shelf has no room) */
+.stage:not(.k-phone):not(.k-short) .stab { width: 60px; height: 60px; }
+.stage:not(.k-phone):not(.k-short) .rack { top: 74px; }
+.stage:not(.k-phone):not(.k-short) .shelf-tabs { left: 96px; }

@@ -151,7 +151,7 @@ export function mount(ctx, args = {}) {
   // ----------------------------------------------------------------- the shelf
   const shelfY = tableY + tableH + shelfGap;
   const shelf = h('div', 'shelf'); placeBox(shelf, tableX, shelfY, tableW, shelfH); el.appendChild(shelf);
-  const scw = short ? 52 : Math.min(phone ? 54 : land ? 96 : 92, Math.floor((shelfH - 70) / 1.25));
+  const scw = short ? 52 : Math.min(phone ? 54 : land ? 96 : 92, Math.floor((shelfH - (phone ? 70 : 84)) / 1.25));
   const per = Math.max(3, Math.min(6, Math.floor(((tableW - 180) + 10) / (scw + 10)))); const sch = Math.round(scw * 1.25);
   const tabsEl = h('div', 'shelf-tabs'); shelf.appendChild(tabsEl);
   CHAPTERS.forEach((c, i) => {
