@@ -35,7 +35,7 @@ export function mount(ctx) {
     mk('keepPlaying', true, 'KEEP PLAYING', 'brass', () => { ctx.sound.play('tick'); ctx.go('title'); }),
     mk('beginAgain', false, 'BEGIN AGAIN', 'oxblood', () => { ctx.sound.play('drawer'); ctx.resetSave(); ctx.play = null; ctx.sitting.finished = 0; ctx.go('title'); }),
   );
-  if (short) { panel.style.left = `${112 + (vp.w - 224) / 2}px`; panel.style.width = `${vp.w - 224}px`; panel.style.top = '200px'; }
+  if (short) { panel.style.left = `${112 + (vp.w - 224) / 2}px`; panel.style.width = `${vp.w - 224}px`; panel.style.top = `${Math.min(200, vp.h - 190)}px`; }
   else if (land) { panel.style.left = `${250 + (vp.w - 250 - 24) / 2}px`; panel.style.width = `${vp.w - 250 - 24}px`; panel.style.top = '58%'; }
   else if (phone) { panel.style.top = '246px'; panel.style.transform = 'translate(-50%, 0)'; panel.style.gap = '14px'; }
   else panel.style.top = '45%';

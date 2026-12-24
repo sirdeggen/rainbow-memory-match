@@ -39,6 +39,9 @@ export function mount(ctx, args = {}) {
     const plate = h('div', 'name-plate big', {}, `<span>${ch.drawer.toUpperCase()}</span>`);
     plate.style.left = `${C.side + 72 * 2 + 18 * 2 + 12}px`; plate.style.top = `${C.safeT + 22}px`;
     el.appendChild(plate);
+    // a long name on a narrow window: the lettering closes up (never under 15.5 px) so the plate ends before the Skip disc
+    const span = plate.firstChild; const avail = vp.w - (C.side + 72 * 2 + 18 * 2 + 12) - 108 - 36; let fs = 18;
+    while (span.scrollWidth > avail && fs > 15.5) { fs -= 0.5; span.style.fontSize = `${fs}px`; if (span.scrollWidth > avail) span.style.letterSpacing = '0.05em'; }
   }
 
   // ------------------------------------------------------------------ intro

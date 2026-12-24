@@ -45,7 +45,7 @@ export function mount(ctx, args = {}) {
   let destroyed = false;
   const book = h('div', 'book'); el.appendChild(book);
   const bw = short ? vp.w - 224 : land ? Math.min(900, vp.w - 48) : Math.min(680, vp.w - (phone ? 16 : 80));
-  const bh = short ? 304 : land ? Math.min(620, vp.h - 250) : vp.h - (phone ? 47 + 84 + 168 + 34 : 24 + 100 + 120 + 20);
+  const bh = short ? Math.min(304, vp.h - 78) : land ? Math.min(620, vp.h - 250) : vp.h - (phone ? 47 + 84 + 168 + 34 : 24 + 100 + 120 + 20);
   const bx = short ? 112 : (vp.w - bw) / 2; const by = short ? 4 : (phone ? 47 : 24) + 104;
   placeBox(book, bx, by, bw, bh);
   // how many specimen plates fit on one page at a size worth looking at
@@ -130,7 +130,9 @@ export function mount(ctx, args = {}) {
   }
 
   // drawer tabs along the top (landscape) or the bottom (portrait and phone)
-  const ts = phone || short ? 64 : 72;
+  // a tablet narrower than 720 px has the arrows at the very edges and slimmer tabs between them, so none touches another
+  const narrowP = !land && !phone && !short && vp.w < 720;
+  const ts = phone || short ? 64 : narrowP ? 60 : 72;
   spreads.forEach((s, i) => {
     const t = h('button', 'jtab', { type: 'button', 'data-btn': `tab-${s.id}`, 'aria-label': s.ch ? s.ch.name : "Audrey's drawers" });
     t.style.setProperty('--ribbon', s.ch ? RIBBON[s.ch.ribbon] : '#D9782B'); t.style.width = `${ts}px`; t.style.height = `${ts}px`;
@@ -149,8 +151,8 @@ export function mount(ctx, args = {}) {
   const ay = phone ? by + bh + 10 + ts / 2 : by + bh + 10 + ts + 14;
   const ayy = Math.min(ay, vp.h - (phone ? 100 : 120));
   if (short) { placeBox(prev, 8, 214); next.style.right = '8px'; next.style.top = '4px'; } else {
-    placeBox(prev, phone ? 8 : 40, ayy);
-    next.style.right = `${phone ? 8 : 40}px`; next.style.top = `${ayy}px`;
+    placeBox(prev, phone || narrowP ? 8 : 40, ayy);
+    next.style.right = `${phone || narrowP ? 8 : 40}px`; next.style.top = `${ayy}px`;
   }
   el.append(prev, next); arrows.push(prev, next);
   function step(d) {
