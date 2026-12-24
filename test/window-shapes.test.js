@@ -4,6 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { cabinetLayout } from '../src/games/rainbow-memory-match/art/rooms.js';
 import { kind } from '../src/games/rainbow-memory-match/logic/layout.js';
+import { tableGeometry } from '../src/games/rainbow-memory-match/scenes/table.js';
 
 const SHAPES = [[1024, 768], [768, 1024], [1180, 820], [1440, 900], [1920, 1080], [2560, 1080], [600, 1400], [390, 844], [844, 390], [667, 375]];
 
@@ -26,9 +27,31 @@ for (const [W, H] of SHAPES) {
   });
 }
 
-test('a tall window scales the cabinet to its width, never to its height', () => {
+test('a tall narrow window uses two columns of larger drawers, scaled to its width', () => {
   const wide = cabinetLayout(768, 1024, 'portrait');
   const tall = cabinetLayout(600, 1400, 'portrait');
-  assert.ok(tall.dw < wide.dw, 'the drawers are narrower in a narrower window');
+  assert.ok(tall.dh > wide.dh && tall.drawers[3].y > tall.drawers[1].y, 'it uses the height: three rows of taller drawers');
   assert.ok(tall.cab.w + 28 <= 600);
 });
+
+for (const [W, H] of SHAPES) {
+  test(`the Sorting Table's cards are big enough and stand in the window at ${W}x${H}`, () => {
+    const vp = { w: W, h: H };
+    const K = kind(vp);
+    const g = tableGeometry(vp);
+    const least = K === 'short' ? 56 : 60;
+    assert.ok(g.cw >= least && g.scw >= least, `pair cards ${g.cw} and shelf cards ${g.scw} are under ${least}`);
+    assert.ok(g.tableX >= 0 && g.tableX + g.tableW <= W, 'the felt is inside the window');
+    const shelfY = g.tableY + g.tableH + g.shelfGap;
+    assert.ok(g.tableH > g.ch_ + 8, 'the felt is tall enough for a card');
+    assert.ok(shelfY + g.shelfH <= H, 'the shelf is inside the window');
+    // a pair's two cards stand inside their spot
+    assert.ok(2 * g.cw + g.midGap <= g.spotW, `two cards of ${g.cw} do not fit a spot ${g.spotW} wide`);
+    assert.ok(g.ch_ <= g.spotH, `a card ${g.ch_} high does not fit a spot ${g.spotH} high`);
+    if (K === 'short') {
+      // the felt and shelf end above the caption (86 px and 5 px under it), and clear of the two columns of discs
+      assert.ok(shelfY + g.shelfH <= H - 5 - 86, 'the shelf stands above the caption');
+      assert.ok(g.tableX + g.tableW <= W - 216, 'the felt stands left of the discs');
+    }
+  });
+}

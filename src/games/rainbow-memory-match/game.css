@@ -399,12 +399,13 @@ body.page-hidden *, body.page-hidden *::before, body.page-hidden *::after { anim
 .perch-bar::before { left: 16%; } .perch-bar::after { right: 16%; }
 
 /* a phone on its side: the shelf is short, so its tabs and arrows are too */
-.stage.k-short .shelf-tabs { top: 5px; left: 84px; gap: 6px; }
-.stage.k-short .stab { width: 50px; height: 34px; }
+.stage.k-short .shelf-tabs { top: 4px; left: 6px; gap: 4px; }
+.stage.k-short .stab { width: 56px; height: 56px; }
 .stage.k-short .stab b { font-size: 19px; }
-.stage.k-short .rack { top: 44px; bottom: 6px; left: 84px; right: 84px; gap: 8px; }
-.stage.k-short .shelf-arrow { top: 8px; }
-.stage.k-short .shelf-arrow.l { left: 6px; } .stage.k-short .shelf-arrow.r { right: 6px; }
+.stage.k-short .rack { top: 64px; bottom: 6px; left: 70px; right: 70px; gap: 8px; }
+.stage.k-short .shelf-arrow { top: 72px; }
+.stage.k-short .shelf-arrow .plate, .stage.k-phone .shelf-arrow .plate { display: none; }
+.stage.k-short .shelf-arrow.l { left: 4px; } .stage.k-short .shelf-arrow.r { right: 4px; }
 .stage.k-short .confirm-line, .k-short .confirm-line { top: 6%; }
 .end-glow { z-index: 3; pointer-events: none; border-radius: 50%; background: radial-gradient(ellipse at 50% 55%, rgba(255,214,130,.34), rgba(255,214,130,.12) 55%, transparent 72%); }
 
@@ -412,3 +413,12 @@ body.page-hidden *, body.page-hidden *::before, body.page-hidden *::after { anim
 .stage:not(.k-phone):not(.k-short) .stab { width: 60px; height: 60px; }
 .stage:not(.k-phone):not(.k-short) .rack { top: 74px; }
 .stage:not(.k-phone):not(.k-short) .shelf-tabs { left: 96px; }
+
+/* an upright phone: 60 px tabs, the arrows beside the cards */
+.stage.k-phone .stab { width: 60px; height: 60px; }
+.stage.k-phone .shelf-tabs { left: 8px; gap: 6px; }
+.stage.k-phone .rack { top: 72px; left: 78px; right: 78px; }
+.stage.k-phone .shelf-arrow { top: 76px; }
+.stage.k-phone .shelf-arrow.l { left: 6px; } .stage.k-phone .shelf-arrow.r { right: 6px; }
+
+@media (max-width: 760px) { .stage.k-short .sheet .stitle { left: 3px; right: 3px; font-size: 15.5px; padding: 2px 1px; letter-spacing: 0; } }
